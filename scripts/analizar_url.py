@@ -84,6 +84,9 @@ def main():
     fila = {"url": url, "fecha": AHORA.strftime("%Y-%m-%dT%H:%M:%SZ"), "veredicto": veredicto(us, vt),
             "urlscan": us, "virustotal": vt}
     guardar("analisis.json", [fila] + [f for f in leer("analisis.json", []) if f["url"] != url][:199])
+    portal = leer("portal.json", {})
+    if portal and not portal.get("sandbox"):
+        guardar("portal.json", {**portal, "sandbox": True})
     print("Veredicto:", fila["veredicto"])
 
 

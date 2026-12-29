@@ -167,7 +167,7 @@ function sandbox(p, analisis) {
   const historial = () => { if (!analisis.length) return; $('analisis').innerHTML = '<h2>Últimos análisis</h2><div></div>';
     tabla($('analisis').lastChild, [['URL', a => esc(desactiva(a.url))], ['Veredicto', a => `<span class="et ${a.veredicto === 'maliciosa' ? 'r' : ''}">${N[a.veredicto] || ''}</span>`], ['Fecha', a => esc(momento(a.fecha))], ['Informe', a => enlaceInforme(a.urlscan, 'urlscan') + enlaceInforme(a.virustotal, 'VirusTotal')]], analisis, '', 10); };
   const estado = () => { const t = guarda.lee('gh-token');
-    $('sb-estado').innerHTML = `<p class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Clave del sandbox: guardada' : 'Clave del sandbox: falta. Guarda URLSCAN_API_KEY en los Secrets de tu repositorio.'}</p><p class="est ${t ? 'si' : ''}">${t ? 'GitHub: conectado en este navegador' : 'GitHub: sin conectar. Hazlo abajo, en «Conexión con GitHub».'}</p>`;
+    $('sb-estado').innerHTML = `<p class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Clave del sandbox: guardada' : 'Clave del sandbox: falta. Guarda VT_API_KEY o URLSCAN_API_KEY en los Secrets de tu repositorio. Si acabas de hacerlo, ya puedes analizar.'}</p><p class="est ${t ? 'si' : ''}">${t ? 'GitHub: conectado en este navegador' : 'GitHub: sin conectar. Hazlo abajo, en «Conexión con GitHub».'}</p>`;
     $('olvidar').hidden = !t; if (!t) $('sb-con').open = true; };
   $('f-token').addEventListener('submit', e => { e.preventDefault(); const v = $('token').value.trim();
     if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) return di('res-sb', 'Ese código no parece correcto', 'Debe empezar por github_pat_.');
@@ -196,7 +196,7 @@ function sandbox(p, analisis) {
           $('res-sb').innerHTML = `<div class="${a.veredicto === 'maliciosa' ? 'mala' : ''}"><h3>${N[a.veredicto] || 'Terminado'}</h3><code>${esc(desactiva(a.url))}</code><ul>${us ? `<li>urlscan: ${us.malicioso ? 'maliciosa' : 'sin detección'}. ${us.titulo ? `Título: «${esc(us.titulo)}». ` : ''}${us.ip ? `IP ${esc(us.ip)} ${esc(us.pais)}.` : ''}</li>` : ''}${vt ? `<li>VirusTotal: ${esc(vt.malicioso)} de ${esc(vt.motores)} motores la marcan.</li>` : ''}</ul><div class="acc">${enlaceInforme(us, 'Informe de urlscan')}${enlaceInforme(vt, 'Informe de VirusTotal')}</div></div>`; return; }
         const [, w] = await pide(`${api}/actions/workflows/${flujo}/runs?event=workflow_dispatch&per_page=1`, { headers: cab }).catch(() => [0, null]);
         const run = w?.workflow_runs?.[0];
-        if (run && Date.parse(run.created_at) >= inicio && run.conclusion && run.conclusion !== 'success') throw new Aviso(p.sandbox ? 'El sandbox no pudo analizar esa URL. A veces rechaza sitios caídos o bloqueados.' : 'Falta guardar la clave URLSCAN_API_KEY en los Secrets del repositorio.');
+        if (run && Date.parse(run.created_at) >= inicio && run.conclusion && run.conclusion !== 'success') throw new Aviso(p.sandbox ? 'El sandbox no pudo analizar esa URL. A veces rechaza sitios caídos o bloqueados.' : 'Revisa que VT_API_KEY o URLSCAN_API_KEY esté bien guardada en los Secrets del repositorio.');
       }
       throw new Aviso('Tardó más de lo normal. El resultado aparecerá aquí cuando termine: recarga más tarde.');
     } catch (x) { di('res-sb', 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); } finally { ocupado = false; }

@@ -15,7 +15,7 @@ Panel que se actualiza solo cada 6 horas con:
 1. **Activa la página.** Settings → Pages → Source: **GitHub Actions**. En el plan gratuito, el repositorio debe ser público.
 2. **Haz la primera carga.** Actions → **Actualizar datos** → Run workflow. Al terminar, el enlace del portal aparece en Settings → Pages.
 3. **Malware (opcional).** Crea una clave gratis en <https://auth.abuse.ch/> y guárdala en Settings → Secrets and variables → Actions como `ABUSECH_AUTH_KEY`.
-4. **Sandbox (opcional).** Guarda igual `URLSCAN_API_KEY` (<https://urlscan.io>) y/o `VT_API_KEY` (<https://www.virustotal.com>).
+4. **Sandbox (opcional).** Guarda igual `VT_API_KEY` (<https://www.virustotal.com>), `URLSCAN_API_KEY` (<https://urlscan.io>) o las dos. Con una basta.
 
 Las claves van solo en **Secrets**. Nunca las escribas en un archivo.
 

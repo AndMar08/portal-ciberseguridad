@@ -65,6 +65,22 @@ class T(unittest.TestCase):
         for m in ("file:///etc/passwd", "http://a b", "javascript://x"):
             with self.assertRaises(ValueError): z.normaliza(m)
 
+    def test_solo_virustotal(self):
+        class R:
+            def __enter__(s): return s
+            def __exit__(s, *a): pass
+            def read(s, *a): return b'{"data": {"id": "u-abc-1"}}'
+        hecho = json.dumps({"data": {"attributes": {"status": "completed", "stats": {"malicious": 4, "suspicious": 0, "harmless": 60}}}})
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(a, "DATOS", Path(d)), mock.patch.object(z, "pedir", lambda *x, **k: hecho), \
+             mock.patch.object(z.time, "sleep"), mock.patch.object(z.urllib.request, "urlopen", lambda *x, **k: R()), \
+             mock.patch.dict(os.environ, {"URL_A_ANALIZAR": "https://mala.example/", "VT_API_KEY": "k", "URLSCAN_API_KEY": ""}):
+            (Path(d) / "portal.json").write_text("{\"repo\": \"x\"}")
+            z.main()
+            f = json.loads((Path(d) / "analisis.json").read_text())[0]
+            self.assertTrue(json.loads((Path(d) / "portal.json").read_text())["sandbox"])
+        self.assertEqual((f["veredicto"], f["urlscan"], f["virustotal"]["motores"]), ("maliciosa", None, 64))
+        self.assertEqual(f["virustotal"]["informe"], "https://www.virustotal.com/gui/url/abc")
+
     def test_veredicto(self):
         self.assertEqual(z.veredicto(None, {"malicioso": 5, "sospechoso": 0}), "maliciosa")
         self.assertEqual(z.veredicto(None, {"malicioso": 1, "sospechoso": 0}), "sospechosa")
