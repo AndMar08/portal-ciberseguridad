@@ -21,6 +21,7 @@ jobs:
         env:
           AVISO: ${{ runner.temp }}/aviso.md
           ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+          HAY_SANDBOX: ${{ secrets.URLSCAN_API_KEY != '' || secrets.VT_API_KEY != '' }}
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       - name: Guardar
         run: |

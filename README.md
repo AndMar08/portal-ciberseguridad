@@ -20,15 +20,15 @@ Las claves van solo en **Secrets**. Nunca las escribas en un archivo.
 
 ## Analizar una URL en el sandbox
 
-Actions → **Analizar URL en sandbox** → Run workflow → pega la URL. El veredicto aparece en el portal.
+En el portal, sección **Sandbox**. La primera vez pide un permiso de GitHub limitado a este repositorio (*Actions: read and write*), que se guarda solo en tu navegador. Las claves de urlscan y VirusTotal se quedan en Secrets. También puedes lanzarlo desde Actions → **Analizar URL en sandbox**.
 
 > En un repositorio público, la URL y su resultado quedan a la vista de todos, y VirusTotal comparte lo que recibe. No envíes enlaces de clientes, privados o con contraseñas.
 
-## Revisar un sitio o una IP
+## Escaneo web, de equipo y de red
 
-En la sección **Revisar mi sitio o IP** del portal. Los resultados no se guardan en este repositorio. Tu navegador consulta directamente a:
+Cada uno tiene su sección en el portal. El de red acepta hasta 32 IP públicas. Los resultados no se guardan en este repositorio. Tu navegador consulta directamente a:
 
-- **Google DNS**, para encontrar la IP
+- **Google DNS**, para encontrar la IP y revisar SPF y DMARC
 - **Shodan InternetDB**, puertos y posibles fallas ya observados (se renueva cada semana; no es un escaneo en vivo)
 - **MDN HTTP Observatory**, que visita el sitio y califica su seguridad; el historial de cada dominio es público
 

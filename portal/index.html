@@ -1,63 +1,101 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Portal de ciberseguridad</title>
-<meta name="claude:search" content="Panel de ciberseguridad en español con las vulnerabilidades que se están explotando, CVE críticos nuevos, un validador de URL sospechosas y una lista negra de enlaces de phishing y malware. Se busca, se filtra y se comprueba una URL. Aspecto de sala de control en acero, negro y rojo. También: dashboard SOC, threat intelligence, monitor de CVE.">
+<meta name="claude:search" content="Panel de ciberseguridad en español con las vulnerabilidades que se están explotando, CVE críticos nuevos, un probador de URL, un sandbox, escaneo de sitios web, equipos y redes públicas, alertas por tecnología y listas negras. Cada función tiene su sección y su botón. Aspecto de sala de control en acero, negro y rojo. También: dashboard SOC, threat intelligence, monitor de CVE.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header class="band">
-  <nav aria-label="Secciones"><b>Portal de ciberseguridad</b><div class="scroll"><a href="#validar">Validar URL</a><a href="#revisar">Revisar sitio o IP</a><a href="#explotadas">Explotadas</a><a href="#criticas">Críticas</a><a href="#lista">Lista negra</a><a href="#fuentes">Fuentes</a></div></nav>
-  <div class="hero">
-    <div class="lectura"><p>Fallas nuevas bajo ataque en los últimos 7 días</p><strong id="n7">–</strong><p id="n7t"></p></div>
-    <div class="tiras" id="ultimas"></div>
-  </div>
-  <p id="sello" class="nota">Cargando datos…</p>
-</header>
+<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
 <main>
-<section class="band negro" id="validar">
-  <h1>¿Es segura esta URL?</h1>
-  <p>Pégala aquí. No se abre: se compara con la lista negra y se buscan señales de engaño, sin salir de tu navegador.</p>
-  <form id="f-url"><label for="url">URL sospechosa</label><div class="fila"><input id="url" name="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Validar</button></div></form>
-  <div id="res" aria-live="polite"></div>
-  <div id="analisis"></div>
-</section>
-<section class="band">
+<section id="panel">
+  <div class="band acero">
+    <div class="hero"><div class="lectura"><p>Fallas nuevas bajo ataque en los últimos 7 días</p><strong id="n7">–</strong><p id="n7t"></p></div><div class="tiras" id="ultimas"></div></div>
+    <p id="sello" class="nota">Cargando datos…</p>
+  </div>
+  <div class="band negro"><h1>¿Qué quieres hacer?</h1><div id="funciones"></div></div>
+  <div class="band">
   <div class="dos">
     <figure><h2>Fallas explotadas por semana</h2><p class="nota">Altas en el catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></figure>
     <figure><h2>Marcas más atacadas</h2><p class="nota">Altas en los últimos 90 días</p><div id="g-marca" class="barras"></div></figure>
   </div>
-</section>
-<section class="band negro" id="revisar">
-  <h2>Revisar mi sitio o IP</h2>
-  <p>Busca puertos abiertos, fallas conocidas y problemas de seguridad web. No instala nada. Solo sirve para sistemas públicos, no para tu red interna.</p>
-  <form id="f-host"><label for="host">Dominio o IP pública</label><div class="fila"><input id="host" name="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com o 203.0.113.10"><button>Revisar</button></div>
-  <label class="check" for="permiso"><input id="permiso" type="checkbox"> Es mío o tengo autorización</label></form>
-  <div id="res-host" class="caja" aria-live="polite"></div>
-  <p class="nota">Lo que escribas se envía a Google DNS, Shodan y MDN Observatory. El historial de MDN es público.</p>
-</section>
-<section class="band panel" id="explotadas">
+</div>
+  <div class="band panel" id="explotadas">
   <h2>Se están explotando ahora</h2>
   <p>Ataques confirmados por CISA. Si usas uno de estos productos, parchea primero.</p>
   <div class="filtros"><label for="q-k">Buscar<input id="q-k" type="search" placeholder="Microsoft, Cisco, CVE…"></label>
   <label for="d-k">Periodo<select id="d-k"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="99999">Todo</option></select></label>
   <label class="check" for="r-k"><input id="r-k" type="checkbox"> Solo ransomware</label></div>
   <div id="t-k"></div>
-</section>
-<section class="band" id="criticas">
+</div>
+  <div class="band" id="criticas">
   <h2>Críticas recién publicadas</h2>
   <p>CVE de gravedad crítica de los últimos 7 días (NVD). La probabilidad de ataque es la estimación EPSS a 30 días.</p>
   <div class="filtros"><label for="q-c">Buscar<input id="q-c" type="search" placeholder="Producto o CVE"></label></div>
   <div id="t-c"></div>
+</div>
 </section>
-<section class="band panel" id="lista">
-  <h2>Lista negra de URL</h2>
+<section class="band negro lleno" id="probar-url" hidden>
+<h1>Probar una URL</h1>
+  <p>Pégala aquí. No se abre: se compara con la lista negra y se buscan señales de engaño, sin salir de tu navegador.</p>
+  <form id="f-url"><label for="url">URL sospechosa</label><div class="fila"><input id="url" name="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Probar</button></div></form>
+  <div id="res" class="caja" aria-live="polite"></div>
+</section>
+<section class="band negro lleno" id="sandbox" hidden>
+<h1>Sandbox</h1>
+  <p>Abre la URL en un navegador aislado, en la nube, y te dice si es maliciosa. Tarda de 1 a 5 minutos.</p>
+  <div id="sb-estado"></div>
+  <form id="f-sb"><label for="sb-url">URL que quieres analizar</label><div class="fila"><input id="sb-url" name="sb-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Analizar</button></div></form>
+  <p class="nota">La URL y el resultado quedan públicos en tu repositorio. No envíes enlaces de clientes ni con datos privados.</p>
+  <div id="res-sb" class="caja" aria-live="polite"></div>
+  <details id="sb-con"><summary>Conexión con GitHub</summary>
+  <p>Para analizar desde aquí, el panel necesita un permiso de GitHub limitado a este repositorio. Se guarda solo en este navegador. Úsalo únicamente en tu equipo.</p>
+  <ol><li><a id="sb-token" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=portal-ciberseguridad&amp;description=Sandbox+del+portal&amp;expires_in=90&amp;actions=write">Crea el permiso en GitHub</a>.</li><li>En «Repository access» elige «Only select repositories» y marca solo este repositorio.</li><li>En «Permissions», comprueba que «Actions» esté en «Read and write» y nada más.</li><li>Pulsa «Generate token», copia el código y pégalo aquí.</li></ol>
+  <form id="f-token"><label for="token">Código de GitHub</label><div class="fila"><input id="token" type="password" autocomplete="off" placeholder="github_pat_…"><button>Guardar</button></div></form>
+  <p><button type="button" class="sec" id="olvidar">Olvidar el código</button></p></details>
+  <div id="analisis"></div>
+</section>
+<section class="band negro lleno" id="web" hidden>
+<h1>Escaneo web</h1>
+  <p>Califica la seguridad de un sitio (cifrado, cabeceras, cookies) y revisa si su correo se puede suplantar.</p>
+  <form id="f-web"><label for="dominio">Sitio web</label><div class="fila"><input id="dominio" name="dominio" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com"><button>Escanear</button></div>
+  <label class="check" for="dominio-ok"><input id="dominio-ok" type="checkbox"> Es mío o tengo autorización</label></form>
+  <div id="res-web" class="caja" aria-live="polite"></div>
+  <p class="nota">Se consulta a MDN Observatory, con historial público, y a Google DNS.</p>
+</section>
+<section class="band negro lleno" id="equipo" hidden>
+<h1>Escaneo de equipo</h1>
+  <p>Muestra los puertos abiertos y las posibles fallas de un servidor o equipo con IP pública.</p>
+  <form id="f-host"><label for="host">Dominio o IP pública</label><div class="fila"><input id="host" name="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com o 203.0.113.10"><button>Escanear</button></div>
+  <label class="check" for="host-ok"><input id="host-ok" type="checkbox"> Es mío o tengo autorización</label></form>
+  <div id="res-host" class="caja" aria-live="polite"></div>
+  <p class="nota">Son los últimos datos que vio Shodan, no un escaneo en vivo.</p>
+</section>
+<section class="band negro lleno" id="red" hidden>
+<h1>Escaneo de red</h1>
+  <p>Revisa de una vez un rango de hasta 32 IP públicas. No alcanza redes internas, como 192.168.x.x: la nube no puede verlas.</p>
+  <form id="f-red"><label for="rango">Rango de IP públicas</label><div class="fila"><input id="rango" name="rango" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="203.0.113.0/28"><button>Escanear</button></div>
+  <label class="check" for="rango-ok"><input id="rango-ok" type="checkbox"> Es mío o tengo autorización</label></form>
+  <div id="res-red" class="caja" aria-live="polite"></div>
+  <p class="nota">Son los últimos datos que vio Shodan, no un escaneo en vivo.</p>
+</section>
+<section class="band " id="alertas" hidden>
+<h1>Alertas</h1>
+  <p>Escribe las tecnologías que usas o auditas, separadas por comas. Verás solo las fallas que les afectan. Se guardan en este navegador.</p>
+  <form id="f-tec"><label for="tec">Mis tecnologías</label><div class="fila"><input id="tec" autocomplete="off" placeholder="Microsoft, Cisco, WordPress, Fortinet"><button>Guardar</button></div></form>
+  <div id="res-tec" aria-live="polite"></div>
+  <p class="nota" id="aviso-correo"></p>
+</section>
+<section class="band panel" id="listas" hidden>
+<h1>Listas negras</h1>
   <p>Phishing y malware vistos en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error.</p>
   <div class="filtros"><label for="q-l">Buscar<input id="q-l" type="search" placeholder="Dominio o palabra"></label>
   <label for="s-l">Fuente<select id="s-l"><option value="">Todas</option></select></label></div>
   <div id="t-l"></div>
 </section>
-<section class="band" id="fuentes"><h2>Estado de las fuentes</h2><div id="t-f"></div>
-<p class="nota">Que una URL no aparezca aquí no demuestra que sea segura. Usa este portal solo para defensa y pruebas autorizadas.</p></section>
+<section class="band " id="estado" hidden>
+<h1>Estado de las fuentes</h1><div id="t-f"></div>
+</section>
 </main>
+<footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p></footer>
 <script src="app.js"></script></body></html>

@@ -218,7 +218,7 @@ def main():
     guardar("lista_negra.json", lista)
     guardar("portal.json", {
         "actualizado": sello, "repo": os.environ.get("GITHUB_REPOSITORY", antes.get("repo", "")),
-        "dias_cero": DIAS_CERO, "fuentes": fuentes, "explotadas": vulns, "criticas": crit,
+        "sandbox": os.environ.get("HAY_SANDBOX") == "true", "dias_cero": DIAS_CERO, "fuentes": fuentes, "explotadas": vulns, "criticas": crit,
         "fechas": fechas, "epss": notas})
     if not (DATOS / "analisis.json").exists():
         guardar("analisis.json", [])

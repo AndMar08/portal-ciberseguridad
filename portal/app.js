@@ -47,15 +47,15 @@ function senales(u, crudo) {
   return s;
 }
 
-function validador(lista, analisis, repo) {
-  const clave = u => { try { const x = new URL(u); return x.host + x.pathname.replace(/\/$/, '') + x.search; } catch { return u; } };
+const clave = u => { try { const x = new URL(u); return x.host + x.pathname.replace(/\/$/, '') + x.search; } catch { return u; } };
+function validador(lista, analisis) {
   const porUrl = new Map(lista.map(f => [clave(f.url), f])), porHost = new Map();
   for (const f of lista) try { const h = new URL(f.url).hostname; porHost.set(h, (porHost.get(h) || 0) + 1); } catch {}
   $('f-url').addEventListener('submit', e => {
     e.preventDefault();
     const crudo = reactiva($('url').value); let u;
     try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(crudo) ? crudo : 'http://' + crudo); if (!/^https?:$/.test(u.protocol) || !/[.\]]/.test(u.hostname)) throw 0; }
-    catch { $('res').innerHTML = '<div><h2>Eso no parece una URL</h2>Escribe algo como https://ejemplo.com/acceso.</div>'; return; }
+    catch { $('res').innerHTML = '<div><h3>Eso no parece una URL</h3>Escribe algo como https://ejemplo.com/acceso.</div>'; return; }
     const exacta = porUrl.get(clave(u.href)), host = porHost.get(u.hostname) || 0;
     const previo = analisis.find(a => clave(a.url) === clave(u.href)), s = senales(u, crudo);
     if (host && !exacta) s.unshift(`Hay ${host} URL de este mismo sitio en la lista negra.`);
@@ -66,16 +66,9 @@ function validador(lista, analisis, repo) {
     const titulo = mala ? 'No la abras: es maliciosa' : sosp ? 'Sospechosa: no la abras todavía' : 'Sin coincidencias';
     const texto = exacta ? `Está en la lista negra como ${exacta.tipo} (${exacta.fuente}), vista el ${fecha(exacta.vista)}.` : mala ? 'El sandbox la marcó como maliciosa.'
       : sosp ? 'No está en la lista negra, pero tiene estas señales:' : 'No está en la lista negra ni muestra señales claras de engaño. Eso no garantiza que sea segura.';
-    $('res').innerHTML = `<div class="${mala ? 'mala' : ''}"><h2>${titulo}</h2><code>${esc(desactiva(u.href))}</code><p>${esc(texto)}</p>${s.length ? `<ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="acc">${
-      repoOk(repo) ? `<a href="https://github.com/${esc(repo)}/actions/workflows/analizar-url.yml" target="_blank" rel="noopener">Analizar en el sandbox</a>` : ''}<a href="https://urlscan.io/search/#${encodeURIComponent('page.domain:' + u.hostname)}" target="_blank" rel="noopener">Buscar el dominio en urlscan</a><a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(u.hostname)}" target="_blank" rel="noopener">Ver el dominio en VirusTotal</a></div></div>`;
+    $('res').innerHTML = `<div class="${mala ? 'mala' : ''}"><h3>${titulo}</h3><code>${esc(desactiva(u.href))}</code><p>${esc(texto)}</p>${s.length ? `<ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="acc"><a href="#sandbox" id="a-sb">Analizar en el sandbox</a><a href="https://urlscan.io/search/#${encodeURIComponent('page.domain:' + u.hostname)}" target="_blank" rel="noopener">Buscar el dominio en urlscan</a><a href="https://www.virustotal.com/gui/domain/${encodeURIComponent(u.hostname)}" target="_blank" rel="noopener">Ver el dominio en VirusTotal</a></div></div>`;
+    $('a-sb').addEventListener('click', () => { $('sb-url').value = u.href; });
   });
-  if (analisis.length) {
-    const N = { maliciosa: 'Maliciosa', sospechosa: 'Sospechosa', sin_deteccion: 'Sin detección' };
-    $('analisis').innerHTML = '<h2>Últimos análisis del sandbox</h2><div></div>';
-    const enlace = (r, t) => r && /^https:\/\/(urlscan\.io|www\.virustotal\.com)\//.test(r.informe) ? `<a href="${esc(r.informe)}" target="_blank" rel="noopener">${t}</a> ` : '';
-    tabla($('analisis').lastChild, [['URL', a => esc(desactiva(a.url))], ['Veredicto', a => `<span class="et ${a.veredicto === 'maliciosa' ? 'r' : ''}">${N[a.veredicto] || ''}</span>`],
-      ['Fecha', a => esc(momento(a.fecha))], ['Informe', a => enlace(a.urlscan, 'urlscan') + enlace(a.virustotal, 'VirusTotal')]], analisis, '', 10);
-  }
 }
 
 // Puertos que casi nunca deberían verse desde internet
@@ -84,42 +77,164 @@ const esIp = h => /^(\d{1,3}\.){3}\d{1,3}$/.test(h) && h.split('.').every(n => +
 const interna = ip => /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^(22[4-9]|2[3-5]\d)\./.test(ip);
 const pide = async (u, o) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(45000), referrerPolicy: 'no-referrer' }); return [r.status, await r.json().catch(() => ({}))]; };
 
-function revisor(explotadas) {
-  const kev = new Set(explotadas.map(f => f.id)), caja = $('res-host');
-  const di = (t, x = '') => { caja.innerHTML = `<div><h3>${esc(t)}</h3>${esc(x)}</div>`; };
+const di = (id, t, x = '') => { $(id).innerHTML = `<div><h3>${esc(t)}</h3>${esc(x)}</div>`; };
+const SIN_RED = 'No hubo respuesta. En la vista previa no funciona; en la página publicada, revisa tu conexión e inténtalo otra vez.';
+const enlaceCve = c => `<a href="${nvd(c)}" target="_blank" rel="noopener">${esc(c)}</a>`;
+const shodan = ip => pide(`https://internetdb.shodan.io/${ip}`).then(([s, d]) => s === 200 ? { ...d, ip } : { ip, vacio: s === 404, fallo: s !== 404 }).catch(() => ({ ip, fallo: true }));
+const dns = (n, t) => pide(`https://dns.google/resolve?type=${t}&name=${encodeURIComponent(n)}`).then(([s, d]) => { if (s !== 200) throw Error('dns'); return (d.Answer || []).map(a => a.data); });
+const leeHost = v => { const c = reactiva(v), h = new URL(/^https?:\/\//i.test(c) ? c : 'http://' + c).hostname.replace(/\.$/, ''); if (!esIp(h) && !/^([a-z0-9_-]+\.)+[a-z0-9-]{2,}$/.test(h)) throw 0; return h; };
+
+// Formulario de escaneo: exige autorización y descarta respuestas de un envío anterior
+function escaner(f, campo, caja, lee, ejecuta) {
   let turno = 0;
-  $('f-host').addEventListener('submit', async e => {
-    e.preventDefault();
-    const mio = ++turno; let h;
-    try { const c = reactiva($('host').value); h = new URL(/^https?:\/\//i.test(c) ? c : 'http://' + c).hostname.replace(/\.$/, ''); if (!esIp(h) && !/^([a-z0-9_-]+\.)+[a-z0-9-]{2,}$/.test(h)) throw 0; }
-    catch { return di('Eso no parece un dominio ni una IP', 'Escribe algo como misitio.com o 203.0.113.10.'); }
-    if (esIp(h) && interna(h)) return di('Esa IP es de una red interna', 'Desde la nube no se puede llegar a ella.');
-    if (!$('permiso').checked) return di('Falta la autorización', 'Marca la casilla si el sistema es tuyo o tienes permiso para revisarlo.');
-    di('Revisando ' + h + '…', 'Puede tardar hasta un minuto.');
-    let ips = [h];
-    if (!esIp(h)) {
-      try { const [, d] = await pide(`https://dns.google/resolve?type=A&name=${encodeURIComponent(h)}`); ips = (d.Answer || []).filter(a => a.type === 1).map(a => a.data).filter(i => esIp(i) && !interna(i)).slice(0, 4); }
-      catch { if (mio === turno) di('No se pudo hacer la revisión', 'Esta función necesita internet y solo funciona en la página publicada en GitHub, no en la vista previa.'); return; }
-      if (!ips.length) { if (mio === turno) di('Ese dominio no tiene una IP pública (IPv4)', 'Revisa que esté bien escrito.'); return; }
-    }
-    const [web, ...hosts] = await Promise.all([
-      esIp(h) ? null : pide(`https://observatory-api.mdn.mozilla.net/api/v2/scan?host=${encodeURIComponent(h)}`, { method: 'POST' }).then(r => r[1]).catch(() => ({ error: 'x' })),
-      ...ips.map(ip => pide(`https://internetdb.shodan.io/${ip}`).then(([s, d]) => s === 200 ? { ...d, ip } : { ip, vacio: s === 404, fallo: s !== 404 }).catch(() => ({ ip, fallo: true })))]);
-    if (mio !== turno) return;
-    const cves = [...new Set(hosts.flatMap(x => x.vulns || []))], activas = cves.filter(c => kev.has(c));
-    const abiertos = [...new Set(hosts.flatMap(x => x.ports || []))], expuestos = abiertos.filter(p => RIESGO[p]);
-    const fallo = hosts.some(x => x.fallo);
-    const titulo = activas.length ? 'Posibles fallas bajo ataque: revísalas hoy' : cves.length || expuestos.length || /^[C-F]/.test(web?.grade || '') ? 'Hay cosas que revisar' : fallo || (web && !web.grade) ? 'Revisión incompleta' : hosts.every(x => x.vacio) ? 'No hay datos de puertos para este sistema' : 'Sin problemas conocidos en esta revisión';
-    const cve = c => `<a href="${nvd(c)}" target="_blank" rel="noopener">${esc(c)}</a>`;
-    caja.innerHTML = `<div class="${activas.length ? 'peligro' : ''}"><h3>${titulo}</h3>
-      ${activas.length ? `<p>En la lista de ataques confirmados: ${activas.map(cve).join(', ')}.</p>` : ''}
-      ${hosts.map(x => `<h4>${esc(x.ip)}</h4>${x.fallo ? 'Shodan no respondió. Inténtalo más tarde.' : x.vacio ? 'Shodan no tiene datos de esta IP.' : `Puertos vistos: ${esc((x.ports || []).join(', ') || 'ninguno')}`}`).join('')}
-      ${expuestos.length ? `<h4>Puertos que conviene cerrar o proteger</h4><ul>${expuestos.map(p => `<li>${esc(p)}: ${RIESGO[p]}</li>`).join('')}</ul>` : ''}
-      ${cves.length ? `<h4>Fallas posibles (${cves.length})</h4>${cves.slice(0, 40).map(cve).join(', ')}${cves.length > 40 ? ' y más' : ''}. Shodan las deduce por la versión del programa: confírmalas antes de actuar.` : ''}
-      ${web ? `<h4>Seguridad web</h4>${web.grade ? `Nota ${esc(web.grade)} (${esc(web.score)} puntos), ${esc(web.tests_failed)} de ${esc(web.tests_quantity)} pruebas falladas. ` : 'No se pudo calificar el sitio. '}<a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver el detalle en MDN</a>` : ''}
-      <p style="margin:18px 0 0">Los puertos son los últimos que vio Shodan, no un escaneo en vivo. Si el sitio usa Cloudflare u otro CDN, corresponden a ese servicio.</p></div>`;
+  $(f).addEventListener('submit', async e => {
+    e.preventDefault(); const mio = ++turno; let v;
+    try { v = lee($(campo).value); } catch (x) { return di(caja, 'Revisa lo que escribiste', x instanceof Aviso ? x.message : `Escribe algo como ${$(campo).placeholder}.`); }
+    if (!$(campo + '-ok').checked) return di(caja, 'Falta la autorización', 'Marca la casilla si es tuyo o tienes permiso para revisarlo.');
+    di(caja, 'Escaneando…', 'Puede tardar hasta un minuto.');
+    let html; try { html = await ejecuta(v); } catch (x) { if (mio === turno) di(caja, 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); return; }
+    if (mio === turno) $(caja).innerHTML = html;
   });
 }
+class Aviso extends Error {}
+
+function escaneoWeb() {
+  escaner('f-web', 'dominio', 'res-web', v => { const h = leeHost(v); if (esIp(h)) throw new Aviso('Escribe un nombre de dominio, no una IP.'); return h; }, async h => {
+    const raiz = h.replace(/^www\./, '');
+    const [w, txt, dmarc] = await Promise.all([
+      pide(`https://observatory-api.mdn.mozilla.net/api/v2/scan?host=${encodeURIComponent(h)}`, { method: 'POST' }).then(r => r[1]).catch(() => null),
+      dns(raiz, 'TXT').catch(() => null), dns('_dmarc.' + raiz, 'TXT').catch(() => null)]);
+    if (!w && !txt && !dmarc) throw Error('red');
+    const limpio = l => l.map(t => t.replace(/"/g, ''));
+    const spf = txt && limpio(txt).find(t => /^v=spf1/i.test(t)), dm = dmarc && limpio(dmarc).find(t => /^v=DMARC1/i.test(t));
+    const debil = dm && /p=none/i.test(dm), mal = /^[C-F]/.test(w?.grade || '') || (txt && !spf) || (dmarc && !dm) || debil;
+    const cor = [txt ? spf ? 'SPF: configurado.' : 'SPF: falta. Dice qué servidores pueden enviar correo por ti.' : 'SPF: no se pudo consultar.',
+      dmarc ? !dm ? 'DMARC: falta. Sin él es más fácil suplantar tu correo.' : debil ? 'DMARC: solo vigila (p=none), no bloquea correos falsos.' : 'DMARC: configurado.' : 'DMARC: no se pudo consultar.'];
+    return `<div><h3>${mal ? 'Hay cosas que mejorar' : w?.grade ? 'Buena configuración' : 'Escaneo incompleto'}</h3><code>${esc(h)}</code>
+      <h4>Seguridad del sitio</h4>${w?.grade ? `Nota ${esc(w.grade)} (${esc(w.score)} puntos). Falló ${esc(w.tests_failed)} de ${esc(w.tests_quantity)} pruebas.` : 'No se pudo calificar el sitio.'}
+      <h4>Correo de ${esc(raiz)}</h4><ul>${cor.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver qué corregir en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>`;
+  });
+}
+
+function informe(hosts, kev) {
+  const cves = [...new Set(hosts.flatMap(x => x.vulns || []))], activas = cves.filter(c => kev.has(c));
+  const expuestos = [...new Set(hosts.flatMap(x => x.ports || []))].filter(p => RIESGO[p]);
+  const titulo = activas.length ? 'Posibles fallas bajo ataque: revísalas hoy' : cves.length || expuestos.length ? 'Hay cosas que revisar' : hosts.some(x => x.fallo) ? 'Escaneo incompleto' : hosts.every(x => x.vacio) ? 'Shodan no tiene datos de estas IP' : 'Sin problemas conocidos';
+  return `<div class="${activas.length ? 'peligro' : ''}"><h3>${titulo}</h3>${activas.length ? `<p>En la lista de ataques confirmados: ${activas.map(enlaceCve).join(', ')}.</p>` : ''}
+    <table class="stack"><thead><tr><th scope="col">IP</th><th scope="col">Puertos vistos</th><th scope="col">Posibles fallas</th></tr></thead><tbody>${hosts.filter(x => !x.vacio || hosts.length <= 4).map(x => `<tr><td data-l="IP"><div>${esc(x.ip)}</div></td><td data-l="Puertos"><div>${x.fallo ? 'No respondió' : x.vacio ? 'Sin datos' : esc((x.ports || []).join(', ') || 'Ninguno')}</div></td><td data-l="Fallas"><div>${(x.vulns || []).length || (x.fallo || x.vacio ? '' : 'Ninguna')}</div></td></tr>`).join('')}</tbody></table>
+    ${hosts.length > 4 ? `<p>${hosts.length} IP revisadas, ${hosts.filter(x => x.vacio).length} sin datos.</p>` : ''}
+    ${expuestos.length ? `<h4>Puertos que conviene cerrar o proteger</h4><ul>${expuestos.map(p => `<li>${esc(p)}: ${RIESGO[p]}</li>`).join('')}</ul>` : ''}
+    ${cves.length ? `<h4>Lista de posibles fallas (${cves.length})</h4>${cves.slice(0, 40).map(enlaceCve).join(', ')}${cves.length > 40 ? ' y más' : ''}. Shodan las deduce por la versión del programa: confírmalas antes de actuar.` : ''}</div>`;
+}
+
+const aNum = ip => ip.split('.').reduce((n, x) => n * 256 + +x, 0), aIp = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join('.');
+function leeRango(v) {
+  const m = v.trim().match(/^([\d.]+)(?:\/(\d{1,2})|\s*-\s*([\d.]+))?$/);
+  if (!m || !esIp(m[1])) throw 0;
+  let a = aNum(m[1]), b = a;
+  if (m[2]) { const t = 2 ** (32 - m[2]); if (m[2] > 32) throw 0; a = Math.floor(a / t) * t; b = a + t - 1; }
+  else if (m[3]) { b = m[3].includes('.') ? (esIp(m[3]) ? aNum(m[3]) : NaN) : Math.floor(a / 256) * 256 + +m[3]; }
+  if (!(b >= a)) throw 0;
+  if (b - a > 31) throw new Aviso('El rango tiene más de 32 IP. Usa /27 o uno más pequeño.');
+  const ips = Array.from({ length: b - a + 1 }, (_, i) => aIp(a + i));
+  if (ips.some(interna)) throw new Aviso('Ese rango es de una red interna y desde la nube no se puede ver.');
+  return ips;
+}
+
+function escaneos(explotadas) {
+  const kev = new Set(explotadas.map(f => f.id));
+  escaneoWeb();
+  escaner('f-host', 'host', 'res-host', v => { const h = leeHost(v); if (esIp(h) && interna(h)) throw new Aviso('Esa IP es de una red interna y desde la nube no se puede ver.'); return h; }, async h => {
+    const ips = esIp(h) ? [h] : (await dns(h, 'A')).filter(i => esIp(i) && !interna(i)).slice(0, 4);
+    if (!ips.length) throw new Aviso('Ese dominio no tiene una IP pública (IPv4). Revisa que esté bien escrito.');
+    const r = await Promise.all(ips.map(shodan)); if (r.every(x => x.fallo)) throw Error('red');
+    return informe(r, kev) + (esIp(h) ? '' : '<div>Si el sitio usa Cloudflare u otro CDN, estos datos son de ese servicio y no de tu servidor.</div>');
+  });
+  escaner('f-red', 'rango', 'res-red', leeRango, async ips => {
+    const r = []; for (let i = 0; i < ips.length; i += 8) r.push(...await Promise.all(ips.slice(i, i + 8).map(shodan)));
+    if (r.every(x => x.fallo)) throw Error('red');
+    return informe(r, kev);
+  });
+}
+
+// ---------- Sandbox: lanza el flujo de GitHub; las claves de urlscan y VirusTotal nunca llegan al navegador ----------
+const guarda = { lee: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, pon: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); return true; } catch { return false; } } };
+const N = { maliciosa: 'Maliciosa', sospechosa: 'Sospechosa', sin_deteccion: 'Sin detección' };
+const enlaceInforme = (r, t) => r && /^https:\/\/(urlscan\.io|www\.virustotal\.com)\//.test(r.informe) ? `<a href="${esc(r.informe)}" target="_blank" rel="noopener">${t}</a> ` : '';
+function sandbox(p, analisis) {
+  const api = `https://api.github.com/repos/${p.repo}`, flujo = 'analizar-url.yml', hayRepo = repoOk(p.repo);
+  const historial = () => { if (!analisis.length) return; $('analisis').innerHTML = '<h2>Últimos análisis</h2><div></div>';
+    tabla($('analisis').lastChild, [['URL', a => esc(desactiva(a.url))], ['Veredicto', a => `<span class="et ${a.veredicto === 'maliciosa' ? 'r' : ''}">${N[a.veredicto] || ''}</span>`], ['Fecha', a => esc(momento(a.fecha))], ['Informe', a => enlaceInforme(a.urlscan, 'urlscan') + enlaceInforme(a.virustotal, 'VirusTotal')]], analisis, '', 10); };
+  const estado = () => { const t = guarda.lee('gh-token');
+    $('sb-estado').innerHTML = `<p class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Clave del sandbox: guardada' : 'Clave del sandbox: falta. Guarda URLSCAN_API_KEY en los Secrets de tu repositorio.'}</p><p class="est ${t ? 'si' : ''}">${t ? 'GitHub: conectado en este navegador' : 'GitHub: sin conectar. Hazlo abajo, en «Conexión con GitHub».'}</p>`;
+    $('olvidar').hidden = !t; if (!t) $('sb-con').open = true; };
+  $('f-token').addEventListener('submit', e => { e.preventDefault(); const v = $('token').value.trim();
+    if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) return di('res-sb', 'Ese código no parece correcto', 'Debe empezar por github_pat_.');
+    if (!guarda.pon('gh-token', v)) return di('res-sb', 'Tu navegador no dejó guardar el código'); $('token').value = ''; $('sb-con').open = false; $('res-sb').innerHTML = ''; estado(); });
+  $('olvidar').addEventListener('click', () => { guarda.pon('gh-token', ''); estado(); });
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  let ocupado = false;
+  $('f-sb').addEventListener('submit', async e => {
+    e.preventDefault(); if (ocupado) return; let u; const c = reactiva($('sb-url').value);
+    try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(c) ? c : 'http://' + c); if (!/^https?:$/.test(u.protocol) || !/\./.test(u.hostname)) throw 0; } catch { return di('res-sb', 'Eso no parece una URL', 'Escribe algo como https://ejemplo.com/acceso.'); }
+    if (!hayRepo) return di('res-sb', 'Solo funciona en la página publicada', 'Esta es una vista previa.');
+    const t = guarda.lee('gh-token'); if (!t) { $('sb-con').open = true; return di('res-sb', 'Falta conectar GitHub', 'Sigue los pasos de «Conexión con GitHub», aquí abajo.'); }
+    const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' }, inicio = Date.now() - 60000;
+    ocupado = true; di('res-sb', 'Enviando al sandbox…');
+    try {
+      const [s] = await pide(`${api}/actions/workflows/${flujo}/dispatches`, { method: 'POST', headers: { ...cab, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main', inputs: { url: u.href, visibilidad: 'unlisted' } }) });
+      if (s === 401) throw new Aviso('GitHub no reconoce el código. Puede haber caducado: crea otro.');
+      if (s === 403 || s === 404) throw new Aviso('El código no tiene permiso para este repositorio. Revisa los pasos 2 y 3.');
+      if (s >= 300) throw new Aviso('GitHub rechazó el análisis. Inténtalo en unos minutos.');
+      di('res-sb', 'Analizando…', 'Tarda de 1 a 5 minutos. Deja esta página abierta.');
+      for (let i = 0; i < 40; i++) {
+        await espera(15000);
+        const [, r] = await pide(`${api}/contents/portal/data/analisis.json?ref=main&t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
+        const a = Array.isArray(r) && r.find(x => clave(x.url) === clave(u.href) && Date.parse(x.fecha) >= inicio);
+        if (a) { analisis.splice(0, analisis.length, ...r); historial(); const us = a.urlscan, vt = a.virustotal;
+          $('res-sb').innerHTML = `<div class="${a.veredicto === 'maliciosa' ? 'mala' : ''}"><h3>${N[a.veredicto] || 'Terminado'}</h3><code>${esc(desactiva(a.url))}</code><ul>${us ? `<li>urlscan: ${us.malicioso ? 'maliciosa' : 'sin detección'}. ${us.titulo ? `Título: «${esc(us.titulo)}». ` : ''}${us.ip ? `IP ${esc(us.ip)} ${esc(us.pais)}.` : ''}</li>` : ''}${vt ? `<li>VirusTotal: ${esc(vt.malicioso)} de ${esc(vt.motores)} motores la marcan.</li>` : ''}</ul><div class="acc">${enlaceInforme(us, 'Informe de urlscan')}${enlaceInforme(vt, 'Informe de VirusTotal')}</div></div>`; return; }
+        const [, w] = await pide(`${api}/actions/workflows/${flujo}/runs?event=workflow_dispatch&per_page=1`, { headers: cab }).catch(() => [0, null]);
+        const run = w?.workflow_runs?.[0];
+        if (run && Date.parse(run.created_at) >= inicio && run.conclusion && run.conclusion !== 'success') throw new Aviso(p.sandbox ? 'El sandbox no pudo analizar esa URL. A veces rechaza sitios caídos o bloqueados.' : 'Falta guardar la clave URLSCAN_API_KEY en los Secrets del repositorio.');
+      }
+      throw new Aviso('Tardó más de lo normal. El resultado aparecerá aquí cuando termine: recarga más tarde.');
+    } catch (x) { di('res-sb', 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); } finally { ocupado = false; }
+  });
+  estado(); historial();
+}
+
+function alertas(p) {
+  const pinta = () => { const t = guarda.lee('tecnologias').split(',').map(x => sinAcento(x.trim())).filter(x => x.length > 1);
+    if (!t.length) { $('res-tec').innerHTML = ''; return; }
+    const da = s => t.some(x => sinAcento(s).includes(x));
+    const filas = [...p.explotadas.filter(f => hace(f.alta) < 90 && da(`${f.marca} ${f.producto}`)).map(f => ({ id: f.id, que: `${f.marca} ${f.producto}`, txt: f.resumen, dia: f.alta, at: 1 })),
+      ...p.criticas.filter(f => da(f.resumen)).map(f => ({ id: f.id, que: 'Crítica nueva', txt: f.resumen, dia: f.publicada }))].sort((a, b) => b.dia.localeCompare(a.dia));
+    $('res-tec').innerHTML = `<h2 style="margin-top:28px">${filas.length === 1 ? '1 alerta' : filas.length + ' alertas'} para tus tecnologías</h2><p>Ataques confirmados en 90 días y críticas nuevas de 7 días.</p><div></div>`;
+    tabla($('res-tec').lastChild, [['Falla', f => `<b>${esc(f.que)}</b><br>${esc(f.txt)}`], ['Estado', f => `<span class="et ${f.at ? 'r' : ''}">${f.at ? 'Bajo ataque' : 'Crítica'}</span>`], ['CVE', f => `<span class="fijo">${enlaceCve(f.id)}</span>`], ['Fecha', f => `<span class="fijo">${fecha(f.dia)}</span>`]], filas, 'Ninguna falla reciente para esas tecnologías.'); };
+  $('tec').value = guarda.lee('tecnologias');
+  $('f-tec').addEventListener('submit', e => { e.preventDefault(); if (!guarda.pon('tecnologias', $('tec').value.trim())) $('res-tec').innerHTML = '<p>Tu navegador no dejó guardar la lista.</p>'; else pinta(); });
+  $('aviso-correo').innerHTML = 'Además, cada ataque nuevo que confirme CISA abre un aviso en GitHub, con cualquier tecnología. ' + (repoOk(p.repo) ? `<a href="https://github.com/${esc(p.repo)}/issues" target="_blank" rel="noopener">Ver avisos</a>` : '');
+  pinta();
+}
+
+function funciones(p, lista) {
+  const F = [['probar-url', 'Probar URL', 'Lista negra y señales de engaño', 1, 'Listo'], ['sandbox', 'Sandbox', 'Abre la URL en la nube y da un veredicto', p.sandbox, p.sandbox ? 'Listo, con tu conexión a GitHub' : 'Falta una clave gratuita'],
+    ['web', 'Escaneo web', 'Nota de seguridad y protección del correo', 1, 'Listo'], ['equipo', 'Escaneo de equipo', 'Puertos y posibles fallas de una IP pública', 1, 'Listo, con datos de Shodan'],
+    ['red', 'Escaneo de red', 'Hasta 32 IP públicas a la vez', 1, 'Listo, con datos de Shodan'], ['alertas', 'Alertas', 'Solo las fallas de tus tecnologías', 1, 'Listo'],
+    ['listas', 'Listas negras', `${lista.length.toLocaleString('es')} URL peligrosas`, 1, p.fuentes.URLhaus?.estado === 'ok' ? 'Listo' : 'Phishing listo; malware necesita clave'],
+    ['equipo', 'Escaneo en vivo y red interna', 'Nmap y Nuclei sobre tus sistemas', 0, 'No incluido: necesita un servidor propio']];
+  $('funciones').innerHTML = F.map(([h, t, d, ok, e]) => { const cuerpo = `<b>${t}</b><span>${d}</span><div class="est ${ok ? 'si' : ''}">${e}</div>`; return e.startsWith('No incluido') ? `<div>${cuerpo}</div>` : `<a href="#${h}">${cuerpo}</a>`; }).join('');
+}
+
+const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
+function ruta() {
+  const id = location.hash.slice(1), v = VISTAS.includes(id) ? id : 'panel';
+  VISTAS.forEach(x => { $(x).hidden = x !== v; });
+  document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#' + v) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', ruta); ruta();
 
 function graficas(k) {
   const sem = Array(12).fill(0), marca = {};
@@ -161,7 +276,10 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   ['q-l', 's-l'].forEach(i => $(i).addEventListener('input', pl)); pl();
   const E = { ok: 'Funciona', error: 'No respondió', sin_clave: 'Falta la clave gratuita' };
   tabla($('t-f'), [['Fuente', f => esc(f[0])], ['Estado', f => E[f[1].estado] || ''], ['Última lectura', f => esc(momento(f[1].ultima))]], Object.entries(p.fuentes), '');
-  validador(lista, analisis, p.repo);
-  revisor(k);
-}).catch(e => { console.error(e); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
+  validador(lista, analisis);
+  escaneos(k);
+  sandbox(p, analisis);
+  alertas(p);
+  funciones(p, lista);
+}).catch(e => { console.error(e); ruta(); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
 }
