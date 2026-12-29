@@ -8,7 +8,7 @@ UTC = dt.timezone.utc
 AHORA = dt.datetime.now(UTC)
 HOY = AHORA.date()
 DIAS_URL, MAX_URL = 30, 15000        # retención y tope de la lista negra
-DIAS_CERO = 14                       # publicada y explotada en este plazo: posible día cero
+DIAS_CERO = 1                        # ataque confirmado a más tardar un día después de publicarse: posible día cero
 
 
 def pedir(url, cuerpo=None, cabeceras=None, espera=60):

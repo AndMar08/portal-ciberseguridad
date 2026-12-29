@@ -78,6 +78,49 @@ function validador(lista, analisis, repo) {
   }
 }
 
+// Puertos que casi nunca deberían verse desde internet
+const RIESGO = { 21: 'FTP, sin cifrado', 23: 'Telnet, sin cifrado', 135: 'RPC de Windows', 139: 'NetBIOS', 445: 'SMB, archivos de Windows', 1433: 'SQL Server', 1521: 'Oracle', 2375: 'Docker sin protección', 3306: 'MySQL', 3389: 'Escritorio remoto', 5432: 'PostgreSQL', 5900: 'VNC', 6379: 'Redis', 9200: 'Elasticsearch', 11211: 'Memcached', 27017: 'MongoDB' };
+const esIp = h => /^(\d{1,3}\.){3}\d{1,3}$/.test(h) && h.split('.').every(n => +n < 256);
+const interna = ip => /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^(22[4-9]|2[3-5]\d)\./.test(ip);
+const pide = async (u, o) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(45000), referrerPolicy: 'no-referrer' }); return [r.status, await r.json().catch(() => ({}))]; };
+
+function revisor(explotadas) {
+  const kev = new Set(explotadas.map(f => f.id)), caja = $('res-host');
+  const di = (t, x = '') => { caja.innerHTML = `<div><h3>${esc(t)}</h3>${esc(x)}</div>`; };
+  let turno = 0;
+  $('f-host').addEventListener('submit', async e => {
+    e.preventDefault();
+    const mio = ++turno; let h;
+    try { const c = reactiva($('host').value); h = new URL(/^https?:\/\//i.test(c) ? c : 'http://' + c).hostname.replace(/\.$/, ''); if (!esIp(h) && !/^([a-z0-9_-]+\.)+[a-z0-9-]{2,}$/.test(h)) throw 0; }
+    catch { return di('Eso no parece un dominio ni una IP', 'Escribe algo como misitio.com o 203.0.113.10.'); }
+    if (esIp(h) && interna(h)) return di('Esa IP es de una red interna', 'Desde la nube no se puede llegar a ella.');
+    if (!$('permiso').checked) return di('Falta la autorización', 'Marca la casilla si el sistema es tuyo o tienes permiso para revisarlo.');
+    di('Revisando ' + h + '…', 'Puede tardar hasta un minuto.');
+    let ips = [h];
+    if (!esIp(h)) {
+      try { const [, d] = await pide(`https://dns.google/resolve?type=A&name=${encodeURIComponent(h)}`); ips = (d.Answer || []).filter(a => a.type === 1).map(a => a.data).filter(i => esIp(i) && !interna(i)).slice(0, 4); }
+      catch { if (mio === turno) di('No se pudo hacer la revisión', 'Esta función necesita internet y solo funciona en la página publicada en GitHub, no en la vista previa.'); return; }
+      if (!ips.length) { if (mio === turno) di('Ese dominio no tiene una IP pública (IPv4)', 'Revisa que esté bien escrito.'); return; }
+    }
+    const [web, ...hosts] = await Promise.all([
+      esIp(h) ? null : pide(`https://observatory-api.mdn.mozilla.net/api/v2/scan?host=${encodeURIComponent(h)}`, { method: 'POST' }).then(r => r[1]).catch(() => ({ error: 'x' })),
+      ...ips.map(ip => pide(`https://internetdb.shodan.io/${ip}`).then(([s, d]) => s === 200 ? { ...d, ip } : { ip, vacio: s === 404, fallo: s !== 404 }).catch(() => ({ ip, fallo: true })))]);
+    if (mio !== turno) return;
+    const cves = [...new Set(hosts.flatMap(x => x.vulns || []))], activas = cves.filter(c => kev.has(c));
+    const abiertos = [...new Set(hosts.flatMap(x => x.ports || []))], expuestos = abiertos.filter(p => RIESGO[p]);
+    const fallo = hosts.some(x => x.fallo);
+    const titulo = activas.length ? 'Posibles fallas bajo ataque: revísalas hoy' : cves.length || expuestos.length || /^[C-F]/.test(web?.grade || '') ? 'Hay cosas que revisar' : fallo || (web && !web.grade) ? 'Revisión incompleta' : hosts.every(x => x.vacio) ? 'No hay datos de puertos para este sistema' : 'Sin problemas conocidos en esta revisión';
+    const cve = c => `<a href="${nvd(c)}" target="_blank" rel="noopener">${esc(c)}</a>`;
+    caja.innerHTML = `<div class="${activas.length ? 'peligro' : ''}"><h3>${titulo}</h3>
+      ${activas.length ? `<p>En la lista de ataques confirmados: ${activas.map(cve).join(', ')}.</p>` : ''}
+      ${hosts.map(x => `<h4>${esc(x.ip)}</h4>${x.fallo ? 'Shodan no respondió. Inténtalo más tarde.' : x.vacio ? 'Shodan no tiene datos de esta IP.' : `Puertos vistos: ${esc((x.ports || []).join(', ') || 'ninguno')}`}`).join('')}
+      ${expuestos.length ? `<h4>Puertos que conviene cerrar o proteger</h4><ul>${expuestos.map(p => `<li>${esc(p)}: ${RIESGO[p]}</li>`).join('')}</ul>` : ''}
+      ${cves.length ? `<h4>Fallas posibles (${cves.length})</h4>${cves.slice(0, 40).map(cve).join(', ')}${cves.length > 40 ? ' y más' : ''}. Shodan las deduce por la versión del programa: confírmalas antes de actuar.` : ''}
+      ${web ? `<h4>Seguridad web</h4>${web.grade ? `Nota ${esc(web.grade)} (${esc(web.score)} puntos), ${esc(web.tests_failed)} de ${esc(web.tests_quantity)} pruebas falladas. ` : 'No se pudo calificar el sitio. '}<a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver el detalle en MDN</a>` : ''}
+      <p style="margin:18px 0 0">Los puertos son los últimos que vio Shodan, no un escaneo en vivo. Si el sitio usa Cloudflare u otro CDN, corresponden a ese servicio.</p></div>`;
+  });
+}
+
 function graficas(k) {
   const sem = Array(12).fill(0), marca = {};
   for (const f of k) { const d = Math.max(0, hace(f.alta)); if (d < 84) sem[11 - Math.floor(d / 7)]++; if (d < 90) marca[f.marca] = (marca[f.marca] || 0) + 1; }
@@ -96,7 +139,7 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   $('sello').textContent = `Actualizado: ${momento(p.actualizado)}. ${lista.length.toLocaleString('es')} URL en la lista negra.`;
   $('ultimas').innerHTML = k.slice(0, 5).map(f => `<a href="${nvd(f.id)}" target="_blank" rel="noopener"><b>${esc(f.marca)} ${esc(f.producto)}</b><span>${esc(f.id)}${f.ransomware ? ', usada en ransomware' : ''}</span><time>${fecha(f.alta)}</time></a>`).join('');
   graficas(k);
-  // Posible día cero: entró en KEV a los pocos días de publicarse (o antes)
+  // Posible día cero: entró en KEV a los pocos días de publicarse (o antes); el plazo está en scripts/actualizar.py
   const cero = f => p.fechas[f.id]?.publicada && (local(f.alta) - local(p.fechas[f.id].publicada)) / 864e5 <= p.dias_cero;
   const pk = () => { const q = sinAcento($('q-k').value.trim()), d = +$('d-k').value, r = $('r-k').checked;
     tabla($('t-k'), [
@@ -119,5 +162,6 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   const E = { ok: 'Funciona', error: 'No respondió', sin_clave: 'Falta la clave gratuita' };
   tabla($('t-f'), [['Fuente', f => esc(f[0])], ['Estado', f => E[f[1].estado] || ''], ['Última lectura', f => esc(momento(f[1].ultima))]], Object.entries(p.fuentes), '');
   validador(lista, analisis, p.repo);
+  revisor(k);
 }).catch(e => { console.error(e); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
 }

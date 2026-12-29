@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
 <header class="band">
-  <nav aria-label="Secciones"><b>Portal de ciberseguridad</b><div class="scroll"><a href="#validar">Validar URL</a><a href="#explotadas">Explotadas</a><a href="#criticas">Críticas</a><a href="#lista">Lista negra</a><a href="#fuentes">Fuentes</a></div></nav>
+  <nav aria-label="Secciones"><b>Portal de ciberseguridad</b><div class="scroll"><a href="#validar">Validar URL</a><a href="#revisar">Revisar sitio o IP</a><a href="#explotadas">Explotadas</a><a href="#criticas">Críticas</a><a href="#lista">Lista negra</a><a href="#fuentes">Fuentes</a></div></nav>
   <div class="hero">
     <div class="lectura"><p>Fallas nuevas bajo ataque en los últimos 7 días</p><strong id="n7">–</strong><p id="n7t"></p></div>
     <div class="tiras" id="ultimas"></div>
@@ -27,6 +27,14 @@
     <figure><h2>Fallas explotadas por semana</h2><p class="nota">Altas en el catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></figure>
     <figure><h2>Marcas más atacadas</h2><p class="nota">Altas en los últimos 90 días</p><div id="g-marca" class="barras"></div></figure>
   </div>
+</section>
+<section class="band negro" id="revisar">
+  <h2>Revisar mi sitio o IP</h2>
+  <p>Busca puertos abiertos, fallas conocidas y problemas de seguridad web. No instala nada. Solo sirve para sistemas públicos, no para tu red interna.</p>
+  <form id="f-host"><label for="host">Dominio o IP pública</label><div class="fila"><input id="host" name="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com o 203.0.113.10"><button>Revisar</button></div>
+  <label class="check" for="permiso"><input id="permiso" type="checkbox"> Es mío o tengo autorización</label></form>
+  <div id="res-host" class="caja" aria-live="polite"></div>
+  <p class="nota">Lo que escribas se envía a Google DNS, Shodan y MDN Observatory. El historial de MDN es público.</p>
 </section>
 <section class="band panel" id="explotadas">
   <h2>Se están explotando ahora</h2>
