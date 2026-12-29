@@ -1,23 +1,24 @@
 {
-"actualizado": "2026-12-29T20:22:33Z",
+"actualizado": "2026-12-29T20:31:12Z",
 "repo": "AndMar08/portal-ciberseguridad",
+"sandbox": false,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-29T20:22:33Z"
+"ultima": "2026-12-29T20:31:12Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2026-12-29T20:22:33Z"
+"ultima": "2026-12-29T20:31:12Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-29T20:22:33Z"
+"ultima": "2026-12-29T20:31:12Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-29T20:22:33Z"
+"ultima": "2026-12-29T20:31:12Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -26,6 +27,38 @@
 "ThreatFox": {
 "estado": "sin_clave",
 "ultima": null
+},
+"CISA avisos": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Palo Alto": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Microsoft y Chrome": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Red Hat": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Cisco": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Debian": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Ubuntu": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
+},
+"Fortinet": {
+"estado": "ok",
+"ultima": "2026-12-29T20:31:12Z"
 }
 },
 "explotadas": [
