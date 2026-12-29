@@ -4,6 +4,7 @@ Panel que se actualiza solo cada 6 horas con:
 
 - **Fallas que se están explotando** (CISA KEV), con etiqueta de posible día cero y de ransomware
 - **CVE críticos nuevos** (NVD) y su probabilidad de ataque (EPSS)
+- **Avisos de fabricantes**: Microsoft, Google Chrome, Cisco, Fortinet, Palo Alto, Red Hat, Ubuntu, Debian y CISA
 - **Lista negra de URL** de phishing y malware (OpenPhish, URLhaus, ThreatFox)
 - **Validador de URL** y **sandbox** (urlscan.io y VirusTotal)
 - **Revisión de sitios e IP públicas**: puertos abiertos, fallas conocidas y seguridad web, sin instalar nada

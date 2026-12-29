@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Descarga las fuentes públicas y genera los datos del portal. Solo usa la biblioteca estándar."""
 import csv, datetime as dt, io, json, os, re, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fabricantes
 
 DATOS = Path(os.environ.get("DATOS", Path(__file__).resolve().parent.parent / "portal" / "data"))
 UTC = dt.timezone.utc
@@ -171,6 +175,12 @@ def aviso(nuevas):
     return "\n".join(lineas)
 
 
+def con_datos(filas):
+    if not filas:
+        raise ValueError('sin avisos')
+    return filas
+
+
 def main():
     antes = leer("portal.json", {})
     lista = leer("lista_negra.json", [])
@@ -215,6 +225,14 @@ def main():
             fuentes[nombre] = {"estado": "sin_clave", "ultima": None}
     lista = mezclar(lista, urls)
 
+    avisos = []
+    with ThreadPoolExecutor(8) as hilos:          # sitios distintos: se leen a la vez
+        tareas = [hilos.submit(intenta, n, lambda f=f: con_datos(list(f(pedir)))) for n, f in fabricantes.LECTORES.items()]
+        for t in tareas:
+            avisos += t.result() or []
+    avisos = fabricantes.mezclar(leer("fabricantes.json", []), avisos, HOY)
+
+    guardar("fabricantes.json", avisos)
     guardar("lista_negra.json", lista)
     guardar("portal.json", {
         "actualizado": sello, "repo": os.environ.get("GITHUB_REPOSITORY", antes.get("repo", "")),
@@ -225,7 +243,7 @@ def main():
     (DATOS / "lista_negra.txt").write_text("".join(f["url"] + "\n" for f in lista), "utf-8")
     if nuevas and os.environ.get("AVISO"):
         Path(os.environ["AVISO"]).write_text(aviso(nuevas[:30]), "utf-8")
-    print(f"{len(vulns)} explotadas ({len(nuevas)} nuevas), {len(crit)} críticas, {len(lista)} URL en lista negra")
+    print(f"{len(vulns)} explotadas ({len(nuevas)} nuevas), {len(crit)} críticas, {len(lista)} URL en lista negra, {len(avisos)} avisos de fabricantes")
     if all(v["estado"] != "ok" for v in fuentes.values()):
         sys.exit("Ninguna fuente respondió")
 

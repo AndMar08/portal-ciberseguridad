@@ -6,34 +6,49 @@
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
+<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
-    <div class="hero"><div class="lectura"><p>Fallas nuevas bajo ataque en los últimos 7 días</p><strong id="n7">–</strong><p id="n7t"></p></div><div class="tiras" id="ultimas"></div></div>
-    <p id="sello" class="nota">Cargando datos…</p>
+    <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
+    <div class="cajas">
+    <article class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
+    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com"></label><button>Continuar</button></form></article>
+    <article class="negro"><h2>Probar una URL</h2><form id="c-url"><label for="c-u">URL sospechosa<input id="c-u" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"></label><div class="fila"><button>Probar</button><button type="button" class="sec" id="c-sb">Sandbox</button></div></form></article>
+    <article class=""><h2>Avisos de fabricantes</h2><div id="c-fab"></div><a class="ver" href="#fabricantes">Ver avisos</a></article>
+    <article class=""><h2>Críticas nuevas</h2><div id="c-crit"></div><a class="ver" href="#criticas">Ver todas</a></article>
+    <article class=""><h2>Mis alertas</h2><div id="c-ale"></div><a class="ver" href="#alertas">Abrir alertas</a></article>
+    <article class=""><h2>Listas negras</h2><div id="c-lis"></div><a class="ver" href="#listas">Buscar en la lista</a></article>
+    <article class=""><h2>Sandbox</h2><div id="c-san"></div><a class="ver" href="#sandbox">Abrir sandbox</a></article>
+    <article><h2>Explotadas por semana</h2><p class="nota">Catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></article>
+    <article><h2>Marcas más atacadas</h2><p class="nota">Últimos 90 días</p><div id="g-marca" class="barras"></div></article>
+    </div>
   </div>
-  <div class="band negro"><h1>¿Qué quieres hacer?</h1><div id="funciones"></div></div>
-  <div class="band">
-  <div class="dos">
-    <figure><h2>Fallas explotadas por semana</h2><p class="nota">Altas en el catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></figure>
-    <figure><h2>Marcas más atacadas</h2><p class="nota">Altas en los últimos 90 días</p><div id="g-marca" class="barras"></div></figure>
-  </div>
-</div>
-  <div class="band panel" id="explotadas">
-  <h2>Se están explotando ahora</h2>
+</section>
+<section id="vulnerabilidades" hidden>
+<div class="band panel" id="explotadas">
+  <h1>Se están explotando ahora</h1>
   <p>Ataques confirmados por CISA. Si usas uno de estos productos, parchea primero.</p>
   <div class="filtros"><label for="q-k">Buscar<input id="q-k" type="search" placeholder="Microsoft, Cisco, CVE…"></label>
   <label for="d-k">Periodo<select id="d-k"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="99999">Todo</option></select></label>
   <label class="check" for="r-k"><input id="r-k" type="checkbox"> Solo ransomware</label></div>
   <div id="t-k"></div>
 </div>
-  <div class="band" id="criticas">
+<div class="band" id="criticas">
   <h2>Críticas recién publicadas</h2>
   <p>CVE de gravedad crítica de los últimos 7 días (NVD). La probabilidad de ataque es la estimación EPSS a 30 días.</p>
   <div class="filtros"><label for="q-c">Buscar<input id="q-c" type="search" placeholder="Producto o CVE"></label></div>
   <div id="t-c"></div>
 </div>
+</section>
+<section class="band" id="fabricantes" hidden>
+  <h1>Avisos de fabricantes</h1>
+  <p>Lo que publicaron los fabricantes en los últimos 30 días. Se actualiza solo cada 6 horas.</p>
+  <div class="filtros"><label for="q-f">Buscar<input id="q-f" type="search" placeholder="Windows, FortiOS, CVE…"></label>
+  <label for="m-f">Fabricante<select id="m-f"><option value="">Todos</option></select></label>
+  <label for="n-f">Gravedad<select id="n-f"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+  <label class="check" for="a-f"><input id="a-f" type="checkbox"> Solo bajo ataque</label></div>
+  <div id="t-fab"></div>
 </section>
 <section class="band negro lleno" id="probar-url" hidden>
 <h1>Probar una URL</h1>

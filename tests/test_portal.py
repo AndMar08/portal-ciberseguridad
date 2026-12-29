@@ -2,7 +2,7 @@ import datetime as dt, json, os, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-import actualizar as a, analizar_url as z
+import actualizar as a, analizar_url as z, fabricantes as fab
 
 
 def kev(n):
@@ -18,6 +18,7 @@ class T(unittest.TestCase):
     def corre(self, d, n, caidas=(), **env):
         def falso(url, cuerpo=None, cabeceras=None, espera=60):
             if any(c in url for c in caidas): raise OSError("caída")
+            if any(x in url for x in ("msrc", "cloudapps", "fortinet", "paloalto", "redhat", "ubuntu", "debian", "advisories")): raise OSError("sin red")
             if "known_exploited" in url: return kev(n)
             if "nvd" in url: return NVD
             if "first.org" in url: return json.dumps({"data": [{"cve": "CVE-2026-99999", "epss": "0.5"}]})
@@ -43,6 +44,16 @@ class T(unittest.TestCase):
             self.assertEqual(len(p["explotadas"]), 1002); self.assertEqual(len(l), 3)
             self.assertEqual(p["criticas"][0]["id"], "CVE-2026-99999")
             self.assertEqual(p["fuentes"]["NVD"]["estado"], "error")
+
+    def test_fabricantes(self):
+        item = lambda t, d, extra="": f"<rss><channel><item><title>{t}</title><link>https://x/1</link><guid>https://x/1</guid><pubDate>{d}</pubDate><description>{extra}</description></item></channel></rss>"
+        f = list(fab.fortinet(lambda u: item("Falla", "Wed, 09 Dec 2026 00:00:00 -0700", "&lt;p&gt;CVSSv3 Score: 9.8&lt;/p&gt; Detalle CVE-2026-12345")))[0]
+        self.assertEqual((f["nivel"], f["resumen"], f["cves"], f["fecha"]), ("Crítica", "Detalle CVE-2026-12345", ["CVE-2026-12345"], "2026-12-09"))
+        p = list(fab.paloalto(lambda u: item("CVE-2026-0328 PAN-OS (Severity: LOW)", "2026-11-11T17:00:00.000Z")))[0]
+        self.assertEqual((p["titulo"], p["nivel"]), ("CVE-2026-0328 PAN-OS", "Baja"))
+        self.assertEqual(list(fab.microsoft(lambda u: item("CVE-1", "x", "This is an informational change only."))), [])
+        malo = {"marca": "x", "enlace": "javascript:1", "fecha": str(a.HOY), "titulo": ""}
+        self.assertEqual(fab.mezclar([malo], [], a.HOY), [])
 
     def test_caduca(self):
         vieja = {"url": "http://v/", "vista": str(a.HOY - dt.timedelta(days=31)), "desde": "2026-01-01"}

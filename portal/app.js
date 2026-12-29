@@ -204,35 +204,53 @@ function sandbox(p, analisis) {
   estado(); historial();
 }
 
-function alertas(p) {
+function alertas(p, fab) {
   const pinta = () => { const t = guarda.lee('tecnologias').split(',').map(x => sinAcento(x.trim())).filter(x => x.length > 1);
-    if (!t.length) { $('res-tec').innerHTML = ''; return; }
+    if (!t.length) { $('res-tec').innerHTML = ''; $('c-ale').innerHTML = '<p>Dinos qué tecnologías usas y verás solo las fallas que les afectan.</p>'; return; }
     const da = s => t.some(x => sinAcento(s).includes(x));
     const filas = [...p.explotadas.filter(f => hace(f.alta) < 90 && da(`${f.marca} ${f.producto}`)).map(f => ({ id: f.id, que: `${f.marca} ${f.producto}`, txt: f.resumen, dia: f.alta, at: 1 })),
-      ...p.criticas.filter(f => da(f.resumen)).map(f => ({ id: f.id, que: 'Crítica nueva', txt: f.resumen, dia: f.publicada }))].sort((a, b) => b.dia.localeCompare(a.dia));
-    $('res-tec').innerHTML = `<h2 style="margin-top:28px">${filas.length === 1 ? '1 alerta' : filas.length + ' alertas'} para tus tecnologías</h2><p>Ataques confirmados en 90 días y críticas nuevas de 7 días.</p><div></div>`;
-    tabla($('res-tec').lastChild, [['Falla', f => `<b>${esc(f.que)}</b><br>${esc(f.txt)}`], ['Estado', f => `<span class="et ${f.at ? 'r' : ''}">${f.at ? 'Bajo ataque' : 'Crítica'}</span>`], ['CVE', f => `<span class="fijo">${enlaceCve(f.id)}</span>`], ['Fecha', f => `<span class="fijo">${fecha(f.dia)}</span>`]], filas, 'Ninguna falla reciente para esas tecnologías.'); };
+      ...p.criticas.filter(f => da(f.resumen)).map(f => ({ id: f.id, que: 'Crítica nueva', txt: f.resumen, dia: f.publicada })),
+      ...fab.filter(f => hace(f.fecha) < 7 && da(`${f.marca} ${f.titulo}`)).map(f => ({ id: f.cves[0], que: f.titulo, txt: f.resumen, dia: f.fecha, at: f.ataque, fab: f.marca, url: f.enlace }))].sort((a, b) => b.dia.localeCompare(a.dia));
+    $('res-tec').innerHTML = `<h2 style="margin-top:28px">${filas.length === 1 ? '1 alerta' : filas.length + ' alertas'} para tus tecnologías</h2><p>Ataques confirmados en 90 días; críticas y avisos de fabricantes de 7 días.</p><div></div>`;
+    $('c-ale').innerHTML = `<strong class="num">${filas.length.toLocaleString('es')}</strong><span>para tus tecnologías</span>${mini(filas.slice(0, 4), f => `<span>${esc(f.que.slice(0, 70))}</span><span>${fecha(f.dia)}</span>`)}`;
+    tabla($('res-tec').lastChild, [['Falla', f => `<b>${esc(f.que)}</b><br>${esc(f.txt)}`], ['Estado', f => `<span class="et ${f.at ? 'r' : ''}">${f.at ? 'Bajo ataque' : f.fab ? 'Aviso de ' + esc(f.fab) : 'Crítica'}</span>`], ['Ficha', f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Ver aviso</a>` : `<span class="fijo">${enlaceCve(f.id)}</span>`], ['Fecha', f => `<span class="fijo">${fecha(f.dia)}</span>`]], filas, 'Ninguna falla reciente para esas tecnologías.'); };
   $('tec').value = guarda.lee('tecnologias');
   $('f-tec').addEventListener('submit', e => { e.preventDefault(); if (!guarda.pon('tecnologias', $('tec').value.trim())) $('res-tec').innerHTML = '<p>Tu navegador no dejó guardar la lista.</p>'; else pinta(); });
   $('aviso-correo').innerHTML = 'Además, cada ataque nuevo que confirme CISA abre un aviso en GitHub, con cualquier tecnología. ' + (repoOk(p.repo) ? `<a href="https://github.com/${esc(p.repo)}/issues" target="_blank" rel="noopener">Ver avisos</a>` : '');
   pinta();
 }
 
-function funciones(p, lista) {
-  const F = [['probar-url', 'Probar URL', 'Lista negra y señales de engaño', 1, 'Listo'], ['sandbox', 'Sandbox', 'Abre la URL en la nube y da un veredicto', p.sandbox, p.sandbox ? 'Listo, con tu conexión a GitHub' : 'Falta una clave gratuita'],
-    ['web', 'Escaneo web', 'Nota de seguridad y protección del correo', 1, 'Listo'], ['equipo', 'Escaneo de equipo', 'Puertos y posibles fallas de una IP pública', 1, 'Listo, con datos de Shodan'],
-    ['red', 'Escaneo de red', 'Hasta 32 IP públicas a la vez', 1, 'Listo, con datos de Shodan'], ['alertas', 'Alertas', 'Solo las fallas de tus tecnologías', 1, 'Listo'],
-    ['listas', 'Listas negras', `${lista.length.toLocaleString('es')} URL peligrosas`, 1, p.fuentes.URLhaus?.estado === 'ok' ? 'Listo' : 'Phishing listo; malware necesita clave'],
-    ['equipo', 'Escaneo en vivo y red interna', 'Nmap y Nuclei sobre tus sistemas', 0, 'No incluido: necesita un servidor propio']];
-  $('funciones').innerHTML = F.map(([h, t, d, ok, e]) => { const cuerpo = `<b>${t}</b><span>${d}</span><div class="est ${ok ? 'si' : ''}">${e}</div>`; return e.startsWith('No incluido') ? `<div>${cuerpo}</div>` : `<a href="#${h}">${cuerpo}</a>`; }).join('');
+const mini = (l, f) => `<ul class="mini">${l.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
+function cajitas(p, lista, analisis, fab) {
+  const k = p.explotadas, n = d => k.filter(f => hace(f.alta) < d).length;
+  $('c-kev').innerHTML = `<div class="rojo"><strong class="num">${n(7)}</strong><span>fallas nuevas en 7 días, ${n(30)} en 30</span></div>${mini(k.slice(0, 5), f => `<span><b>${esc(f.marca)} ${esc(f.producto)}</b><br>${enlaceCve(f.id)}</span><span>${fecha(f.alta)}</span>`)}`;
+  const sem = fab.filter(f => hace(f.fecha) < 7), por = {}; sem.forEach(f => { por[f.marca] = (por[f.marca] || 0) + 1; });
+  $('c-fab').innerHTML = `<strong class="num">${sem.length.toLocaleString('es')}</strong><span>avisos en 7 días</span>${mini(Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 5), ([m, c]) => `<span>${esc(m)}</span><span>${c}</span>`)}`;
+  $('c-crit').innerHTML = `<strong class="num">${p.criticas.length}</strong><span>CVE críticos en 7 días</span>${mini(p.criticas.slice(0, 4), f => `${enlaceCve(f.id)}<span>CVSS ${esc(f.cvss ?? '–')}</span>`)}`;
+  $('c-lis').innerHTML = `<strong class="num">${lista.length.toLocaleString('es')}</strong><span>URL peligrosas</span>${mini(lista.slice(0, 3), f => `<span>${esc(desactiva(f.url).slice(0, 60))}</span>`)}`;
+  $('c-san').innerHTML = `<div class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Listo para analizar' : 'Falta una clave gratuita'}</div>${analisis.length ? mini(analisis.slice(0, 3), a => `<span>${esc(desactiva(a.url).slice(0, 50))}</span><span>${N[a.veredicto] || ''}</span>`) : '<p style="margin-top:12px">Todavía no hay análisis.</p>'}`;
+  const T = { web: ['dominio', 'misitio.com'], equipo: ['host', 'misitio.com o 203.0.113.10'], red: ['rango', '203.0.113.0/28'] };
+  $('c-tipo').addEventListener('input', () => { $('c-obj').placeholder = T[$('c-tipo').value][1]; });
+  $('c-esc').addEventListener('submit', e => { e.preventDefault(); const t = $('c-tipo').value; $(T[t][0]).value = $('c-obj').value; location.hash = t; });
+  $('c-url').addEventListener('submit', e => { e.preventDefault(); $('url').value = $('c-u').value; location.hash = 'probar-url'; $('f-url').requestSubmit(); });
+  $('c-sb').addEventListener('click', () => { $('sb-url').value = $('c-u').value; location.hash = 'sandbox'; });
+}
+
+function avisosFabricantes(p, fab) {
+  const kev = new Set(p.explotadas.map(f => f.id)); fab.forEach(f => { f.ataque = f.cves.some(c => kev.has(c)); f.busca = sinAcento(`${f.marca} ${f.titulo} ${f.resumen} ${f.cves.join(' ')}`); });
+  $('m-f').insertAdjacentHTML('beforeend', [...new Set(fab.map(f => f.marca))].sort().map(m => `<option>${esc(m)}</option>`).join(''));
+  const pinta = () => { const q = sinAcento($('q-f').value.trim()), m = $('m-f').value, n = $('n-f').value, a = $('a-f').checked;
+    tabla($('t-fab'), [['Aviso', f => `<a href="${esc(f.enlace)}" target="_blank" rel="noopener"><b>${esc(f.titulo)}</b></a>${f.resumen ? `<br>${esc(f.resumen)}` : ''}${f.ataque ? '<br><span class="et r">Bajo ataque</span>' : ''}`], ['Fabricante', f => `<span class="fijo">${esc(f.marca)}</span>`], ['Gravedad', f => esc(f.nivel || 'Sin dato')], ['Fecha', f => `<span class="fijo">${fecha(f.fecha)}</span>`]],
+      fab.filter(f => (!m || f.marca === m) && (!n || f.nivel === n) && (!a || f.ataque) && (!q || f.busca.includes(q))), 'Nada coincide con ese filtro.'); };
+  ['q-f', 'm-f', 'n-f', 'a-f'].forEach(i => $(i).addEventListener('input', pinta)); pinta();
 }
 
 const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
 function ruta() {
-  const id = location.hash.slice(1), v = VISTAS.includes(id) ? id : 'panel';
+  const id = location.hash.slice(1), v = id === 'criticas' ? 'vulnerabilidades' : VISTAS.includes(id) ? id : 'panel';
   VISTAS.forEach(x => { $(x).hidden = x !== v; });
   document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#' + v) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
-  scrollTo(0, 0);
+  scrollTo(0, 0); if (id === 'criticas') $('criticas').scrollIntoView();
 }
 addEventListener('hashchange', ruta); ruta();
 
@@ -247,12 +265,10 @@ function graficas(k) {
 }
 
 const trae = n => fetch('data/' + n, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(n); return r.json(); });
-Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json')]).then(([p, lista, analisis]) => {
-  const k = p.explotadas, semana = k.filter(f => hace(f.alta) < 7).length;
-  $('n7').textContent = semana;
-  $('n7t').textContent = `${k.filter(f => hace(f.alta) < 30).length} en los últimos 30 días`;
+Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'), trae('fabricantes.json')]).then(([p, lista, analisis, fab]) => {
+  fab = fab.filter(f => /^https:\/\//.test(f.enlace));
+  const k = p.explotadas;
   $('sello').textContent = `Actualizado: ${momento(p.actualizado)}. ${lista.length.toLocaleString('es')} URL en la lista negra.`;
-  $('ultimas').innerHTML = k.slice(0, 5).map(f => `<a href="${nvd(f.id)}" target="_blank" rel="noopener"><b>${esc(f.marca)} ${esc(f.producto)}</b><span>${esc(f.id)}${f.ransomware ? ', usada en ransomware' : ''}</span><time>${fecha(f.alta)}</time></a>`).join('');
   graficas(k);
   // Posible día cero: entró en KEV a los pocos días de publicarse (o antes); el plazo está en scripts/actualizar.py
   const cero = f => p.fechas[f.id]?.publicada && (local(f.alta) - local(p.fechas[f.id].publicada)) / 864e5 <= p.dias_cero;
@@ -279,7 +295,8 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   validador(lista, analisis);
   escaneos(k);
   sandbox(p, analisis);
-  alertas(p);
-  funciones(p, lista);
+  avisosFabricantes(p, fab);
+  alertas(p, fab);
+  cajitas(p, lista, analisis, fab);
 }).catch(e => { console.error(e); ruta(); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
 }
