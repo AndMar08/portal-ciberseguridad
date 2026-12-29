@@ -35,7 +35,22 @@ Cada uno tiene su sección en el portal. El de red acepta hasta 32 IP públicas.
 
 Úsalo solo con sistemas tuyos o con autorización. No alcanza redes internas. 
 
-## Escaneo en vivo de tu red local
+## Analizar, reunir hallazgos e informar
+
+Todo se procesa en tu navegador. Los hallazgos y los informes se guardan ahí y **no llegan a este repositorio**. Descarga una copia con frecuencia: si borras los datos del navegador, se pierden.
+
+| Sección | Qué hace | Límite |
+|---|---|---|
+| Código estático | Busca claves, inyecciones y librerías vulnerables (OSV) en una carpeta o repositorio público | Son coincidencias de patrones; hay que confirmarlas |
+| APIs | Revisa el diseño a partir del archivo OpenAPI | No envía peticiones a la API |
+| Código dinámico | Genera un flujo con Semgrep y ZAP para el repositorio de tu aplicación | GitHub solo permite probar el software de ese mismo repositorio |
+| Red local | Script de PowerShell legible, sin instalar nada; luego cargas el resultado | Una página web no puede entrar sola en una red interna |
+| Importar | Nmap, Nessus, OpenVAS, Burp, ZAP, Nuclei y SARIF | Exporta antes el archivo desde cada herramienta |
+| Informe | Documento editable en Word, HTML o PDF | Revísalo antes de entregarlo |
+
+Para las librerías, el navegador envía a [OSV](https://osv.dev) su nombre y versión.
+
+## Escáner con Nmap (opcional)
 
 En el portal, sección **Mi red local**, descarga el escáner para Windows y ábrelo. Usa [Nmap](https://nmap.org) y se conecta con el portal en tu propio navegador.
 
@@ -54,6 +69,7 @@ En el portal, sección **Mi red local**, descarga el escáner para Windows y áb
 
 ```
 python3 tests/test_portal.py
+node --test tests/motor.test.js
 python3 scripts/actualizar.py
 python3 -m http.server -d portal 8000
 ```

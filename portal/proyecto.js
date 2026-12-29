@@ -1,9 +1,8 @@
 // Hallazgos, herramientas e informe. Los datos del proyecto viven solo en localStorage de este navegador.
 const ESTADOS = ['Por confirmar', 'Confirmado', 'Falso positivo', 'Corregido'];
 const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
-const METODO = 'La prueba combinó descubrimiento de servicios, revisión de configuración, análisis estático y dinámico e importación de resultados de herramientas especializadas. Se tomaron como referencia OWASP Top 10, OWASP API Security Top 10 (2023) y el catálogo de vulnerabilidades explotadas de CISA. Los hallazgos marcados «Por confirmar» requieren validación manual.';
 const nuevoId = () => crypto.randomUUID();
-const vacio = nombre => ({ id: nuevoId(), nombre, creado: new Date().toISOString(), datos: { metodo: METODO }, hallazgos: [] });
+const vacio = nombre => ({ id: nuevoId(), nombre, creado: new Date().toISOString(), datos: {}, hallazgos: [] });
 let P;
 {
   let g = null; try { g = JSON.parse(guarda.lee('proyectos')); } catch { /* primera vez */ }
@@ -52,19 +51,24 @@ function pintaResumen() {
 }
 function pintaForm() {
   const d = pro().datos;
-  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${k === 'resumen' ? 'Si lo dejas vacío, se redacta solo con tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
+  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${k === 'resumen' || k === 'metodo' ? 'Si lo dejas vacío, se redacta con los datos de tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
 }
 function resumenAuto(l) {
   if (!l.length) return 'No hay hallazgos registrados.'; const c = s => l.filter(h => h.sev === s).length, top = orden(l).slice(0, 3).map(h => h.titulo);
   const urg = c('Crítica') + c('Alta');
   return `Se registraron ${l.length} hallazgos: ${Motor.SEV.map(s => [s, c(s)]).filter(x => x[1]).map(([s, n]) => `${n} de severidad ${s.toLowerCase()}`).join(', ')}. ${urg ? `Conviene atender primero los ${urg} de severidad crítica o alta.` : 'No hay hallazgos de severidad crítica o alta.'} Los más importantes son: ${top.join('; ')}. ${l.filter(h => h.estado === 'Por confirmar').length} están por confirmar.`;
 }
+// Solo nombra lo que de verdad aportó hallazgos
+function metodoAuto(l) {
+  if (!l.length) return ''; const o = [...new Set(l.map(h => h.origen))].sort(), n = l.filter(h => h.estado === 'Por confirmar').length;
+  return `Los hallazgos provienen de: ${o.join(', ')}. La severidad es la que asignó cada herramienta, salvo los ajustes del autor y las fallas del catálogo de vulnerabilidades explotadas de CISA, que se marcan como críticas.${n ? ' Los hallazgos «Por confirmar» todavía requieren validación manual.' : ''}`;
+}
 function cuerpoInforme() {
   const p = pro(), d = p.datos, l = orden(activos()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
   return `<h1>Informe de análisis de vulnerabilidades</h1><p><b>${esc(p.nombre)}</b></p><table><tbody>${[['Cliente o entidad', d.cliente], ['Autor', d.autor], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })]].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
 <h2>Resumen ejecutivo</h2>${parr(d.resumen || resumenAuto(l))}
 <table><thead><tr>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr>${Motor.SEV.map(s => `<td>${l.filter(h => h.sev === s).length}</td>`).join('')}</tr></tbody></table>
-${bloque('Alcance', d.alcance)}${bloque('Metodología', d.metodo)}
+${bloque('Alcance', d.alcance)}${bloque('Metodología', d.metodo || metodoAuto(l))}
 ${l.length ? `<h2>Lista de hallazgos</h2><table><thead><tr><th>N.º</th><th>Hallazgo</th><th>Severidad</th><th>Estado</th></tr></thead><tbody>${l.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}<br>${esc(h.activo)}</td><td>${esc(h.sev)}</td><td>${esc(h.estado)}</td></tr>`).join('')}</tbody></table>
 <h2>Detalle</h2>${l.map((h, i) => `<h3>${i + 1}. ${esc(h.titulo)}</h3><p><b>Severidad:</b> ${esc(h.sev)}. <b>Estado:</b> ${esc(h.estado)}.<br><b>Dónde:</b> ${esc(h.activo)}<br><b>Origen:</b> ${esc(h.origen)}</p>${parr(h.desc)}${h.evidencia ? `<p><b>Evidencia</b></p><pre>${esc(h.evidencia)}</pre>` : ''}${h.reco ? `<p><b>Recomendación</b></p>${parr(h.reco)}` : ''}${h.refs.length ? `<p><b>Referencias:</b> ${refs(h)}</p>` : ''}`).join('')}` : ''}
 ${bloque('Conclusiones y próximos pasos', d.conclusiones)}<h2>Límites</h2><p>Este informe refleja el estado de los sistemas en las fechas indicadas y dentro del alcance autorizado. La ausencia de un hallazgo no demuestra que no exista una falla.</p>`;
@@ -106,13 +110,14 @@ async function osv(deps) {
   const R = []; let fallos = 0;
   for (let i = 0; i < deps.length; i += 500) { const g = deps.slice(i, i + 500), [s, r] = await pide('https://api.osv.dev/v1/querybatch', { method: 'POST', body: JSON.stringify({ queries: g.map(d => ({ package: { name: d.name, ecosystem: d.ecosystem }, version: d.version })) }) }); if (s !== 200) throw Error('osv'); (r.results || []).forEach((x, k) => (x.vulns || []).forEach(v => R.push([g[k], v.id]))); }
   const ids = [...new Set(R.map(x => x[1]))].slice(0, 300), D = new Map((await aLaVez(ids, 8, async id => { const [s, v] = await pide(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`); if (s !== 200) throw 0; return [id, v]; })).filter(Boolean)); fallos = new Set(R.map(x => x[1])).size - D.size;
-  return { l: R.filter(([, id]) => D.has(id)).map(([d, id]) => Motor.deOsv(d, D.get(id))), fallos };
+  const por = new Map(); R.forEach(([d, id]) => { if (D.has(id)) por.set(d, [...(por.get(d) || []), D.get(id)]); });
+  return { l: [...por].map(([d, v]) => Motor.deOsv(d, v)), fallos };
 }
 async function revisaCodigo(archivos, notas = []) {
   if (!archivos.length) return di('res-co', 'No hay archivos de código para revisar', 'Elige una carpeta con código fuente.');
   const l = Motor.codigo(archivos), deps = Motor.dependencias(archivos); let libs = [];
   if (deps.length) { di('res-co', 'Buscando fallas en las librerías…', `${deps.length} librerías.`); try { const r = await osv(deps); libs = r.l; if (r.fallos) notas.push(`Faltó el detalle de ${r.fallos} fallas de librerías.`); } catch { notas.push('No se pudieron comprobar las librerías: OSV no respondió.'); } } else notas.push('No se encontró un archivo con versiones exactas de librerías, como package-lock.json o requirements.txt.');
-  const t = [...l, ...libs]; muestraHallazgos('res-co', t.length ? `${t.length} posibles problemas` : 'Sin coincidencias en esta revisión', t, `${archivos.length} archivos y ${deps.length} librerías revisados. ${notas.join(' ')}`);
+  const t = [...l, ...libs]; muestraHallazgos('res-co', t.length ? `${t.length} ${t.length === 1 ? 'posible problema' : 'posibles problemas'}` : 'Sin coincidencias en esta revisión', t, `${archivos.length} archivos y ${deps.length} librerías revisados. ${notas.join(' ')}`);
 }
 async function deArchivos(e) {
   const F = [...e.target.files].map(f => ({ f, ruta: f.webkitRelativePath || f.name })); e.target.value = ''; const s = F.filter(x => Motor.sirve(x.ruta)), g = s.filter(x => x.f.size > (Motor.MANIF.test(x.ruta) ? 20 * MB : MB)), ok = s.filter(x => !g.includes(x)).slice(0, 5000);
@@ -169,7 +174,7 @@ function herramientas(explotadas) {
   });
   let yaml; const cargaYaml = () => yaml ||= new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'lib/js-yaml.min.js'; s.onload = ok; s.onerror = () => { yaml = null; mal(Error('yaml')); }; document.head.append(s); });
   const revisaApi = async t => { t = t.trim(); if (!t) return di('res-ap', 'Pega o elige una especificación');
-    try { let d; try { d = JSON.parse(t); } catch { await cargaYaml(); d = jsyaml.load(t); } const r = Motor.api(d); muestraHallazgos('res-ap', r.hallazgos.length ? `${r.hallazgos.length} puntos que revisar` : 'Sin problemas en el diseño', r.hallazgos, `${r.titulo}: ${r.total} operaciones.`); }
+    try { let d; try { d = JSON.parse(t); } catch { await cargaYaml(); d = jsyaml.load(t); } const r = Motor.api(d); muestraHallazgos('res-ap', r.hallazgos.length ? `${r.hallazgos.length} ${r.hallazgos.length === 1 ? 'punto' : 'puntos'} que revisar` : 'Sin problemas en el diseño', r.hallazgos, `${r.titulo}: ${r.total} operaciones.`); }
     catch (x) { di('res-ap', 'No se pudo leer', /OpenAPI/.test(x.message) ? x.message + '.' : 'Comprueba que el JSON o YAML esté completo.'); } };
   $('f-ap').addEventListener('submit', e => { e.preventDefault(); revisaApi($('ap-texto').value); });
   $('ap-archivo').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) revisaApi(await lee(f)); });
@@ -179,7 +184,7 @@ function herramientas(explotadas) {
   const importa = async (F, caja) => {
     di(caja, 'Leyendo…'); const todo = [], n = [];
     for (const f of F) { try { if (f.size > 80 * MB) throw Error('Pesa más de 80 MB'); const t = await lee(f), r = Motor.importa(t); if (r.nmap) r.hallazgos = hallNmap(leeNmap(t, kev), kev); r.hallazgos.forEach(h => { if (h.refs.some(c => kev.has(c)) && h.sev !== 'Crítica') { h.sev = 'Crítica'; h.desc += ' Está en la lista de ataques confirmados de CISA.'; } }); todo.push(...r.hallazgos); n.push(`${f.name}: ${r.nombre}, ${r.hallazgos.length} hallazgos${r.equipos != null ? ` en ${r.equipos} equipos` : ''}.`); } catch (x) { n.push(`${f.name}: ${x.message}.`); } }
-    muestraHallazgos(caja, todo.length ? `${todo.length} hallazgos leídos` : 'No se encontraron hallazgos', todo, n.join(' '));
+    muestraHallazgos(caja, todo.length ? `${todo.length} ${todo.length === 1 ? 'hallazgo leído' : 'hallazgos leídos'}` : 'No se encontraron hallazgos', todo, n.join(' '));
   };
   const carga = (id, caja) => $(id).addEventListener('change', e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) importa(F, caja); });
   carga('im-archivo', 'res-im'); carga('ps-archivo', 'res-ps');

@@ -58,4 +58,5 @@ pre.sal{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0 
 .form2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:12px 0}.form2 .todo{grid-column:1/-1}.form2 input,.form2 select{margin-bottom:12px!important}#f-pr{margin-bottom:16px}.filtros>button{flex:none}
 .hoja{background:#fff;color:#111;padding:clamp(20px,5vw,56px);border:1px solid var(--line);overflow-wrap:anywhere}.hoja h1{font-size:34px}.hoja h2{font-size:24px;margin-top:32px}.hoja h3{font-size:18px;margin:24px 0 6px}.hoja pre{white-space:pre-wrap;background:#f1f3f4;padding:10px;font-size:13px}.hoja th{color:#4a5157}.hoja td,.hoja th{border-color:#aeb6bd}
 @media(max-width:600px){.form2{grid-template-columns:minmax(0,1fr)}.ha summary{grid-template-columns:minmax(0,1fr) auto}.ha summary b{grid-column:1/-1;grid-row:2}.ha summary small{grid-column:1/-1}}
+@page{margin:18mm}
 @media print{body>*:not(main),main>section:not(#informe),#informe>*:not(.hoja){display:none!important}.hoja{border:0;padding:0}.band{padding:0}.hoja h3{break-after:avoid}}

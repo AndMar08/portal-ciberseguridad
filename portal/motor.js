@@ -62,8 +62,9 @@ function codigo(archivos) {
     const reglas = REGLAS.filter(r => !r[4] || r[4].split(' ').includes(ext)); const cuenta = {};
     texto.split('\n').forEach((l, i) => {
       if (l.length > 2000 || /^\s*(\/\/|\*|\/\*|<!--)/.test(l) || (/^\s*#/.test(l) && ext !== 'php')) l = l.length > 2000 ? '' : (/PRIVATE KEY|AKIA|gh[pousr]_/.test(l) ? l : '');
+      const conClave = l && REGLAS.some(r => r[7] && r[5].test(l));
       if (l) for (const [id, t, s, cwe, , re, reco, secreto] of reglas) if (re.test(l) && (cuenta[id] = (cuenta[id] || 0) + 1) <= 20)
-        R.push({ ...hallazgo(t, s, `${ruta}:${i + 1}`, 'Código estático', { desc: `Regla ${id}. Es una coincidencia de patrón: confirma que el dato llega desde fuera.`, evidencia: (secreto ? tapa(l) : l).trim().slice(0, 300), reco, refs: [`CWE-${cwe}`] }), regla: id });
+        R.push({ ...hallazgo(t, s, `${ruta}:${i + 1}`, 'Código estático', { desc: `Regla ${id}. Es una coincidencia de patrón: ${secreto ? 'confirma que la clave sea real. Aquí se muestra oculta.' : 'confirma si se puede aprovechar.'}`, evidencia: (conClave ? tapa(l) : l).trim().slice(0, 300), reco, refs: [`CWE-${cwe}`] }), regla: id });
     });
   }
   return R.sort((a, b) => SEV.indexOf(a.sev) - SEV.indexOf(b.sev));
@@ -85,10 +86,11 @@ function dependencias(archivos) {
   }
   return [...D.values()];
 }
-function deOsv(dep, v) {
-  const s = { CRITICAL: 'Crítica', HIGH: 'Alta', MODERATE: 'Media', MEDIUM: 'Media', LOW: 'Baja' }[String(v.database_specific?.severity || '').toUpperCase()] || 'Media';
-  const fijas = (v.affected || []).filter(a => a.package?.name === dep.name).flatMap(a => (a.ranges || []).flatMap(r => (r.events || []).map(e => e.fixed).filter(Boolean)));
-  return hallazgo(`Librería vulnerable: ${dep.name} ${dep.version}`, s, dep.ruta, 'Dependencias', { desc: v.summary || v.details, evidencia: `${dep.name} ${dep.version} (${dep.ecosystem}), ${v.id}`, reco: fijas.length ? `Actualiza. Versiones corregidas: ${[...new Set(fijas)].slice(0, 5).join(', ')}.` : 'Busca una alternativa: no figura versión corregida.', refs: [...(v.aliases || []).filter(a => a.startsWith('CVE-')), `https://osv.dev/vulnerability/${v.id}`] });
+// Un hallazgo por librería, con todas sus fallas
+function deOsv(dep, vs) {
+  const S = vs.map(v => ({ CRITICAL: 'Crítica', HIGH: 'Alta', MODERATE: 'Media', MEDIUM: 'Media', LOW: 'Baja' })[String(v.database_specific?.severity || '').toUpperCase()] || 'Media');
+  const fijas = [...new Set(vs.flatMap(v => (v.affected || []).filter(a => a.package?.name === dep.name).flatMap(a => (a.ranges || []).flatMap(r => (r.events || []).map(e => e.fixed).filter(Boolean)))))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return hallazgo(`Librería vulnerable: ${dep.name} ${dep.version}`, SEV.find(x => S.includes(x)), dep.ruta, 'Dependencias', { desc: vs.map((v, i) => `${v.id} (${S[i]}): ${v.summary || corta(v.details, 120)}`).join('\n'), evidencia: `${dep.name} ${dep.version} (${dep.ecosystem}), ${vs.length} ${vs.length === 1 ? 'falla conocida' : 'fallas conocidas'}`, reco: fijas.length ? `Actualiza a la última versión estable. Versiones que corrigen alguna falla: ${fijas.slice(-6).join(', ')}.` : 'Busca una alternativa: no figura versión corregida.', refs: vs.flatMap(v => [...(v.aliases || []).filter(a => a.startsWith('CVE-')), `https://osv.dev/vulnerability/${v.id}`]) });
 }
 
 // ---------- API: OpenAPI 3 y Swagger 2, contra OWASP API Security Top 10 (2023) ----------
