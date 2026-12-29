@@ -35,7 +35,7 @@ td{overflow-wrap:anywhere}.fijo{white-space:nowrap}.et{display:inline-block;font
 details summary{cursor:pointer}details p{margin:6px 0 0;font-size:15px}.mas{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7em minmax(0,1fr);border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--sub);font-size:14px}.stack td>*{grid-column:2}}
 .est{font-size:14px;font-weight:600;margin-top:8px}.est::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid currentColor;border-radius:50%}.est.si::before{background:currentColor}
-#sb-con{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}#sb-con summary{min-height:44px;font-weight:600}#sb-con li{margin:6px 0;max-width:70ch}#sb-con button.sec{margin-top:12px}
+#sb-con,#lo-guia{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}#sb-con summary,#lo-guia summary{min-height:44px;font-weight:600}#sb-con li,#lo-guia li{margin:6px 0;max-width:70ch}#sb-con button.sec{margin-top:12px}
 .caja table{margin-top:8px}.caja th{color:#4a5157}.caja .stack td::before{color:#4a5157}.caja .peligro th,.caja .peligro td::before{color:#fff}
 footer.band{padding-block:20px}footer .nota{margin:0}
 .cajas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
@@ -47,3 +47,4 @@ footer.band{padding-block:20px}footer .nota{margin:0}
 .ancha>div{display:grid;grid-template-columns:minmax(200px,1fr) 3fr;gap:12px}.rojo{background:var(--rojo);color:#fff;padding:20px}.rojo .num{font-size:clamp(90px,12vw,150px)}.rojo span{color:#fff!important}.ancha .mini{margin:0}.ancha .mini li:first-child{border:0}
 .cajas .cols{height:180px}.cajas .barras div{grid-template-columns:minmax(0,7em) 1fr}
 @media(max-width:980px){.cajas{grid-template-columns:1fr 1fr}}@media(max-width:640px){.cajas,.ancha>div{grid-template-columns:minmax(0,1fr)}}
+pre.sal{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0 0}.caja .hall{margin:14px 0 0;padding-top:14px;border-top:1px solid #aeb6bd}.negro .filtros select{color:#111}

@@ -33,7 +33,15 @@ Cada uno tiene su sección en el portal. El de red acepta hasta 32 IP públicas.
 - **Shodan InternetDB**, puertos y posibles fallas ya observados (se renueva cada semana; no es un escaneo en vivo)
 - **MDN HTTP Observatory**, que visita el sitio y califica su seguridad; el historial de cada dominio es público
 
-Úsalo solo con sistemas tuyos o con autorización. No alcanza redes internas. Los escaneos activos (Nmap, Nuclei) no van en GitHub Actions: sus condiciones no permiten usarlo para tareas ajenas al proyecto.
+Úsalo solo con sistemas tuyos o con autorización. No alcanza redes internas. 
+
+## Escaneo en vivo de tu red local
+
+En el portal, sección **Mi red local**, descarga el escáner para Windows y ábrelo. Usa [Nmap](https://nmap.org) y se conecta con el portal en tu propio navegador.
+
+- Solo escucha en `localhost`, solo acepta órdenes de este portal con un código secreto, y solo escanea los objetivos que autorices en su ventana.
+- Los resultados se quedan en tu equipo.
+- Nmap consulta a vulners.com con el nombre y la versión de los programas encontrados.
 
 ## Límites
 

@@ -1,0 +1,13 @@
+ESCANER LOCAL DEL PORTAL DE CIBERSEGURIDAD
+
+1. Abre "Iniciar escaner" con doble clic.
+   Si Windows avisa que el archivo viene de internet, puedes leer antes el codigo en escaner.ps1.
+2. Si falta Nmap, escribe S para instalarlo. Acepta los permisos y deja las opciones como vienen.
+3. Escribe S para autorizar tu red. Hazlo solo si es tuya o tienes permiso.
+4. Se abre tu portal. Si el navegador pide permiso para acceder a tu red local, elige Permitir.
+
+Deja la ventana negra abierta mientras escaneas. Al cerrarla, el escaner se apaga.
+
+Los resultados se quedan en este equipo, en %LOCALAPPDATA%\PortalEscaner.
+Para buscar fallas, Nmap envia a vulners.com el nombre y la version de los programas que encuentra, no tus IP internas.
+Para desinstalarlo, borra esa carpeta y esta, y quita Nmap y Npcap desde Aplicaciones de Windows.

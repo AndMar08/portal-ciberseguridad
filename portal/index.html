@@ -6,14 +6,14 @@
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
+<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#local">Mi red local</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
     <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
     <div class="cajas">
     <article class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
-    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com"></label><button>Continuar</button></form></article>
+    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="local">Mi red local o app interna</option><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"></label><button>Continuar</button></form></article>
     <article class="negro"><h2>Probar una URL</h2><form id="c-url"><label for="c-u">URL sospechosa<input id="c-u" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"></label><div class="fila"><button>Probar</button><button type="button" class="sec" id="c-sb">Sandbox</button></div></form></article>
     <article class=""><h2>Avisos de fabricantes</h2><div id="c-fab"></div><a class="ver" href="#fabricantes">Ver avisos</a></article>
     <article class=""><h2>Críticas nuevas</h2><div id="c-crit"></div><a class="ver" href="#criticas">Ver todas</a></article>
@@ -70,6 +70,18 @@
   <p><button type="button" class="sec" id="olvidar">Olvidar el código</button></p></details>
   <div id="analisis"></div>
 </section>
+<section class="band negro lleno" id="local" hidden>
+  <h1>Mi red local</h1>
+  <p>Análisis en vivo de tus equipos, tu red y tus aplicaciones web internas. Lo hace un programa gratuito en tu Windows. Los resultados se quedan en tu equipo: no se suben a esta página ni a GitHub.</p>
+  <div id="lo-estado" class="est">Escáner sin conectar</div>
+  <form id="f-lo"><div class="filtros" style="margin:16px 0 0"><label for="lo-tipo">Qué quieres analizar<select id="lo-tipo"><option value="red">Toda una red</option><option value="equipo">Un equipo</option><option value="web">Una aplicación web</option></select></label></div>
+  <label for="lo-obj">Objetivo</label><div class="fila"><input id="lo-obj" list="lo-lista" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"><button id="lo-btn">Escanear</button></div><datalist id="lo-lista"></datalist></form>
+  <p class="nota" id="lo-aut"></p>
+  <div id="res-lo" class="caja" aria-live="polite"></div>
+  <details id="lo-guia" open><summary>Instalar el escáner (una sola vez)</summary>
+  <ol><li><a href="escaner-portal.zip">Descarga el escáner</a>.</li><li>Haz clic derecho en el archivo, elige «Extraer todo» y abre la carpeta.</li><li>Haz doble clic en «Iniciar escaner».</li><li>Escribe S para instalar Nmap y S para autorizar tu red, solo si es tuya o tienes permiso.</li><li>Tu portal se abrirá ya conectado. Si el navegador pide acceso a la red local, elige «Permitir».</li></ol>
+  <p>Las próximas veces, solo abre «Iniciar escaner». Funciona con Chrome, Edge y Firefox en ese mismo equipo.</p></details>
+</section>
 <section class="band negro lleno" id="web" hidden>
 <h1>Escaneo web</h1>
   <p>Califica la seguridad de un sitio (cifrado, cabeceras, cookies) y revisa si su correo se puede suplantar.</p>
@@ -88,7 +100,7 @@
 </section>
 <section class="band negro lleno" id="red" hidden>
 <h1>Escaneo de red</h1>
-  <p>Revisa de una vez un rango de hasta 32 IP públicas. No alcanza redes internas, como 192.168.x.x: la nube no puede verlas.</p>
+  <p>Revisa de una vez un rango de hasta 32 IP públicas. Para redes internas, como 192.168.x.x, usa <a href="#local">Mi red local</a>.</p>
   <form id="f-red"><label for="rango">Rango de IP públicas</label><div class="fila"><input id="rango" name="rango" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="203.0.113.0/28"><button>Escanear</button></div>
   <label class="check" for="rango-ok"><input id="rango-ok" type="checkbox"> Es mío o tengo autorización</label></form>
   <div id="res-red" class="caja" aria-live="polite"></div>

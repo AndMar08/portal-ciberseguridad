@@ -22,6 +22,8 @@ jobs:
         uses: actions/checkout@v7
         with: { ref: "${{ github.ref_name }}" }
       - if: steps.pages.outputs.activo == 'true'
+        run: cd escaner && zip ../portal/escaner-portal.zip *
+      - if: steps.pages.outputs.activo == 'true'
         uses: actions/upload-pages-artifact@v5
         with: { path: portal }
       - if: steps.pages.outputs.activo == 'true'
