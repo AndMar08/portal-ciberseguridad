@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Portal de ciberseguridad</title>
+<meta name="claude:search" content="Panel de ciberseguridad en español con las vulnerabilidades que se están explotando, CVE críticos nuevos, un validador de URL sospechosas y una lista negra de enlaces de phishing y malware. Se busca, se filtra y se comprueba una URL. Aspecto de sala de control en acero, negro y rojo. También: dashboard SOC, threat intelligence, monitor de CVE.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<header class="band">
+  <nav aria-label="Secciones"><b>Portal de ciberseguridad</b><div class="scroll"><a href="#validar">Validar URL</a><a href="#explotadas">Explotadas</a><a href="#criticas">Críticas</a><a href="#lista">Lista negra</a><a href="#fuentes">Fuentes</a></div></nav>
+  <div class="hero">
+    <div class="lectura"><p>Fallas nuevas bajo ataque en los últimos 7 días</p><strong id="n7">–</strong><p id="n7t"></p></div>
+    <div class="tiras" id="ultimas"></div>
+  </div>
+  <p id="sello" class="nota">Cargando datos…</p>
+</header>
+<main>
+<section class="band negro" id="validar">
+  <h1>¿Es segura esta URL?</h1>
+  <p>Pégala aquí. No se abre: se compara con la lista negra y se buscan señales de engaño, sin salir de tu navegador.</p>
+  <form id="f-url"><label for="url">URL sospechosa</label><div class="fila"><input id="url" name="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Validar</button></div></form>
+  <div id="res" aria-live="polite"></div>
+  <div id="analisis"></div>
+</section>
+<section class="band">
+  <div class="dos">
+    <figure><h2>Fallas explotadas por semana</h2><p class="nota">Altas en el catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></figure>
+    <figure><h2>Marcas más atacadas</h2><p class="nota">Altas en los últimos 90 días</p><div id="g-marca" class="barras"></div></figure>
+  </div>
+</section>
+<section class="band panel" id="explotadas">
+  <h2>Se están explotando ahora</h2>
+  <p>Ataques confirmados por CISA. Si usas uno de estos productos, parchea primero.</p>
+  <div class="filtros"><label for="q-k">Buscar<input id="q-k" type="search" placeholder="Microsoft, Cisco, CVE…"></label>
+  <label for="d-k">Periodo<select id="d-k"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="99999">Todo</option></select></label>
+  <label class="check" for="r-k"><input id="r-k" type="checkbox"> Solo ransomware</label></div>
+  <div id="t-k"></div>
+</section>
+<section class="band" id="criticas">
+  <h2>Críticas recién publicadas</h2>
+  <p>CVE de gravedad crítica de los últimos 7 días (NVD). La probabilidad de ataque es la estimación EPSS a 30 días.</p>
+  <div class="filtros"><label for="q-c">Buscar<input id="q-c" type="search" placeholder="Producto o CVE"></label></div>
+  <div id="t-c"></div>
+</section>
+<section class="band panel" id="lista">
+  <h2>Lista negra de URL</h2>
+  <p>Phishing y malware vistos en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error.</p>
+  <div class="filtros"><label for="q-l">Buscar<input id="q-l" type="search" placeholder="Dominio o palabra"></label>
+  <label for="s-l">Fuente<select id="s-l"><option value="">Todas</option></select></label></div>
+  <div id="t-l"></div>
+</section>
+<section class="band" id="fuentes"><h2>Estado de las fuentes</h2><div id="t-f"></div>
+<p class="nota">Que una URL no aparezca aquí no demuestra que sea segura. Usa este portal solo para defensa y pruebas autorizadas.</p></section>
+</main>
+<script src="app.js"></script></body></html>

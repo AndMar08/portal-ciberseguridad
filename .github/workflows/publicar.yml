@@ -1,0 +1,28 @@
+name: Publicar portal
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          activo=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "activo=$activo" >> "$GITHUB_OUTPUT"
+          [ "$activo" = true ] || echo "::notice::Activa Pages en Settings > Pages > Source: GitHub Actions para publicar el portal"
+      - if: steps.pages.outputs.activo == 'true'
+        uses: actions/checkout@v7
+        with: { ref: "${{ github.ref_name }}" }
+      - if: steps.pages.outputs.activo == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: portal }
+      - if: steps.pages.outputs.activo == 'true'
+        uses: actions/deploy-pages@v5

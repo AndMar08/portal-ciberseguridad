@@ -1,0 +1,44 @@
+name: Actualizar datos
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # cada 6 horas
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+concurrency: { group: datos, cancel-in-progress: false }
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: "${{ github.ref_name }}" }
+      - run: python3 tests/test_portal.py
+      - run: python3 scripts/actualizar.py
+        env:
+          AVISO: ${{ runner.temp }}/aviso.md
+          ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+      - name: Guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add portal/data
+          git diff --cached --quiet || git commit -m "Actualizar datos"
+          git pull --rebase
+          git push
+      - name: Avisar de fallas nuevas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVISO: ${{ runner.temp }}/aviso.md
+        run: |
+          [ -f "$AVISO" ] || exit 0
+          titulo="Fallas nuevas bajo ataque: $(date -u +%F)"
+          gh issue create --title "$titulo" --body-file "$AVISO" --assignee "$GITHUB_REPOSITORY_OWNER" ||
+            gh issue create --title "$titulo" --body-file "$AVISO"
+  publicar:
+    needs: datos
+    uses: ./.github/workflows/publicar.yml
