@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { ref: "${{ github.ref_name }}" }
-      - run: python3 tests/test_portal.py
+      - run: python3 tests/test_portal.py && node --test tests/motor.test.js
       - run: python3 scripts/actualizar.py
         env:
           AVISO: ${{ runner.temp }}/aviso.md

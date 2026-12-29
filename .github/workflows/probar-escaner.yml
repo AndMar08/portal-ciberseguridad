@@ -1,7 +1,7 @@
 name: Probar escáner
 on:
   push:
-    paths: ["escaner/**", "tests/escaner.ps1", ".github/workflows/probar-escaner.yml"]
+    paths: ["escaner/**", "tests/*.ps1", "portal/scripts/**", ".github/workflows/probar-escaner.yml"]
 permissions:
   contents: read
 jobs:
@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
+      - run: ./tests/red-local.ps1
+        shell: powershell
       - run: choco install nmap -y --no-progress
         shell: powershell
       - run: ./tests/escaner.ps1

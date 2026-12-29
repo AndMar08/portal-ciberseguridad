@@ -1,0 +1,35 @@
+name: Seguridad
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/seguridad.yml"]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Codigo estatico con Semgrep
+        run: |
+          mkdir -p resultados && chmod 777 resultados
+          pipx run semgrep scan --config p/default --metrics off --sarif --output resultados/semgrep.sarif || true
+      - name: Iniciar la aplicacion
+        env:
+          INICIAR: "python3 -m http.server -d portal 3000"
+        run: |
+          nohup bash -c "$INICIAR" > /tmp/app.log 2>&1 &
+          curl --silent --output /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$URL" || { cat /tmp/app.log; exit 1; }
+      - name: Prueba dinamica con ZAP
+        run: |
+          docker run --rm --network host -v "$PWD/resultados:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "$URL" -J zap.json -I
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: resultados
+          path: resultados
+          retention-days: 5
+    env:
+      URL: "http://localhost:3000"

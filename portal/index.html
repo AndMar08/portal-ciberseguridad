@@ -6,14 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#probar-url">Probar URL</a><a href="#sandbox">Sandbox</a><a href="#local">Mi red local</a><a href="#web">Escaneo web</a><a href="#equipo">Escaneo de equipo</a><a href="#red">Escaneo de red</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
+<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
     <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
     <div class="cajas">
     <article class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
-    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="local">Mi red local o app interna</option><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"></label><button>Continuar</button></form></article>
+    <article><h2>Mi proyecto</h2><div id="c-pro"></div><a class="ver" href="#hallazgos">Ver hallazgos</a></article>
+    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="local">Red local</option><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"></label><button>Continuar</button></form></article>
     <article class="negro"><h2>Probar una URL</h2><form id="c-url"><label for="c-u">URL sospechosa<input id="c-u" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"></label><div class="fila"><button>Probar</button><button type="button" class="sec" id="c-sb">Sandbox</button></div></form></article>
     <article class=""><h2>Avisos de fabricantes</h2><div id="c-fab"></div><a class="ver" href="#fabricantes">Ver avisos</a></article>
     <article class=""><h2>Críticas nuevas</h2><div id="c-crit"></div><a class="ver" href="#criticas">Ver todas</a></article>
@@ -50,14 +51,78 @@
   <label class="check" for="a-f"><input id="a-f" type="checkbox"> Solo bajo ataque</label></div>
   <div id="t-fab"></div>
 </section>
+<section class="band acero lleno" id="analizar" hidden>
+  <h1>Analizar</h1>
+  <p>Elige qué quieres revisar. Trabaja solo con sistemas tuyos o con autorización por escrito.</p>
+  <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#dinamico"><b>Código dinámico</b><span>Prueba con ZAP una aplicación tuya en marcha y carga el resultado.</span><small>Se ejecuta en el GitHub de ese proyecto</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
+  <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Red local</b><span>Descubre equipos, puertos y cabeceras con PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
+  <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
+</section>
+<section class="band negro lleno" id="codigo" hidden>
+  <a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Código estático</h1>
+  <p>Busca inyecciones, claves escritas en el código, cifrado débil y librerías con fallas conocidas. Tu código no sale de este navegador; solo se consulta en OSV el nombre y la versión de las librerías.</p>
+  <div class="filtros"><label class="archivo" for="co-carpeta">Elegir carpeta<input id="co-carpeta" type="file" webkitdirectory></label><label class="archivo" for="co-archivos">Elegir archivos<input id="co-archivos" type="file" multiple></label></div>
+  <form id="f-co"><label for="co-repo">O un repositorio público de GitHub</label><div class="fila"><input id="co-repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="usuario/repositorio"><button>Revisar</button></div></form>
+  <p class="nota">Son coincidencias de patrones en JavaScript, TypeScript, Python, PHP, Java, C#, Go y Ruby. No siguen el dato por todo el programa: confirma cada una. Para más profundidad, usa la plantilla de Código dinámico, que incluye Semgrep.</p>
+  <div id="res-co" class="caja" aria-live="polite"></div>
+</section>
+<section class="band negro lleno" id="api" hidden>
+  <a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>APIs</h1>
+  <p>Carga o pega la especificación OpenAPI o Swagger, en JSON o YAML. Se compara con OWASP API Security Top 10 de 2023, sin salir de tu navegador.</p>
+  <label class="archivo" for="ap-archivo">Elegir archivo<input id="ap-archivo" type="file" accept=".json,.yaml,.yml"></label>
+  <form id="f-ap"><label for="ap-texto">O pega el contenido</label><textarea id="ap-texto" rows="7" spellcheck="false" placeholder="openapi: 3.0.0"></textarea><button>Revisar</button></form>
+  <p class="nota">Revisa el diseño, no la API en marcha. Permisos y acceso a datos ajenos se deben probar con usuarios reales.</p>
+  <div id="res-ap" class="caja" aria-live="polite"></div>
+</section>
+<section class="band negro lleno" id="dinamico" hidden>
+  <a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Código dinámico</h1>
+  <p>ZAP recorre tu aplicación en marcha y Semgrep revisa su código. Corren gratis en GitHub, dentro del repositorio de esa misma aplicación.</p>
+  <ol class="pasos"><li>Abre el repositorio de tu aplicación. Hazlo privado si el código o los hallazgos lo son.</li><li>Completa estos datos y copia la plantilla.</li></ol>
+  <div class="filtros"><label for="di-cmd">Cómo se inicia<input id="di-cmd" spellcheck="false" value="npm ci && npm start"></label><label for="di-url">Dirección local<input id="di-url" spellcheck="false" value="http://localhost:3000"></label></div>
+  <pre class="sal cod" id="di-yml" tabindex="0"></pre>
+  <button type="button" id="di-copia">Copiar plantilla</button>
+  <ol class="pasos" start="3"><li>En ese repositorio, crea el archivo <code>.github/workflows/seguridad.yml</code> y pégala.</li><li>En Actions, abre «Seguridad» y pulsa Run workflow.</li><li>Descarga «resultados» y carga los dos archivos en <a href="#importar">Importar resultados</a>.</li></ol>
+  <p class="nota">GitHub solo permite usar Actions para probar el proyecto de ese repositorio, no sitios de terceros. En un repositorio público, cualquiera puede ver los resultados.</p>
+</section>
+<section class="band negro lleno" id="importar" hidden>
+  <a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Importar resultados</h1>
+  <p>Reúne en una sola lista lo que ya sacaste con otras herramientas. Los archivos se leen aquí y no se suben a ningún lado.</p>
+  <label class="archivo" for="im-archivo">Elegir archivos<input id="im-archivo" type="file" multiple></label>
+  <div id="res-im" class="caja" aria-live="polite"></div>
+  <table class="stack"><thead><tr><th scope="col">Herramienta</th><th scope="col">Archivo que debes exportar</th></tr></thead><tbody><tr><td data-l="Herramienta"><div>Script de red local</div></td><td data-l="Archivo"><div>portal-red.json</div></td></tr><tr><td data-l="Herramienta"><div>Nmap</div></td><td data-l="Archivo"><div>XML, con la opción -oX</div></td></tr><tr><td data-l="Herramienta"><div>Nessus</div></td><td data-l="Archivo"><div>.nessus</div></td></tr><tr><td data-l="Herramienta"><div>Burp Suite Professional</div></td><td data-l="Archivo"><div>XML de Issues</div></td></tr><tr><td data-l="Herramienta"><div>ZAP</div></td><td data-l="Archivo"><div>JSON o XML</div></td></tr><tr><td data-l="Herramienta"><div>OpenVAS / Greenbone</div></td><td data-l="Archivo"><div>XML</div></td></tr><tr><td data-l="Herramienta"><div>Nuclei</div></td><td data-l="Archivo"><div>JSON o JSONL</div></td></tr><tr><td data-l="Herramienta"><div>Semgrep, CodeQL y otros</div></td><td data-l="Archivo"><div>SARIF</div></td></tr></tbody></table>
+</section>
+<section class="band" id="hallazgos" hidden>
+  <h1>Hallazgos</h1>
+  <p>Todo lo que encuentras, en una sola lista. Se guarda solo en este navegador: no se sube a GitHub. Haz una copia antes de borrar los datos del navegador.</p>
+  <div class="filtros"><label for="pr-sel">Proyecto<select id="pr-sel"></select></label><button type="button" class="sec" id="pr-nuevo">Nuevo proyecto</button><button type="button" class="sec" id="pr-copia">Guardar copia</button><label class="archivo sec" for="pr-abre">Abrir copia<input id="pr-abre" type="file" accept=".json"></label><button type="button" class="sec" id="pr-borra">Borrar proyecto</button></div>
+  <form id="f-pr" hidden><label for="pr-nombre">Nombre del proyecto nuevo</label><div class="fila"><input id="pr-nombre" autocomplete="off"><button>Crear</button></div></form>
+  <div id="pr-aviso" aria-live="polite"></div>
+  <div id="ha-resumen"></div>
+  <div class="filtros"><label for="ha-q">Buscar<input id="ha-q" type="search"></label><label for="ha-sev">Severidad<select id="ha-sev"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option><option>Informativa</option></select></label><label for="ha-est">Estado<select id="ha-est"><option value="">Todos</option><option>Por confirmar</option><option>Confirmado</option><option>Falso positivo</option><option>Corregido</option></select></label><button type="button" id="ha-mas">Agregar a mano</button></div>
+  <div id="ha-lista"></div>
+</section>
+<section class="band" id="informe" hidden>
+  <h1>Informe</h1>
+  <p>Se arma con los hallazgos del proyecto elegido. Edita los textos y descárgalo. Los falsos positivos no se incluyen.</p>
+  <form id="f-in" class="form2"></form>
+  <div class="filtros"><button type="button" id="in-word">Descargar para Word</button><button type="button" class="sec" id="in-pdf">Imprimir o guardar PDF</button><button type="button" class="sec" id="in-html">Descargar HTML</button></div>
+  <h2>Vista previa</h2>
+  <article id="in-vista" class="hoja"></article>
+</section>
 <section class="band negro lleno" id="probar-url" hidden>
-<h1>Probar una URL</h1>
+<a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Probar una URL</h1>
   <p>Pégala aquí. No se abre: se compara con la lista negra y se buscan señales de engaño, sin salir de tu navegador.</p>
   <form id="f-url"><label for="url">URL sospechosa</label><div class="fila"><input id="url" name="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Probar</button></div></form>
   <div id="res" class="caja" aria-live="polite"></div>
 </section>
 <section class="band negro lleno" id="sandbox" hidden>
-<h1>Sandbox</h1>
+<a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Sandbox</h1>
   <p>Analiza la URL en la nube, sin abrirla en tu equipo. VirusTotal la revisa con decenas de motores y urlscan la abre en un navegador aislado. Usa los que tengas configurados. Tarda de 1 a 5 minutos.</p>
   <div id="sb-estado"></div>
   <form id="f-sb"><label for="sb-url">URL que quieres analizar</label><div class="fila"><input id="sb-url" name="sb-url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"><button>Analizar</button></div></form>
@@ -71,8 +136,17 @@
   <div id="analisis"></div>
 </section>
 <section class="band negro lleno" id="local" hidden>
-  <h1>Mi red local</h1>
-  <p>Análisis en vivo de tus equipos, tu red y tus aplicaciones web internas. Lo hace un programa gratuito en tu Windows. Los resultados se quedan en tu equipo: no se suben a esta página ni a GitHub.</p>
+  <a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Red local</h1>
+  <p>Una página web no puede entrar en tu red. Este script usa solo PowerShell, que ya trae Windows: busca equipos, puertos abiertos y cabeceras web, y deja un archivo que lees aquí. No instala nada ni envía datos.</p>
+  <form id="f-ps"><label for="ps-red">Red o IP que vas a revisar, de /24 a /32</label><input id="ps-red" autocomplete="off" spellcheck="false" value="192.168.1.0/24"><label class="check" for="ps-red-ok"><input id="ps-red-ok" type="checkbox"> Es mía o tengo autorización</label><button>Copiar script</button></form>
+  <p id="ps-aviso" aria-live="polite"></p>
+  <ol class="pasos"><li>En un Windows de esa red, abre PowerShell y pega el script. Pulsa Enter.</li><li>Al terminar, verás <code>portal-red.json</code> en el Escritorio.</li><li>Cárgalo aquí:</li></ol>
+  <label class="archivo" for="ps-archivo">Elegir portal-red.json<input id="ps-archivo" type="file" accept=".json"></label>
+  <details><summary>Ver el script completo</summary><pre class="sal cod" id="ps-ver" tabindex="0"></pre></details>
+  <div id="res-ps" class="caja" aria-live="polite"></div>
+  <details id="lo-opcional"><summary>Opcional: escaneo más profundo con Nmap</summary>
+  <p>Detecta versiones y fallas conocidas, pero requiere instalar un programa en Windows. Si ya tienes Kali, ejecuta <code>nmap -sV --script vulners -oX resultado.xml 192.168.1.0/24</code> y carga el archivo en <a href="#importar">Importar resultados</a>.</p>
   <div id="lo-estado" class="est">Escáner sin conectar</div>
   <form id="f-lo"><div class="filtros" style="margin:16px 0 0"><label for="lo-tipo">Qué quieres analizar<select id="lo-tipo"><option value="red">Toda una red</option><option value="equipo">Un equipo</option><option value="web">Una aplicación web</option></select></label></div>
   <label for="lo-obj">Objetivo</label><div class="fila"><input id="lo-obj" list="lo-lista" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"><button id="lo-btn">Escanear</button></div><datalist id="lo-lista"></datalist></form>
@@ -80,10 +154,11 @@
   <div id="res-lo" class="caja" aria-live="polite"></div>
   <details id="lo-guia" open><summary>Instalar el escáner (una sola vez)</summary>
   <ol><li><a href="escaner-portal.zip">Descarga el escáner</a>.</li><li>Haz clic derecho en el archivo, elige «Extraer todo» y abre la carpeta.</li><li>Haz doble clic en «Iniciar escaner».</li><li>Escribe S para instalar Nmap y S para autorizar tu red, solo si es tuya o tienes permiso.</li><li>Tu portal se abrirá ya conectado. Si el navegador pide acceso a la red local, elige «Permitir».</li></ol>
-  <p>Las próximas veces, solo abre «Iniciar escaner». Funciona con Chrome, Edge y Firefox en ese mismo equipo.</p></details>
+  <p>Las próximas veces, solo abre «Iniciar escaner». Funciona con Chrome, Edge y Firefox en ese mismo equipo.</p></details></details>
 </section>
 <section class="band negro lleno" id="web" hidden>
-<h1>Escaneo web</h1>
+<a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Escaneo web</h1>
   <p>Califica la seguridad de un sitio (cifrado, cabeceras, cookies) y revisa si su correo se puede suplantar.</p>
   <form id="f-web"><label for="dominio">Sitio web</label><div class="fila"><input id="dominio" name="dominio" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com"><button>Escanear</button></div>
   <label class="check" for="dominio-ok"><input id="dominio-ok" type="checkbox"> Es mío o tengo autorización</label></form>
@@ -91,7 +166,8 @@
   <p class="nota">Se consulta a MDN Observatory, con historial público, y a Google DNS.</p>
 </section>
 <section class="band negro lleno" id="equipo" hidden>
-<h1>Escaneo de equipo</h1>
+<a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Escaneo de equipo</h1>
   <p>Muestra los puertos abiertos y las posibles fallas de un servidor o equipo con IP pública.</p>
   <form id="f-host"><label for="host">Dominio o IP pública</label><div class="fila"><input id="host" name="host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com o 203.0.113.10"><button>Escanear</button></div>
   <label class="check" for="host-ok"><input id="host-ok" type="checkbox"> Es mío o tengo autorización</label></form>
@@ -99,8 +175,9 @@
   <p class="nota">Son los últimos datos que vio Shodan, no un escaneo en vivo.</p>
 </section>
 <section class="band negro lleno" id="red" hidden>
-<h1>Escaneo de red</h1>
-  <p>Revisa de una vez un rango de hasta 32 IP públicas. Para redes internas, como 192.168.x.x, usa <a href="#local">Mi red local</a>.</p>
+<a class="volver" href="#analizar">Volver a Analizar</a>
+  <h1>Escaneo de red</h1>
+  <p>Revisa de una vez un rango de hasta 32 IP públicas. Para redes internas, como 192.168.x.x, usa <a href="#local">Red local</a>.</p>
   <form id="f-red"><label for="rango">Rango de IP públicas</label><div class="fila"><input id="rango" name="rango" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="203.0.113.0/28"><button>Escanear</button></div>
   <label class="check" for="rango-ok"><input id="rango-ok" type="checkbox"> Es mío o tengo autorización</label></form>
   <div id="res-red" class="caja" aria-live="polite"></div>
@@ -125,4 +202,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p></footer>
-<script src="app.js"></script></body></html>
+<script src="motor.js"></script><script src="app.js"></script><script src="proyecto.js"></script></body></html>

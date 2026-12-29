@@ -1,4 +1,3 @@
-{
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sinAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -71,8 +70,7 @@ function validador(lista, analisis) {
   });
 }
 
-// Puertos que casi nunca deberían verse desde internet
-const RIESGO = { 21: 'FTP, sin cifrado', 23: 'Telnet, sin cifrado', 135: 'RPC de Windows', 139: 'NetBIOS', 445: 'SMB, archivos de Windows', 1433: 'SQL Server', 1521: 'Oracle', 2375: 'Docker sin protección', 3306: 'MySQL', 3389: 'Escritorio remoto', 5432: 'PostgreSQL', 5900: 'VNC', 6379: 'Redis', 9200: 'Elasticsearch', 11211: 'Memcached', 27017: 'MongoDB' };
+const RIESGO = Motor.RIESGO;
 const esIp = h => /^(\d{1,3}\.){3}\d{1,3}$/.test(h) && h.split('.').every(n => +n < 256);
 const interna = ip => /^(0|10|127)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\.|^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|^(22[4-9]|2[3-5]\d)\./.test(ip);
 const pide = async (u, o) => { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(45000), referrerPolicy: 'no-referrer' }); return [r.status, await r.json().catch(() => ({}))]; };
@@ -92,8 +90,8 @@ function escaner(f, campo, caja, lee, ejecuta) {
     try { v = lee($(campo).value); } catch (x) { return di(caja, 'Revisa lo que escribiste', x instanceof Aviso ? x.message : `Escribe algo como ${$(campo).placeholder}.`); }
     if (!$(campo + '-ok').checked) return di(caja, 'Falta la autorización', 'Marca la casilla si es tuyo o tienes permiso para revisarlo.');
     di(caja, 'Escaneando…', 'Puede tardar hasta un minuto.');
-    let html; try { html = await ejecuta(v); } catch (x) { if (mio === turno) di(caja, 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); return; }
-    if (mio === turno) $(caja).innerHTML = html;
+    let r; try { r = await ejecuta(v); } catch (x) { if (mio === turno) di(caja, 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); return; }
+    if (mio === turno) { $(caja).innerHTML = r.html; ofrece(caja, r.hall); }
   });
 }
 class Aviso extends Error {}
@@ -110,10 +108,14 @@ function escaneoWeb() {
     const debil = dm && /p=none/i.test(dm), mal = /^[C-F]/.test(w?.grade || '') || (txt && !spf) || (dmarc && !dm) || debil;
     const cor = [txt ? spf ? 'SPF: configurado.' : 'SPF: falta. Dice qué servidores pueden enviar correo por ti.' : 'SPF: no se pudo consultar.',
       dmarc ? !dm ? 'DMARC: falta. Sin él es más fácil suplantar tu correo.' : debil ? 'DMARC: solo vigila (p=none), no bloquea correos falsos.' : 'DMARC: configurado.' : 'DMARC: no se pudo consultar.'];
-    return `<div><h3>${mal ? 'Hay cosas que mejorar' : w?.grade ? 'Buena configuración' : 'Escaneo incompleto'}</h3><code>${esc(h)}</code>
+    const O = 'Escaneo web', hall = [];
+    if (/^[C-F]/.test(w?.grade || '')) hall.push(Motor.hallazgo('Cabeceras y protecciones web insuficientes', /^[DF]/.test(w.grade) ? 'Media' : 'Baja', h, O, { desc: 'MDN HTTP Observatory encontró protecciones ausentes o mal configuradas.', evidencia: `Nota ${w.grade}, ${w.score} puntos. Falló ${w.tests_failed} de ${w.tests_quantity} pruebas.`, reco: 'Aplica las correcciones del informe de MDN.', refs: [`https://developer.mozilla.org/en-US/observatory/analyze?host=${h}`] }));
+    if (txt && !spf) hall.push(Motor.hallazgo('El dominio no tiene SPF', 'Media', raiz, O, { desc: 'No se indica qué servidores pueden enviar correo en su nombre.', reco: 'Publica un registro SPF que termine en -all.' }));
+    if (dmarc && (!dm || debil)) hall.push(Motor.hallazgo(dm ? 'DMARC solo vigila' : 'El dominio no tiene DMARC', 'Media', raiz, O, { desc: 'Facilita suplantar el correo del dominio.', evidencia: dm || `Sin registro en _dmarc.${raiz}`, reco: 'Avanza hasta p=quarantine o p=reject.' }));
+    return { hall, html: `<div><h3>${mal ? 'Hay cosas que mejorar' : w?.grade ? 'Buena configuración' : 'Escaneo incompleto'}</h3><code>${esc(h)}</code>
       <h4>Seguridad del sitio</h4>${w?.grade ? `Nota ${esc(w.grade)} (${esc(w.score)} puntos). Falló ${esc(w.tests_failed)} de ${esc(w.tests_quantity)} pruebas.` : 'No se pudo calificar el sitio.'}
       <h4>Correo de ${esc(raiz)}</h4><ul>${cor.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver qué corregir en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>`;
+      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver qué corregir en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>` };
   });
 }
 
@@ -127,6 +129,12 @@ function informe(hosts, kev) {
     ${expuestos.length ? `<h4>Puertos que conviene cerrar o proteger</h4><ul>${expuestos.map(p => `<li>${esc(p)}: ${RIESGO[p]}</li>`).join('')}</ul>` : ''}
     ${cves.length ? `<h4>Lista de posibles fallas (${cves.length})</h4>${cves.slice(0, 40).map(enlaceCve).join(', ')}${cves.length > 40 ? ' y más' : ''}. Shodan las deduce por la versión del programa: confírmalas antes de actuar.` : ''}</div>`;
 }
+
+const hallHosts = (hosts, kev) => hosts.flatMap(x => [...(x.ports || []).filter(p => RIESGO[p]).map(p => Motor.puertoExpuesto(x.ip, p, 'Shodan', `Puerto ${p} visto por Shodan`)),
+  ...((x.vulns || []).length ? [Motor.hallazgo('Posibles fallas conocidas en servicios publicados', x.vulns.some(c => kev.has(c)) ? 'Crítica' : 'Media', x.ip, 'Shodan', { desc: 'Shodan las deduce por la versión del programa. Hay que confirmarlas.' + (x.vulns.some(c => kev.has(c)) ? ' Alguna está en la lista de ataques confirmados de CISA.' : ''), evidencia: x.vulns.join(', '), reco: 'Actualiza los programas afectados.', refs: x.vulns })] : [])]);
+const hallNmap = (x, kev) => x.hosts.flatMap(h => h.puertos.flatMap(p => [...(RIESGO[p.n] ? [Motor.puertoExpuesto(h.ip, p.n, 'Nmap', `${p.n}/tcp ${p.programa || p.servicio}`)] : []),
+  ...(p.cves.size ? [Motor.hallazgo(`Programa con fallas conocidas: ${p.programa || p.servicio}`, [...p.cves.keys()].some(c => kev.has(c)) ? 'Crítica' : Motor.porCvss(Math.max(...p.cves.values())), `${h.ip}:${p.n}`, 'Nmap', { desc: 'Se deducen por la versión detectada. Hay que confirmarlas.' + ([...p.cves.keys()].some(c => kev.has(c)) ? ' Alguna está en la lista de ataques confirmados de CISA.' : ''), evidencia: `${p.programa} en ${p.n}/tcp. CVSS máximo: ${Math.max(...p.cves.values())}`, reco: 'Actualiza a una versión con soporte.', refs: [...p.cves].sort((a, b) => kev.has(b[0]) - kev.has(a[0]) || b[1] - a[1]).map(c => c[0]) })] : []),
+  ...hallazgosWeb(p).map(([t, s]) => Motor.hallazgo(t, /\.git|configuración/.test(t) ? 'Alta' : /Rutas/.test(t) ? 'Baja' : 'Media', `${h.ip}:${p.n}`, 'Nmap', { evidencia: s, reco: 'Corrige la configuración del servidor web y repite la prueba.' }))]));
 
 const aNum = ip => ip.split('.').reduce((n, x) => n * 256 + +x, 0), aIp = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join('.');
 function leeRango(v) {
@@ -149,12 +157,12 @@ function escaneos(explotadas) {
     const ips = esIp(h) ? [h] : (await dns(h, 'A')).filter(i => esIp(i) && !interna(i)).slice(0, 4);
     if (!ips.length) throw new Aviso('Ese dominio no tiene una IP pública (IPv4). Revisa que esté bien escrito.');
     const r = await Promise.all(ips.map(shodan)); if (r.every(x => x.fallo)) throw Error('red');
-    return informe(r, kev) + (esIp(h) ? '' : '<div>Si el sitio usa Cloudflare u otro CDN, estos datos son de ese servicio y no de tu servidor.</div>');
+    return { hall: hallHosts(r, kev), html: informe(r, kev) + (esIp(h) ? '' : '<div>Si el sitio usa Cloudflare u otro CDN, estos datos son de ese servicio y no de tu servidor.</div>') };
   });
   escaner('f-red', 'rango', 'res-red', leeRango, async ips => {
     const r = []; for (let i = 0; i < ips.length; i += 8) r.push(...await Promise.all(ips.slice(i, i + 8).map(shodan)));
     if (r.every(x => x.fallo)) throw Error('red');
-    return informe(r, kev);
+    return { hall: hallHosts(r, kev), html: informe(r, kev) };
   });
 }
 
@@ -229,9 +237,9 @@ function cajitas(p, lista, analisis, fab) {
   $('c-crit').innerHTML = `<strong class="num">${p.criticas.length}</strong><span>CVE críticos en 7 días</span>${mini(p.criticas.slice(0, 4), f => `${enlaceCve(f.id)}<span>CVSS ${esc(f.cvss ?? '–')}</span>`)}`;
   $('c-lis').innerHTML = `<strong class="num">${lista.length.toLocaleString('es')}</strong><span>URL peligrosas</span>${mini(lista.slice(0, 3), f => `<span>${esc(desactiva(f.url).slice(0, 60))}</span>`)}`;
   $('c-san').innerHTML = `<div class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Listo para analizar' : 'Falta una clave gratuita'}</div>${analisis.length ? mini(analisis.slice(0, 3), a => `<span>${esc(desactiva(a.url).slice(0, 50))}</span><span>${N[a.veredicto] || ''}</span>`) : '<p style="margin-top:12px">Todavía no hay análisis.</p>'}`;
-  const T = { local: ['lo-obj', '192.168.1.0/24'], web: ['dominio', 'misitio.com'], equipo: ['host', 'misitio.com o 203.0.113.10'], red: ['rango', '203.0.113.0/28'] };
+  const T = { local: ['ps-red', '192.168.1.0/24'], web: ['dominio', 'misitio.com'], equipo: ['host', 'misitio.com o 203.0.113.10'], red: ['rango', '203.0.113.0/28'] };
   $('c-tipo').addEventListener('input', () => { $('c-obj').placeholder = T[$('c-tipo').value][1]; });
-  $('c-esc').addEventListener('submit', e => { e.preventDefault(); const t = $('c-tipo').value; $(T[t][0]).value = $('c-obj').value; location.hash = t; });
+  $('c-esc').addEventListener('submit', e => { e.preventDefault(); const t = $('c-tipo').value; $(T[t][0]).value = $('c-obj').value; location.hash = t; $(T[t][0]).dispatchEvent(new Event('input')); });
   $('c-url').addEventListener('submit', e => { e.preventDefault(); $('url').value = $('c-u').value; location.hash = 'probar-url'; $('f-url').requestSubmit(); });
   $('c-sb').addEventListener('click', () => { $('sb-url').value = $('c-u').value; location.hash = 'sandbox'; });
 }
@@ -293,7 +301,7 @@ function redLocal(explotadas) {
   const kev = new Set(explotadas.map(f => f.id)), base = 'http://localhost:8765';
   const pideLocal = async (r, o = {}) => { const x = await fetch(base + r, { ...o, headers: { 'X-Codigo': guarda.lee('escaner'), ...(o.body ? { 'Content-Type': 'application/json' } : {}) }, cache: 'no-store', referrerPolicy: 'no-referrer' }); if (x.ok) return x; const e = await x.json().catch(() => ({})); throw new Aviso(x.status === 401 ? 'Este navegador no está enlazado. Cierra el escáner y ábrelo otra vez.' : x.status === 403 ? 'Ese objetivo no está autorizado. Cierra el escáner, ábrelo otra vez y agrégalo allí.' : e.error || 'El escáner no aceptó la orden.'); };
   let reloj = 0, corriendo = false;
-  const muestra = async () => { try { $('res-lo').innerHTML = informeLocal(leeNmap(await (await pideLocal('/resultado')).text(), kev)); } catch (e) { di('res-lo', 'No se pudo leer el resultado', e instanceof Aviso ? e.message : 'Repite el escaneo.'); } };
+  const muestra = async () => { try { const x = leeNmap(await (await pideLocal('/resultado')).text(), kev); $('res-lo').innerHTML = informeLocal(x); ofrece('res-lo', hallNmap(x, kev)); } catch (e) { di('res-lo', 'No se pudo leer el resultado', e instanceof Aviso ? e.message : 'Repite el escaneo.'); } };
   const mira = async inicial => {
     clearTimeout(reloj); let s;
     try { s = await (await pideLocal('/estado')).json(); } catch (e) {
@@ -323,11 +331,12 @@ function redLocal(explotadas) {
   addEventListener('hashchange', entra); entra();
 }
 
+const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'api', 'codigo', 'dinamico', 'importar']);
 const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
 function ruta() {
   const id = location.hash.slice(1), v = id === 'criticas' ? 'vulnerabilidades' : VISTAS.includes(id) ? id : 'panel';
   VISTAS.forEach(x => { $(x).hidden = x !== v; });
-  document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#' + v) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#' + (HERR.has(v) ? 'analizar' : v)) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
   scrollTo(0, 0); if (id === 'criticas') $('criticas').scrollIntoView();
 }
 addEventListener('hashchange', ruta); ruta();
@@ -377,5 +386,5 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   avisosFabricantes(p, fab);
   alertas(p, fab);
   cajitas(p, lista, analisis, fab);
+  herramientas(k);
 }).catch(e => { console.error(e); ruta(); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
-}
