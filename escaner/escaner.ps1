@@ -124,12 +124,12 @@ $perfiles = @{
 }
 $script:proceso = $null
 $script:trabajo = $null
-$script:error = ''
+$script:fallo = ''
 
 function Update-Trabajo {
   if ($script:proceso -and $script:proceso.HasExited) {
     $ok = $script:proceso.ExitCode -eq 0 -and (Test-Path $fTmp) -and ((Get-Content $fTmp -Tail 3) -join '') -match '</nmaprun>'
-    if ($ok) { Move-Item -Force $fTmp $fXml; $script:error = ''; Write-Host '  Escaneo terminado.' } else { $script:error = 'El escaneo no termino bien'; Write-Host '  El escaneo no termino bien.' -ForegroundColor Yellow }
+    if ($ok) { Move-Item -Force $fTmp $fXml; $script:fallo = ''; Write-Host '  Escaneo terminado.' } else { $script:fallo = 'El escaneo no termino bien'; Write-Host '  El escaneo no termino bien.' -ForegroundColor Yellow }
     $script:proceso.Dispose(); $script:proceso = $null; $script:trabajo = $null
   }
 }
@@ -167,7 +167,7 @@ function Invoke-Peticion($ctx) {
   Update-Trabajo
   $ruta = $q.HttpMethod + ' ' + $q.Url.AbsolutePath
   if ($ruta -eq 'GET /estado') {
-    return Send-Json $ctx 200 @{ version = 1; objetivos = @(Get-Objetivos); trabajo = $script:trabajo; error = $script:error; hayResultado = (Test-Path $fXml) }
+    return Send-Json $ctx 200 @{ version = 1; objetivos = @(Get-Objetivos); trabajo = $script:trabajo; error = $script:fallo; hayResultado = (Test-Path $fXml) }
   }
   if ($ruta -eq 'GET /resultado') {
     if (-not (Test-Path $fXml)) { return Send-Json $ctx 404 @{ error = 'Sin resultados' } }
