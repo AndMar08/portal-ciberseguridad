@@ -56,6 +56,18 @@
    "idea": "Qué puertos están abiertos y qué programa y versión corre en cada uno.",
    "comandos": [
     {
+     "t": "Descubrir equipos del segmento",
+     "c": "nmap -sn OBJETIVO",
+     "para": "Barrido de ping: lista qué equipos están vivos en todo un segmento. Pon una red CIDR como objetivo, por ejemplo 192.168.1.0/24.",
+     "leer": "Cada «Host is up» es un equipo activo. Anótalos y escanéalos uno a uno con los comandos de abajo.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ],
+     "waf": "Un firewall puede ocultar equipos que sí existen. Prueba también: nmap -sn -PS22,80,443 OBJETIVO (descubre por puertos TCP)."
+    },
+    {
      "t": "Servicios y versiones",
      "c": "nmap -sV -sC OBJETIVO",
      "para": "Detecta servicios, versiones y scripts básicos.",
@@ -530,5 +542,42 @@
    "nombre": "Caja blanca",
    "desc": "Tienes acceso total: código, configuración y credenciales. Sumas la revisión del código y de la configuración."
   }
+ },
+ "cidr": {
+  "titulo": "¿Qué es /24, /25, /26? (notación CIDR)",
+  "intro": "El número tras la barra dice cuántas direcciones cubre el barrido. Cuanto más bajo, más equipos abarca.",
+  "filas": [
+   [
+    "/24",
+    "256 direcciones, 254 equipos útiles",
+    "Un segmento completo típico, p. ej. 192.168.1.0/24"
+   ],
+   [
+    "/25",
+    "128 direcciones, 126 equipos",
+    "Media red"
+   ],
+   [
+    "/26",
+    "64 direcciones, 62 equipos",
+    "Un cuarto de red"
+   ],
+   [
+    "/27",
+    "32 direcciones, 30 equipos",
+    "Un grupo pequeño"
+   ],
+   [
+    "/30",
+    "4 direcciones, 2 equipos",
+    "Un enlace entre dos equipos"
+   ],
+   [
+    "/32",
+    "1 dirección",
+    "Un solo equipo"
+   ]
+  ],
+  "nota": "Barre solo redes tuyas o autorizadas. Un /24 son 254 equipos: tarda más que un solo host. En público, confirma que el rango es tuyo antes de escanear."
  }
 }

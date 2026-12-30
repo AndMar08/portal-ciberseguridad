@@ -23,3 +23,20 @@ t('importa ZAP, SARIF y Nuclei', () => { global.DOMParser = class { parseFromStr
   const s = M.importa(JSON.stringify({ runs: [{ tool: { driver: { name: 'Semgrep', rules: [{ id: 'r', shortDescription: { text: 'T' }, properties: { 'security-severity': '9.1' } }] } }, results: [{ ruleId: 'r', message: { text: 'm' }, locations: [{ physicalLocation: { artifactLocation: { uri: 'a.py' }, region: { startLine: 3 } } }] }] }] })); a.deepEqual([s.nombre, s.hallazgos[0].sev, s.hallazgos[0].activo], ['Semgrep', 'Crítica', 'a.py:3']);
   a.equal(M.importa('{"template-id":"x","host":"h","info":{"name":"N","severity":"high","classification":{"cve-id":["cve-2021-1"]}}}\n{"template-id":"y","host":"h","info":{"name":"M","severity":"low"}}').hallazgos.length, 2);
   a.throws(() => M.importa('hola')); a.throws(() => M.importa('{"a":1}')); });
+
+t('correlaciona cruza producto con KEV, criticas y fabricantes', () => {
+  const feeds = {
+    explotadas: [{ id: 'CVE-2026-0001', marca: 'Apache', producto: 'HTTP Server', nombre: 'Apache HTTP Server path traversal', resumen: 'Apache httpd 2.4.49 path traversal', ransomware: true }],
+    criticas: [{ id: 'CVE-2026-0002', cvss: 9.8, publicada: '2026-12-01', resumen: 'Problema en Apache Tomcat' }],
+    epss: { 'CVE-2026-0001': 0.9 },
+    fabricantes: [{ marca: 'Red Hat', titulo: 'Apache update', resumen: 'Parche para Apache', enlace: 'https://x' }],
+  };
+  const r = M.correlaciona('Apache', '2.4.49', feeds);
+  const ids = r.hallazgos.map(h => h.evidencia);
+  a.equal(r.hallazgos[0].sev, 'Crítica');
+  a.ok(ids.some(e => e.includes('CVE-2026-0001') && e.includes('Bajo ataque')));
+  a.ok(ids.some(e => e.includes('Confianza alta')));   // version 2.4.49 aparece
+  a.ok(r.hallazgos.some(h => h.titulo.startsWith('Aviso de fabricante')));
+  a.equal(M.correlaciona('ap', '', feeds).hallazgos.length, 0);  // termino muy corto
+  a.ok(M.correlaciona('ProductoInexistente', '', feeds).nota.includes('No hay coincidencias'));
+});

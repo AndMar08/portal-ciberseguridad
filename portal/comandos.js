@@ -3,7 +3,7 @@
   const caja = $('t-cmd'); if (!caja) return;
   let data = null;
   const est = { caja: guarda.lee('gen-caja') || 'negra', obj: '' };
-  const limpiaObj = o => o.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/[^\w.:-]/g, '');
+  const limpiaObj = o => { o = o.trim().replace(/^https?:\/\//i, '').replace(/\s/g, ''); const m = o.match(/^([\w.:-]+)(\/\d{1,3})?/); return m ? m[1] + (m[2] || '') : ''; };
   const pon = (txt, obj) => obj ? txt.replace(/OBJETIVO/g, obj) : txt;
   const copiar = (btn, t) => { navigator.clipboard.writeText(t).then(() => { const v = btn.textContent; btn.textContent = 'Copiado'; setTimeout(() => { btn.textContent = v; }, 2000); }, () => { btn.textContent = 'Copia a mano'; }); };
 
@@ -36,6 +36,9 @@
 
   fetch('data/comandos.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
     data = d; pintaCajas();
+    if (d.cidr) { const c = d.cidr, cont = document.createElement('details'); cont.className = 'guia cidr';
+      cont.innerHTML = `<summary>${esc(c.titulo)}</summary><p class="nota">${esc(c.intro)}</p><table class="stack"><thead><tr><th>Red</th><th>Cubre</th><th>Ejemplo</th></tr></thead><tbody>${c.filas.map(r => `<tr><td data-l="Red"><b>${esc(r[0])}</b></td><td data-l="Cubre">${esc(r[1])}</td><td data-l="Ejemplo">${esc(r[2])}</td></tr>`).join('')}</tbody></table><p class="nota">${esc(c.nota)}</p>`;
+      $('f-gen').after(cont); }
     $('g-obj').addEventListener('input', e => { est.obj = limpiaObj(e.target.value); pinta(); });
     $('g-waf').addEventListener('change', pinta);
     $('q-cmd').addEventListener('input', pinta);

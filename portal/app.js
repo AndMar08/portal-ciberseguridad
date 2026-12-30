@@ -99,23 +99,48 @@ class Aviso extends Error {}
 function escaneoWeb() {
   escaner('f-web', 'dominio', 'res-web', v => { const h = leeHost(v); if (esIp(h)) throw new Aviso('Escribe un nombre de dominio, no una IP.'); return h; }, async h => {
     const raiz = h.replace(/^www\./, '');
-    const [w, txt, dmarc] = await Promise.all([
+    const reg = (n, t) => dns(n, t).catch(() => null);
+    const SEL = ['google', 'default', 'selector1', 'selector2', 's1', 's2', 'k1', 'dkim', 'mail', 'smtp', 'zoho', 'protonmail', 'zzq-noexiste-9173'];
+    const [w, a, aaaa, cname, mx, ns, txt, dmarc, ...dkims] = await Promise.all([
       pide(`https://observatory-api.mdn.mozilla.net/api/v2/scan?host=${encodeURIComponent(h)}`, { method: 'POST' }).then(r => r[1]).catch(() => null),
-      dns(raiz, 'TXT').catch(() => null), dns('_dmarc.' + raiz, 'TXT').catch(() => null)]);
-    if (!w && !txt && !dmarc) throw Error('red');
-    const limpio = l => l.map(t => t.replace(/"/g, ''));
-    const spf = txt && limpio(txt).find(t => /^v=spf1/i.test(t)), dm = dmarc && limpio(dmarc).find(t => /^v=DMARC1/i.test(t));
-    const debil = dm && /p=none/i.test(dm), mal = /^[C-F]/.test(w?.grade || '') || (txt && !spf) || (dmarc && !dm) || debil;
-    const cor = [txt ? spf ? 'SPF: configurado.' : 'SPF: falta. Dice qué servidores pueden enviar correo por ti.' : 'SPF: no se pudo consultar.',
-      dmarc ? !dm ? 'DMARC: falta. Sin él es más fácil suplantar tu correo.' : debil ? 'DMARC: solo vigila (p=none), no bloquea correos falsos.' : 'DMARC: configurado.' : 'DMARC: no se pudo consultar.'];
+      reg(h, 'A'), reg(h, 'AAAA'), reg(h, 'CNAME'), reg(raiz, 'MX'), reg(raiz, 'NS'),
+      reg(raiz, 'TXT'), reg('_dmarc.' + raiz, 'TXT'),
+      ...SEL.map(s => reg(`${s}._domainkey.${raiz}`, 'TXT'))]);
+    if (!w && !a && !txt) throw Error('red');
+    const limpio = l => (l || []).map(t => t.replace(/"\s+"/g, '').replace(/"/g, ''));
+    const spf = limpio(txt).find(t => /^v=spf1/i.test(t)), dm = limpio(dmarc).find(t => /^v=DMARC1/i.test(t));
+    // DKIM válido = v=DKIM1 con clave real (p= con material). El selector señuelo detecta comodines.
+    const esDkim = reg => limpio(reg).some(t => /v=DKIM1/i.test(t) && /\bp=[A-Za-z0-9+/]{20,}/i.test(t));
+    const comodin = esDkim(dkims[SEL.length - 1]);
+    const selFound = comodin ? [] : SEL.slice(0, -1).filter((s, i) => esDkim(dkims[i]));
+    const spfAll = spf && (spf.match(/([~\-?+])all/i) || [])[1], dmPol = dm && (dm.match(/p=(\w+)/i) || [])[1];
+    const tieneIpv6 = (aaaa || []).length > 0, tieneMx = (mx || []).length > 0, usaCorreo = tieneMx || !!spf;
     const O = 'Escaneo web', hall = [];
-    if (/^[C-F]/.test(w?.grade || '')) hall.push(Motor.hallazgo('Cabeceras y protecciones web insuficientes', /^[DF]/.test(w.grade) ? 'Media' : 'Baja', h, O, { desc: 'MDN HTTP Observatory encontró protecciones ausentes o mal configuradas.', evidencia: `Nota ${w.grade}, ${w.score} puntos. Falló ${w.tests_failed} de ${w.tests_quantity} pruebas.`, reco: 'Aplica las correcciones del informe de MDN.', refs: [`https://developer.mozilla.org/en-US/observatory/analyze?host=${h}`] }));
-    if (txt && !spf) hall.push(Motor.hallazgo('El dominio no tiene SPF', 'Media', raiz, O, { desc: 'No se indica qué servidores pueden enviar correo en su nombre.', reco: 'Publica un registro SPF que termine en -all.' }));
-    if (dmarc && (!dm || debil)) hall.push(Motor.hallazgo(dm ? 'DMARC solo vigila' : 'El dominio no tiene DMARC', 'Media', raiz, O, { desc: 'Facilita suplantar el correo del dominio.', evidencia: dm || `Sin registro en _dmarc.${raiz}`, reco: 'Avanza hasta p=quarantine o p=reject.' }));
-    return { hall, html: `<div><h3>${mal ? 'Hay cosas que mejorar' : w?.grade ? 'Buena configuración' : 'Escaneo incompleto'}</h3><code>${esc(h)}</code>
-      <h4>Seguridad del sitio</h4>${w?.grade ? `Nota ${esc(w.grade)} (${esc(w.score)} puntos). Falló ${esc(w.tests_failed)} de ${esc(w.tests_quantity)} pruebas.` : 'No se pudo calificar el sitio.'}
-      <h4>Correo de ${esc(raiz)}</h4><ul>${cor.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver qué corregir en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>` };
+    if (/^[C-F]/.test(w?.grade || '')) hall.push(Motor.hallazgo('Cabeceras y protecciones web insuficientes', /^[DF]/.test(w.grade) ? 'Media' : 'Baja', h, O, { desc: 'MDN HTTP Observatory probó las cabeceras de seguridad (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, cookies, Subresource Integrity, Referrer-Policy y más) y varias faltan o están mal configuradas.', evidencia: `Nota ${w.grade}, ${w.score} puntos. Falló ${w.tests_failed} de ${w.tests_quantity} pruebas. Medición de MDN del ${w.scanned_at ? new Date(w.scanned_at).toLocaleString('es') : '—'}.`, reco: 'Abre el informe de MDN para ver qué cabecera falta y cómo corregirla.', refs: [`https://developer.mozilla.org/en-US/observatory/analyze?host=${h}`] }));
+    if (usaCorreo) {
+      if (!spf) hall.push(Motor.hallazgo('El dominio no tiene SPF', 'Media', raiz, O, { desc: 'SPF indica qué servidores pueden enviar correo en nombre del dominio. Sin él es más fácil suplantarlo.', reco: 'Publica un SPF que termine en -all (rechaza) o ~all (marca como sospechoso).', refs: ['https://datatracker.ietf.org/doc/html/rfc7208'] }));
+      else if (spfAll === '+') hall.push(Motor.hallazgo('El SPF permite a cualquiera enviar correo', 'Alta', raiz, O, { desc: 'El registro termina en +all: autoriza a todo el mundo a enviar correo como el dominio.', evidencia: spf, reco: 'Cámbialo a -all y deja solo los servidores legítimos.' }));
+      if (!selFound.length && !comodin) hall.push(Motor.hallazgo('No se detectó DKIM', 'Baja', raiz, O, { desc: 'DKIM firma el correo saliente para probar que es auténtico. No se encontró con los selectores comunes; puede usar otro distinto.', reco: 'Confirma el selector con tu proveedor de correo y publica la clave DKIM.' }));
+      if (!dm) hall.push(Motor.hallazgo('El dominio no tiene DMARC', 'Media', raiz, O, { desc: 'DMARC le dice al receptor qué hacer con el correo que falla SPF o DKIM. Sin él es más fácil suplantar el dominio.', evidencia: `Sin registro en _dmarc.${raiz}`, reco: 'Publica DMARC y avanza hasta p=quarantine o p=reject.', refs: ['https://datatracker.ietf.org/doc/html/rfc7489'] }));
+      else if (/none/i.test(dmPol || '')) hall.push(Motor.hallazgo('DMARC solo vigila (p=none)', 'Media', raiz, O, { desc: 'Con p=none DMARC observa pero no bloquea el correo falso.', evidencia: dm, reco: 'Cuando el reporte esté limpio, pasa a p=quarantine y luego p=reject.' }));
+    }
+    const lista = arr => (arr && arr.length) ? arr.map(esc).join('<br>') : '—';
+    const li = (k, v) => `<li><span>${k}</span><span>${v}</span></li>`;
+    const grave = hall.some(x => x.sev === 'Alta' || x.sev === 'Crítica');
+    return { hall, html: `<div${grave ? ' class="mala"' : ''}><h3>${grave ? 'Hay que corregir algo importante' : hall.length ? 'Hay cosas que mejorar' : 'Buena configuración'}</h3><code>${esc(h)}</code>
+      <h4>Cómo resuelve el dominio</h4><ul class="pares">
+        ${li('IPv4 (A)', lista(a))}
+        ${li('IPv6 (AAAA)', tieneIpv6 ? lista(aaaa) : 'No tiene. Solo resuelve por IPv4.')}
+        ${cname && cname.length ? li('CNAME', lista(cname)) : ''}
+        ${li('Servidores de nombres (NS)', lista(ns))}
+        ${li('Correo entrante (MX)', tieneMx ? lista(mx) : 'No recibe correo (sin MX)')}</ul>
+      <h4>Seguridad del sitio</h4>${w?.grade ? `Nota <b>${esc(w.grade)}</b> (${esc(w.score)} puntos). Falló ${esc(w.tests_failed)} de ${esc(w.tests_quantity)} pruebas. <span class="nota">Lo mide MDN HTTP Observatory; el detalle por cabecera está en su informe.</span>` : 'No se pudo calificar el sitio ahora.'}
+      <h4>Correo de ${esc(raiz)}</h4>${usaCorreo ? `<ul>
+        <li>SPF: ${spf ? `configurado${spfAll ? ` (${esc(spfAll)}all)` : ''}.` : 'falta.'}</li>
+        <li>DKIM: ${comodin ? 'el dominio responde a cualquier selector (comodín); no se puede confirmar.' : selFound.length ? `detectado (selector ${esc(selFound.join(', '))}).` : 'no detectado con los selectores comunes.'}</li>
+        <li>DMARC: ${dm ? `política p=${esc(dmPol || '?')}.` : 'falta.'}</li></ul>` : '<p>El dominio no parece usar correo (sin MX ni SPF).</p>'}
+      <p class="nota">El certificado TLS no se puede leer desde el navegador; compruébalo en SSL Labs.</p>
+      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver cabeceras en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>` };
   });
 }
 
@@ -331,7 +356,7 @@ function redLocal(explotadas) {
   addEventListener('hashchange', entra); entra();
 }
 
-const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'api', 'codigo', 'dinamico', 'importar']);
+const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'api', 'codigo', 'dinamico', 'importar', 'correlador']);
 const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
 function ruta() {
   const id = location.hash.slice(1), v = id === 'criticas' ? 'vulnerabilidades' : VISTAS.includes(id) ? id : 'panel';
@@ -386,5 +411,5 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   avisosFabricantes(p, fab);
   alertas(p, fab);
   cajitas(p, lista, analisis, fab);
-  herramientas(k);
+  herramientas(k, p.criticas, p.epss, fab);
 }).catch(e => { console.error(e); ruta(); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });

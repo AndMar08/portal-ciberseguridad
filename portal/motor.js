@@ -185,6 +185,37 @@ function importa(texto) {
     return (r.results || []).map(x => { const g = reg.get(x.ruleId) || {}, p = x.locations?.[0]?.physicalLocation, n = parseFloat(g.properties?.['security-severity']); return hallazgo(g.shortDescription?.text || x.ruleId || 'Hallazgo', n ? porCvss(n) : niv(x.level || g.defaultConfiguration?.level || 'warning'), p ? `${p.artifactLocation?.uri || ''}${p.region?.startLine ? ':' + p.region.startLine : ''}` : '', D.name || 'SARIF', { desc: x.message?.text, evidencia: p?.region?.snippet?.text, reco: g.help?.text, refs: [g.helpUri, ...(g.properties?.tags || []).filter(t => /CWE-\d+/i.test(t)).map(t => t.match(/CWE-\d+/i)[0].toUpperCase())] }); }); }) };
   throw Error('No reconozco este formato');
 }
-return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, importa, tapa };
+// Correlador propio: cruza un producto y versión con las fallas que el portal ya descarga
+// (CISA KEV = bajo ataque, CVE críticos recientes con EPSS, y avisos de fabricantes).
+// No es una base completa de CVE: prioriza lo explotado y lo reciente. Confirma siempre la versión.
+function correlaciona(producto, version, feeds = {}) {
+  const term = String(producto || '').trim().toLowerCase();
+  if (term.length < 3) return { hallazgos: [], nota: 'Escribe al menos 3 letras del producto.' };
+  const ver = String(version || '').trim();
+  const kev = feeds.explotadas || [], crit = feeds.criticas || [], epss = feeds.epss || {}, fab = feeds.fabricantes || [];
+  const hay = t => String(t || '').toLowerCase().includes(term);
+  const pct = id => epss[id] != null ? ` Probabilidad de ataque: ${(epss[id] * 100).toFixed(1)} %.` : '';
+  const conf = t => ver && String(t || '').toLowerCase().includes(ver.toLowerCase())
+    ? `Confianza alta: la versión ${ver} aparece en el aviso.`
+    : (ver ? `Confianza media: coincide el producto; confirma si la versión ${ver} está afectada.` : 'Confianza media: coincide el producto; indica la versión para afinar.');
+  const vistos = new Set(), R = [];
+  for (const k of kev) { const t = `${k.marca} ${k.producto} ${k.nombre} ${k.resumen}`; if (!hay(t) || vistos.has(k.id)) continue; vistos.add(k.id);
+    R.push(hallazgo(`Bajo ataque activo: ${k.marca} ${k.producto}`.trim(), 'Crítica', `${producto}${ver ? ' ' + ver : ''}`, 'Correlación',
+      { desc: `${k.nombre}. Está en el catálogo de vulnerabilidades explotadas de CISA: hay ataques reales.${k.ransomware ? ' Usada por ransomware.' : ''}`,
+        evidencia: `${k.id} — Bajo ataque activo (CISA KEV).${pct(k.id)}\n${conf(t)}`,
+        reco: 'Actualiza o aplica el parche cuanto antes; es prioridad máxima.', refs: [`https://nvd.nist.gov/vuln/detail/${k.id}`] })); }
+  for (const c of crit) { if (!hay(`${c.resumen}`) || vistos.has(c.id)) continue; vistos.add(c.id);
+    R.push(hallazgo(`CVE crítico que menciona ${producto}`, porCvss(c.cvss || 9), `${producto}${ver ? ' ' + ver : ''}`, 'Correlación',
+      { desc: c.resumen, evidencia: `${c.id} — CVSS ${c.cvss ?? '?'}, publicado ${c.publicada || ''}.${pct(c.id)}\n${conf(c.resumen)}`,
+        reco: 'Revisa si tu versión está afectada y actualiza.', refs: [`https://nvd.nist.gov/vuln/detail/${c.id}`] })); }
+  for (const a of fab) { const t = `${a.marca} ${a.titulo} ${a.resumen}`; if (!hay(t)) continue;
+    R.push(hallazgo(`Aviso de fabricante: ${a.marca}`, 'Informativa', producto, 'Correlación',
+      { desc: a.titulo, evidencia: `${a.resumen || ''}\n${conf(t)}`.trim(), reco: 'Lee el aviso del fabricante y aplica lo que corresponda.', refs: [a.enlace].filter(Boolean) }));
+    if (R.filter(x => x.titulo.startsWith('Aviso de fabricante')).length >= 10) break; }
+  const orden = R.sort((x, y) => SEV.indexOf(x.sev) - SEV.indexOf(y.sev)).slice(0, 100);
+  return { hallazgos: orden, nota: orden.length ? '' : `No hay coincidencias en las fuentes actuales del portal para «${producto}». Eso no descarta que existan fallas: estas fuentes cubren lo explotado y lo reciente, no todo el histórico.` };
+}
+
+return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, correlaciona, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, importa, tapa };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

@@ -160,8 +160,26 @@ jobs:
     env:
       URL: ${JSON.stringify(url)}
 `;
-function herramientas(explotadas) {
+function herramientas(explotadas, criticas = [], epss = {}, fabricantes = []) {
   const kev = new Set(explotadas.map(f => f.id));
+  // Correlador: producto/servicio contra los feeds del portal, o librería contra OSV
+  document.querySelectorAll('input[name=cor]').forEach(x => x.addEventListener('change', () => { const lib = document.querySelector('input[name=cor]:checked').value === 'lib'; $('cor-lib').hidden = !lib; $('cor-prod').hidden = lib; }));
+  $('f-cor').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (document.querySelector('input[name=cor]:checked').value === 'lib') {
+      const eco = $('cor-eco').value, name = $('cor-l').value.trim(), ver = $('cor-lv').value.trim();
+      if (!name || !ver) return di('res-cor', 'Escribe el nombre y la versión de la librería');
+      di('res-cor', 'Consultando OSV…', `${name} ${ver}`);
+      try { const r = await osv([{ ecosystem: eco, name, version: ver, ruta: `${name} ${ver}` }]);
+        muestraHallazgos('res-cor', r.l.length ? `${name} ${ver}: ${r.l.length === 1 ? '1 librería con fallas' : 'fallas conocidas'}` : 'Sin fallas conocidas para esa versión en OSV', r.l, r.l.length ? '' : 'Prueba también con el correlador de producto. Que no aparezca no garantiza que sea segura.'); }
+      catch { di('res-cor', 'OSV no respondió', 'Inténtalo de nuevo en un momento.'); }
+    } else {
+      const prod = $('cor-p').value.trim(), ver = $('cor-pv').value.trim();
+      if (!prod) return di('res-cor', 'Escribe el producto o servicio');
+      const r = Motor.correlaciona(prod, ver, { explotadas, criticas, epss, fabricantes });
+      muestraHallazgos('res-cor', r.hallazgos.length ? `${r.hallazgos.length} ${r.hallazgos.length === 1 ? 'coincidencia' : 'coincidencias'} para «${prod}»` : 'Sin coincidencias en las fuentes del portal', r.hallazgos, r.nota);
+    }
+  });
   $('co-carpeta').addEventListener('change', deArchivos); $('co-archivos').addEventListener('change', deArchivos);
   $('f-co').addEventListener('submit', async e => {
     e.preventDefault(); const m = $('co-repo').value.trim().match(/^(?:https?:\/\/github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/); if (!m) return di('res-co', 'Escribe usuario/repositorio', 'Por ejemplo, el de tu propio proyecto.');
