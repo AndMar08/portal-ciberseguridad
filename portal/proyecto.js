@@ -1,6 +1,6 @@
 // Hallazgos, herramientas e informe. Los datos del proyecto viven solo en localStorage de este navegador.
 const ESTADOS = ['Por confirmar', 'Confirmado', 'Falso positivo', 'Corregido'];
-const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['perfil', 'Perfil del autor (opcional)', 1], ['contacto', 'Contacto del autor (opcional)', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['objetivo', 'Objetivo del informe', 2], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['recomendaciones', 'Recomendaciones generales', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
+const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['perfil', 'Perfil del autor (opcional)', 1], ['contacto', 'Contacto del autor (opcional)', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['intro', 'Introducción', 4], ['objetivo', 'Objetivo del informe', 2], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['recomendaciones', 'Recomendaciones generales', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
 const nuevoId = () => crypto.randomUUID();
 // Los datos del autor se recuerdan para el siguiente proyecto, solo en este navegador
 const DE_AUTOR = ['autor', 'perfil', 'contacto'];
@@ -55,18 +55,23 @@ function pintaResumen() {
 }
 function pintaForm() {
   const d = pro().datos;
-  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(DE_AUTOR.includes(k) ? autorDe(d, k) : d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${k === 'resumen' || k === 'metodo' ? 'Si lo dejas vacío, se redacta con los datos de tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
+  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(DE_AUTOR.includes(k) ? autorDe(d, k) : d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${['resumen', 'metodo', 'intro', 'objetivo', 'alcance'].includes(k) ? 'Ya viene con un texto base; si lo dejas vacío, se redacta solo con tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
 }
 function resumenAuto(l) {
   if (!l.length) return 'No hay hallazgos registrados.'; const c = s => l.filter(h => h.sev === s).length, top = orden(l).slice(0, 3).map(h => h.titulo);
   const urg = c('Crítica') + c('Alta');
   return `Se registraron ${l.length} hallazgos: ${Motor.SEV.map(s => [s, c(s)]).filter(x => x[1]).map(([s, n]) => `${n} de severidad ${s.toLowerCase()}`).join(', ')}. ${urg ? `Conviene atender primero los ${urg} de severidad crítica o alta.` : 'No hay hallazgos de severidad crítica o alta.'} Los más importantes son: ${top.join('; ')}. ${l.filter(h => h.estado === 'Por confirmar').length} están por confirmar.`;
 }
-// Solo nombra lo que de verdad aportó hallazgos
+// Metodología: texto base siempre presente + lo que de verdad aportó hallazgos
 function metodoAuto(l) {
-  if (!l.length) return ''; const o = [...new Set(l.map(h => h.origen))].sort(), n = l.filter(h => h.estado === 'Por confirmar').length;
-  return `Los hallazgos provienen de: ${o.join(', ')}. La severidad es la que asignó cada herramienta, salvo los ajustes del autor y las fallas del catálogo de vulnerabilidades explotadas de CISA, que se marcan como críticas.${n ? ' Los hallazgos «Por confirmar» todavía requieren validación manual.' : ''}`;
+  const base = 'La evaluación sigue un enfoque reconocido en la industria. Para aplicaciones web se usa la guía de pruebas OWASP (WSTG) y el OWASP Top 10 2021; la severidad se califica con CVSS 3.1 y la gestión se alinea con ISO/IEC 27001:2022, control A.8.8 (gestión de vulnerabilidades técnicas). El trabajo recorre las fases de reconocimiento, enumeración, identificación de vulnerabilidades, valoración de impacto y recomendación de remediación. Todas las pruebas son no destructivas y se ejecutan solo sobre los activos autorizados por escrito.';
+  if (!l.length) return base;
+  const o = [...new Set(l.map(h => h.origen))].sort(), n = l.filter(h => h.estado === 'Por confirmar').length;
+  return `${base}\nEn este trabajo, los hallazgos provienen de: ${o.join(', ')}. La severidad es la que asignó cada herramienta, salvo los ajustes del autor y las fallas del catálogo de vulnerabilidades explotadas de CISA (KEV), que se marcan como críticas.${n ? ' Los hallazgos «Por confirmar» todavía requieren validación manual antes de reportarse al cliente.' : ''}`;
 }
+const introAuto = () => 'Este documento presenta los resultados de la evaluación de vulnerabilidades técnicas realizada sobre los activos definidos en el alcance. Su propósito es dar a conocer, de forma clara y accionable, las debilidades de seguridad identificadas, su nivel de riesgo y las acciones recomendadas para corregirlas, de modo que la organización pueda priorizar y reducir su exposición.';
+const alcanceAuto = l => { const act = activosEval(l); return `La evaluación se limita a los activos autorizados por escrito por el cliente. ${act.length ? `En este trabajo se evaluaron ${act.length} ${act.length === 1 ? 'activo' : 'activos'}: ${act.join('; ')}.` : 'Los activos concretos se detallan en la sección de activos evaluados.'} Queda fuera del alcance cualquier sistema no autorizado, así como las pruebas destructivas, de denegación de servicio o de ingeniería social, salvo que se acuerden expresamente por escrito.`; };
+const INDICE = ['Introducción', 'Objetivo del informe', 'Alcance', 'Metodología', 'Activos evaluados', 'Resumen general de los resultados', 'Hallazgos', 'Detalle de los hallazgos', 'Recomendaciones generales', 'Conclusiones y próximos pasos', 'Límites'];
 const objetivoAuto = () => 'Evaluar la seguridad de los activos dentro del alcance autorizado, identificar vulnerabilidades técnicas, valorar su severidad con CVSS 3.1 y recomendar su remediación.';
 const activosEval = l => [...new Set(l.map(h => String(h.activo || '').trim()).filter(Boolean))];
 function recoAuto(l) {
@@ -77,11 +82,14 @@ function cuerpoInforme() {
   const p = pro(), d = p.datos, l = orden(activos()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
   const act = activosEval(l), orig = [...new Set(l.map(h => h.origen))].sort();
   const recom = d.recomendaciones ? parr(d.recomendaciones) : (recoAuto(l).length ? `<ul>${recoAuto(l).map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '');
-  return `<h1>Informe de análisis de vulnerabilidades</h1><p><b>${esc(p.nombre)}</b></p><table><tbody>${[['Cliente o entidad', d.cliente], ['Autor', autorDe(d, 'autor')], ['Perfil', autorDe(d, 'perfil')], ['Contacto', autorDe(d, 'contacto')], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })]].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+  return `<section class="portada"><p class="conf">CONFIDENCIAL</p><h1>Informe técnico de análisis de vulnerabilidades</h1><p class="sub">${esc(p.nombre)}</p><table class="caratula"><tbody>${[['Cliente o entidad', d.cliente], ['Preparado por', autorDe(d, 'autor')], ['Perfil', autorDe(d, 'perfil')], ['Contacto', autorDe(d, 'contacto')], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })], ['Clasificación', 'Confidencial — uso interno del cliente']].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="aviso-conf">Este documento contiene información sensible sobre la seguridad del cliente. Su distribución está restringida a las personas autorizadas.</p></section>
+<h2>Índice</h2><ol class="indice">${INDICE.map(s => `<li>${s}</li>`).join('')}</ol>
+<h2>1. Introducción</h2>${parr(d.intro || introAuto())}
 <h2>Resumen ejecutivo</h2>${parr(d.resumen || resumenAuto(l))}
 <table><thead><tr>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr>${Motor.SEV.map(s => `<td>${l.filter(h => h.sev === s).length}</td>`).join('')}</tr></tbody></table>
-${bloque('Objetivo del informe', d.objetivo || objetivoAuto())}
-${bloque('Alcance', d.alcance)}${bloque('Metodología', d.metodo || metodoAuto(l))}
+<h2>2. Objetivo del informe</h2>${parr(d.objetivo || objetivoAuto())}
+<h2>3. Alcance</h2>${parr(d.alcance || alcanceAuto(l))}
+<h2>4. Metodología</h2>${parr(d.metodo || metodoAuto(l))}
 ${act.length ? `<h2>Escenario de pruebas y activos evaluados</h2><table><thead><tr><th>N.º</th><th>Activo evaluado</th></tr></thead><tbody>${act.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table>` : ''}
 ${l.length ? `<h2>Resumen general de los resultados</h2><p>Se registraron ${l.length} hallazgos en ${act.length} ${act.length === 1 ? 'activo' : 'activos'}. Distribución por severidad y por fuente de identificación:</p>
 <table><thead><tr><th>Fuente</th>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${orig.map(o => `<tr><td>${esc(o)}</td>${Motor.SEV.map(s => `<td>${l.filter(h => h.origen === o && h.sev === s).length}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
@@ -107,7 +115,7 @@ function pintaVista() { if (!$('informe').hidden && !vistaPlan) $('in-vista').in
 function pintaTodo() { $('pr-sel').innerHTML = P.lista.map(x => `<option value="${esc(x.id)}"${x.id === P.actual ? ' selected' : ''}>${esc(x.nombre)}</option>`).join(''); pintaResumen(); pintaLista(); pintaForm(); pintaVista(); }
 const baja = (nombre, tipo, partes) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(partes, { type: tipo })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
 const archivo = () => sinAcento(pro().nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proyecto';
-const ESTILO_DOC = `body{font:11pt/1.5 Calibri,Arial,sans-serif;color:#111;max-width:800px;margin:auto;padding:24px}h1{font-size:24pt;border-top:4.5pt solid ${MARCA.color};padding-top:12pt}.firma{color:#4a5157;font-size:9pt;margin-top:24pt}h2{font-size:16pt;margin-top:22pt}h3{font-size:12.5pt;margin-top:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;background:#f1f3f4;padding:8px;font-size:9pt}ul{margin:4px 0}`;
+const ESTILO_DOC = `body{font:11pt/1.5 Calibri,Arial,sans-serif;color:#111;max-width:800px;margin:auto;padding:24px}h1{font-size:24pt;border-top:4.5pt solid ${MARCA.color};padding-top:12pt}.firma{color:#4a5157;font-size:9pt;margin-top:24pt}h2{font-size:16pt;margin-top:22pt}h3{font-size:12.5pt;margin-top:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;background:#f1f3f4;padding:8px;font-size:9pt}ul{margin:4px 0}.portada{text-align:center;padding:40pt 0 24pt;page-break-after:always}.portada h1{border:0;font-size:26pt;margin:18pt 0 6pt}.portada .conf{letter-spacing:3px;color:#9a1b56;font-weight:700;font-size:10pt}.portada .sub{font-size:15pt;color:#4a5157}.caratula{max-width:520px;margin:24pt auto;text-align:left}.aviso-conf{font-size:9pt;color:#4a5157;max-width:520px;margin:12pt auto}.indice{color:#111}.indice li{margin:3px 0}`;
 const envoltura = (titulo, cuerpo, word) => `<!DOCTYPE html><html lang="es"${word ? ' xmlns:w="urn:schemas-microsoft-com:office:word"' : ''}><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${ESTILO_DOC}</style></head><body>${cuerpo}</body></html>`;
 const documento = word => envoltura(pro().nombre, cuerpoInforme(), word);
 // Plan de pruebas: 13 secciones alineadas con tu metodología (OWASP + CVSS 3.1 + ISO 27001) y el alcance
@@ -155,7 +163,11 @@ $('in-html').addEventListener('click', () => baja(`informe-${archivo()}.html`, '
 $('in-pdf').addEventListener('click', () => { pintaVista(); print(); });
 $('in-plan').addEventListener('click', () => baja(`plan-${archivo()}.doc`, 'application/msword', ['\ufeff', envoltura('Plan de pruebas - ' + pro().nombre, cuerpoPlan(), true)]));
 $('in-csv').addEventListener('click', () => baja(`matriz-vulnerabilidades-${archivo()}.csv`, 'text/csv;charset=utf-8', [matrizCsv()]));
+$('in-xlsx').addEventListener('click', () => { const a = t => { $('in-xlsx-aviso').textContent = t; }; a('Generando el Excel…'); window.descargaMatrizXlsx(m => a(m)); setTimeout(() => { if ($('in-xlsx-aviso').textContent === 'Generando el Excel…') a('Descarga iniciada. Revisa tu carpeta de descargas.'); }, 1500); });
 $('in-plan-pdf').addEventListener('click', () => { vistaPlan = true; $('in-vista').innerHTML = cuerpoPlan(); print(); setTimeout(() => { vistaPlan = false; pintaVista(); }, 500); });
+$('in-ver-informe').addEventListener('click', () => { vistaPlan = false; $('in-vista').innerHTML = cuerpoInforme(); $('in-vista').scrollIntoView({ behavior: 'smooth' }); });
+$('in-ver-plan').addEventListener('click', () => { vistaPlan = true; $('in-vista').innerHTML = cuerpoPlan(); $('in-vista').scrollIntoView({ behavior: 'smooth' }); });
+$('in-ver-matriz').addEventListener('click', () => { vistaPlan = true; $('in-vista').innerHTML = window.matrizPreviewHtml(); $('in-vista').scrollIntoView({ behavior: 'smooth' }); });
 addEventListener('hashchange', pintaVista);
 pintaTodo();
 

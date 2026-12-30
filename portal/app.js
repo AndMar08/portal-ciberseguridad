@@ -78,6 +78,14 @@ const pide = async (u, o) => { const r = await fetch(u, { ...o, signal: AbortSig
 const di = (id, t, x = '') => { $(id).innerHTML = `<div><h3>${esc(t)}</h3>${esc(x)}</div>`; };
 const SIN_RED = 'No hubo respuesta. En la vista previa no funciona; en la página publicada, revisa tu conexión e inténtalo otra vez.';
 const enlaceCve = c => `<a href="${nvd(c)}" target="_blank" rel="noopener">${esc(c)}</a>`;
+// Botón para enviar una vulnerabilidad (día cero, crítica o aviso de fabricante) a la matriz/hallazgos, una por una.
+const btnM = (t, s, o, a = '', cve = '', d = '') => `<button class="mini-add" title="Agregar esta vulnerabilidad a tu matriz y hallazgos" data-t="${esc(t)}" data-s="${esc(s)}" data-o="${esc(o)}" data-a="${esc(a)}" data-c="${esc(cve)}" data-d="${esc(d)}">+ Matriz</button>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.mini-add'); if (!b || b.disabled) return;
+  const d = b.dataset;
+  const h = Motor.hallazgo(d.t, d.s, d.a, d.o, { desc: d.d, refs: d.c ? d.c.split(' ').filter(Boolean) : [] });
+  const r = agrega([h]); b.textContent = r.n ? '✓ En la matriz' : 'Ya estaba'; b.disabled = true; b.classList.add('ok');
+});
 const shodan = ip => pide(`https://internetdb.shodan.io/${ip}`).then(([s, d]) => s === 200 ? { ...d, ip } : { ip, vacio: s === 404, fallo: s !== 404 }).catch(() => ({ ip, fallo: true }));
 const dns = (n, t) => pide(`https://dns.google/resolve?type=${t}&name=${encodeURIComponent(n)}`).then(([s, d]) => { if (s !== 200) throw Error('dns'); return (d.Answer || []).map(a => a.data); });
 const leeHost = v => { const c = reactiva(v), h = new URL(/^https?:\/\//i.test(c) ? c : 'http://' + c).hostname.replace(/\.$/, ''); if (!esIp(h) && !/^([a-z0-9_-]+\.)+[a-z0-9-]{2,}$/.test(h)) throw 0; return h; };
@@ -96,6 +104,22 @@ function escaner(f, campo, caja, lee, ejecuta) {
 }
 class Aviso extends Error {}
 
+// Indicador "Tu conexión": detecta si el navegador del usuario tiene IPv4 e IPv6.
+let conxHecha = false;
+async function tuConexion() {
+  if (conxHecha || !$('web-conx')) return; conxHecha = true;
+  $('web-conx').innerHTML = '<div><h3>Tu conexión a Internet</h3><p class="nota">Comprobando si navegas por IPv4 y/o IPv6…</p></div>';
+  const ping = url => Promise.race([pide(url).then(([s, d]) => s === 200 ? (d.ip || true) : null).catch(() => null), new Promise(r => setTimeout(() => r(null), 6000))]);
+  const [v4, v6] = await Promise.all([ping('https://api4.ipify.org?format=json'), ping('https://api6.ipify.org?format=json')]);
+  const tiene = x => x && x !== true;
+  const fila = (et, x) => `<li><span>${et}</span><span>${x ? `<b style="color:var(--marca)">Sí</b>${tiene(x) ? ` · ${esc(x)}` : ''}` : '<b>No disponible</b>'}</span></li>`;
+  let msg;
+  if (v4 && v6) msg = 'Tienes <b>IPv4 e IPv6</b>. Donde un sitio ofrezca IPv6 (registro AAAA), tu equipo puede navegarlo por IPv6.';
+  else if (v4) msg = 'Navegas por <b>IPv4</b>. Tu conexión no tiene IPv6, así que aunque un sitio ofrezca IPv6, lo alcanzas por IPv4.';
+  else if (v6) msg = 'Tienes <b>IPv6</b> pero no se detectó IPv4.';
+  else msg = 'No se pudo determinar (tu red o un bloqueador pudo impedir la comprobación).';
+  $('web-conx').innerHTML = `<div><h3>Tu conexión a Internet</h3><ul class="pares">${fila('IPv4', v4)}${fila('IPv6', v6)}</ul><p>${msg}</p><p class="nota">Nota honesta: el navegador no revela con exactitud por cuál protocolo se cargó una página de otro sitio. Lo que ves aquí es la conectividad de <b>tu</b> conexión; más abajo, al escanear un sitio, verás si <b>ese sitio</b> ofrece IPv4/IPv6 (A/AAAA).</p></div>`;
+}
 function escaneoWeb() {
   escaner('f-web', 'dominio', 'res-web', v => { const h = leeHost(v); if (esIp(h)) throw new Aviso('Escribe un nombre de dominio, no una IP.'); return h; }, async h => {
     const raiz = h.replace(/^www\./, '');
@@ -246,7 +270,8 @@ function alertas(p, fab) {
       ...fab.filter(f => hace(f.fecha) < 7 && da(`${f.marca} ${f.titulo}`)).map(f => ({ id: f.cves[0], que: f.titulo, txt: f.resumen, dia: f.fecha, at: f.ataque, fab: f.marca, url: f.enlace }))].sort((a, b) => b.dia.localeCompare(a.dia));
     $('res-tec').innerHTML = `<h2 style="margin-top:28px">${filas.length === 1 ? '1 alerta' : filas.length + ' alertas'} para tus tecnologías</h2><p>Ataques confirmados en 90 días; críticas y avisos de fabricantes de 7 días.</p><div></div>`;
     $('c-ale').innerHTML = `<strong class="num">${filas.length.toLocaleString('es')}</strong><span>para tus tecnologías</span>${mini(filas.slice(0, 4), f => `<span>${esc(f.que.slice(0, 70))}</span><span>${fecha(f.dia)}</span>`)}`;
-    tabla($('res-tec').lastChild, [['Falla', f => `<b>${esc(f.que)}</b><br>${esc(f.txt)}`], ['Estado', f => `<span class="et ${f.at ? 'r' : ''}">${f.at ? 'Bajo ataque' : f.fab ? 'Aviso de ' + esc(f.fab) : 'Crítica'}</span>`], ['Ficha', f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Ver aviso</a>` : `<span class="fijo">${enlaceCve(f.id)}</span>`], ['Fecha', f => `<span class="fijo">${fecha(f.dia)}</span>`]], filas, 'Ninguna falla reciente para esas tecnologías.'); };
+    tabla($('res-tec').lastChild, [['Falla', f => `<b>${esc(f.que)}</b><br>${esc(f.txt)}`], ['Estado', f => `<span class="et ${f.at ? 'r' : ''}">${f.at ? 'Bajo ataque' : f.fab ? 'Aviso de ' + esc(f.fab) : 'Crítica'}</span>`], ['Ficha', f => f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">Ver aviso</a>` : `<span class="fijo">${enlaceCve(f.id)}</span>`], ['Fecha', f => `<span class="fijo">${fecha(f.dia)}</span>`],
+      ['Matriz', f => btnM(f.que, f.at ? 'Crítica' : 'Alta', f.fab ? 'Aviso de ' + f.fab : 'Mis alertas', f.fab || '', f.id || '', `${f.txt || ''}${f.at ? ' Bajo ataque confirmado.' : ''}`)]], filas, 'Ninguna falla reciente para esas tecnologías.'); };
   $('tec').value = guarda.lee('tecnologias');
   $('f-tec').addEventListener('submit', e => { e.preventDefault(); if (!guarda.pon('tecnologias', $('tec').value.trim())) $('res-tec').innerHTML = '<p>Tu navegador no dejó guardar la lista.</p>'; else pinta(); });
   $('aviso-correo').innerHTML = 'Además, cada ataque nuevo que confirme CISA abre un aviso en GitHub, con cualquier tecnología. ' + (repoOk(p.repo) ? `<a href="https://github.com/${esc(p.repo)}/issues" target="_blank" rel="noopener">Ver avisos</a>` : '');
@@ -256,7 +281,7 @@ function alertas(p, fab) {
 const mini = (l, f) => `<ul class="mini">${l.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
 function cajitas(p, lista, analisis, fab) {
   const k = p.explotadas, n = d => k.filter(f => hace(f.alta) < d).length;
-  $('c-kev').innerHTML = `<div class="rojo"><strong class="num">${n(7)}</strong><span>fallas nuevas en 7 días, ${n(30)} en 30</span></div>${mini(k.slice(0, 5), f => `<span><b>${esc(f.marca)} ${esc(f.producto)}</b><br>${enlaceCve(f.id)}</span><span>${fecha(f.alta)}</span>`)}`;
+  $('c-kev').innerHTML = `<div class="rojo"><strong class="num">${n(7)}</strong><span>vulnerabilidades nuevas <b>bajo ataque confirmado</b> en los últimos 7 días (${n(30)} en los últimos 30). Fuente: catálogo KEV de CISA.</span></div>${mini(k.slice(0, 5), f => `<span><b>${esc(f.marca)} ${esc(f.producto)}</b><br>${enlaceCve(f.id)}</span><span>${fecha(f.alta)}</span>`)}`;
   const sem = fab.filter(f => hace(f.fecha) < 7), por = {}; sem.forEach(f => { por[f.marca] = (por[f.marca] || 0) + 1; });
   $('c-fab').innerHTML = `<strong class="num">${sem.length.toLocaleString('es')}</strong><span>avisos en 7 días</span>${mini(Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 5), ([m, c]) => `<span>${esc(m)}</span><span>${c}</span>`)}`;
   $('c-crit').innerHTML = `<strong class="num">${p.criticas.length}</strong><span>CVE críticos en 7 días</span>${mini(p.criticas.slice(0, 4), f => `${enlaceCve(f.id)}<span>CVSS ${esc(f.cvss ?? '–')}</span>`)}`;
@@ -273,7 +298,8 @@ function avisosFabricantes(p, fab) {
   const kev = new Set(p.explotadas.map(f => f.id)); fab.forEach(f => { f.ataque = f.cves.some(c => kev.has(c)); f.busca = sinAcento(`${f.marca} ${f.titulo} ${f.resumen} ${f.cves.join(' ')}`); });
   $('m-f').insertAdjacentHTML('beforeend', [...new Set(fab.map(f => f.marca))].sort().map(m => `<option>${esc(m)}</option>`).join(''));
   const pinta = () => { const q = sinAcento($('q-f').value.trim()), m = $('m-f').value, n = $('n-f').value, a = $('a-f').checked;
-    tabla($('t-fab'), [['Aviso', f => `<a href="${esc(f.enlace)}" target="_blank" rel="noopener"><b>${esc(f.titulo)}</b></a>${f.resumen ? `<br>${esc(f.resumen)}` : ''}${f.ataque ? '<br><span class="et r">Bajo ataque</span>' : ''}`], ['Fabricante', f => `<span class="fijo">${esc(f.marca)}</span>`], ['Gravedad', f => esc(f.nivel || 'Sin dato')], ['Fecha', f => `<span class="fijo">${fecha(f.fecha)}</span>`]],
+    tabla($('t-fab'), [['Aviso', f => `<a href="${esc(f.enlace)}" target="_blank" rel="noopener"><b>${esc(f.titulo)}</b></a>${f.resumen ? `<br>${esc(f.resumen)}` : ''}${f.ataque ? '<br><span class="et r">Bajo ataque</span>' : ''}`], ['Fabricante', f => `<span class="fijo">${esc(f.marca)}</span>`], ['Gravedad', f => esc(f.nivel || 'Sin dato')], ['Fecha', f => `<span class="fijo">${fecha(f.fecha)}</span>`],
+      ['Matriz', f => btnM(f.titulo, f.ataque ? 'Crítica' : (f.nivel && Motor.SEV.includes(f.nivel) ? f.nivel : 'Alta'), `Aviso de ${f.marca}`, f.marca, [...(f.cves || []), f.enlace].filter(Boolean).join(' '), `${f.resumen || ''}${f.ataque ? ' Bajo ataque confirmado.' : ''}`)]],
       fab.filter(f => (!m || f.marca === m) && (!n || f.nivel === n) && (!a || f.ataque) && (!q || f.busca.includes(q))), 'Nada coincide con ese filtro.'); };
   ['q-f', 'm-f', 'n-f', 'a-f'].forEach(i => $(i).addEventListener('input', pinta)); pinta();
 }
@@ -429,11 +455,19 @@ function muestraNube(r, kev) {
 
 const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'nube', 'api', 'codigo', 'dinamico', 'importar', 'correlador']);
 const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
+const ALIAS = { criticas: ['vulnerabilidades', 'crit'], fabricantes: ['vulnerabilidades', 'fab'], alertas: ['vulnerabilidades', 'ale'] };
+function tabVuln(name) {
+  document.querySelectorAll('#vulnerabilidades .tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('#vulnerabilidades .tabpanel').forEach(p => { p.hidden = p.dataset.panel !== name; });
+}
+document.querySelectorAll('#vulnerabilidades .tab').forEach(b => b.addEventListener('click', () => tabVuln(b.dataset.tab)));
 function ruta() {
-  const id = location.hash.slice(1), v = id === 'criticas' ? 'vulnerabilidades' : VISTAS.includes(id) ? id : 'panel';
+  const id = location.hash.slice(1), al = ALIAS[id], v = al ? al[0] : (VISTAS.includes(id) ? id : 'panel');
   VISTAS.forEach(x => { $(x).hidden = x !== v; });
+  if (al) tabVuln(al[1]);
   document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#' + (HERR.has(v) ? 'analizar' : v)) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
-  scrollTo(0, 0); if (id === 'criticas') $('criticas').scrollIntoView();
+  scrollTo(0, 0);
+  if (v === 'web') tuConexion();
 }
 addEventListener('hashchange', ruta); ruta();
 
@@ -460,12 +494,14 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
       ['Producto', f => `<details><summary><b>${esc(f.marca)} ${esc(f.producto)}</b></summary><p>${esc(f.resumen)}</p></details>${cero(f) ? '<span class="et r">Posible día cero</span>' : ''}${f.ransomware ? '<span class="et">Ransomware</span>' : ''}`],
       ['CVE', f => `<a class="fijo" href="${nvd(f.id)}" target="_blank" rel="noopener">${esc(f.id)}</a>`],
       ['Confirmada', f => `<span class="fijo">${fecha(f.alta)}</span>`],
-      ['Probabilidad', f => pct(p.epss[f.id])]],
+      ['Probabilidad', f => pct(p.epss[f.id])],
+      ['Matriz', f => btnM(`${f.marca} ${f.producto}: ${f.nombre || f.resumen || 'vulnerabilidad bajo ataque'}`, 'Crítica', 'CISA KEV', `${f.marca} ${f.producto}`, f.id, `${f.resumen || ''} Está bajo ataque confirmado (catálogo KEV de CISA).`)]],
       k.filter(f => hace(f.alta) < d && (!r || f.ransomware) && (!q || sinAcento(`${f.id} ${f.marca} ${f.producto} ${f.nombre}`).includes(q))), 'Nada coincide con ese filtro. Prueba un periodo más largo.'); };
   ['q-k', 'd-k', 'r-k'].forEach(i => $(i).addEventListener('input', pk)); pk();
   const pc = () => { const q = sinAcento($('q-c').value.trim());
     tabla($('t-c'), [['CVE', f => `<a class="fijo" href="${nvd(f.id)}" target="_blank" rel="noopener">${esc(f.id)}</a>`], ['Resumen', f => esc(f.resumen)], ['CVSS', f => esc(f.cvss ?? 'sin dato')],
-      ['Probabilidad', f => pct(p.epss[f.id])], ['Publicada', f => `<span class="fijo">${fecha(f.publicada)}</span>`]],
+      ['Probabilidad', f => pct(p.epss[f.id])], ['Publicada', f => `<span class="fijo">${fecha(f.publicada)}</span>`],
+      ['Matriz', f => btnM(f.resumen || f.id, f.cvss >= 9 ? 'Crítica' : 'Alta', 'CVE crítico (NVD)', '', f.id, `${f.resumen || ''} CVE crítico reciente (CVSS ${f.cvss ?? '—'}).`)]],
       p.criticas.filter(f => !q || sinAcento(f.id + ' ' + f.resumen).includes(q)), p.criticas.length ? 'Nada coincide con esa búsqueda.' : 'Todavía no hay datos de NVD. Aparecerán en la próxima actualización.', 15); };
   $('q-c').addEventListener('input', pc); pc();
   $('s-l').insertAdjacentHTML('beforeend', [...new Set(lista.map(f => f.fuente))].sort().map(s => `<option>${esc(s)}</option>`).join(''));

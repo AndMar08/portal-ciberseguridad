@@ -25,7 +25,19 @@
       sub.addEventListener('click', () => mueve(-1)); baj.addEventListener('click', () => mueve(1));
       a.prepend(c);
     });
+    arts.forEach(a => { a.draggable = editando; });
   }
+  // Arrastrar y soltar para reordenar (en modo personalizar)
+  let arrastrado = null;
+  cont.addEventListener('dragstart', e => { const a = e.target.closest('article[data-caja]'); if (!a || !editando) return; arrastrado = a.dataset.caja; a.classList.add('arrastrando'); e.dataTransfer.effectAllowed = 'move'; });
+  cont.addEventListener('dragend', e => { const a = e.target.closest('article[data-caja]'); a && a.classList.remove('arrastrando'); cont.querySelectorAll('.sobre').forEach(x => x.classList.remove('sobre')); arrastrado = null; });
+  cont.addEventListener('dragover', e => { if (!editando || !arrastrado) return; e.preventDefault(); const a = e.target.closest('article[data-caja]'); cont.querySelectorAll('.sobre').forEach(x => x.classList.remove('sobre')); if (a && a.dataset.caja !== arrastrado) a.classList.add('sobre'); });
+  cont.addEventListener('drop', e => {
+    if (!editando || !arrastrado) return; e.preventDefault();
+    const a = e.target.closest('article[data-caja]'); if (!a || a.dataset.caja === arrastrado) return;
+    const o = orden(), from = o.indexOf(arrastrado); o.splice(from, 1); const to = o.indexOf(a.dataset.caja); o.splice(to, 0, arrastrado);
+    cfg.orden = o; guardaCfg(); aplica(); pintaControles();
+  });
   $('pan-edit').addEventListener('click', () => {
     editando = !editando; cont.classList.toggle('editando', editando);
     $('pan-edit').textContent = editando ? 'Listo' : 'Personalizar panel';

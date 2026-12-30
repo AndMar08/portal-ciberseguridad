@@ -7,13 +7,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css?v=d1230b"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
-<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
+<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
     <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
     <div class="rapidos"><span>Accesos rápidos:</span><a href="#web">Escaneo web</a><a href="#nube">Escaneo en la nube</a><a href="#comandos">Comandos</a><a href="#correlador">Correlador</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Entregables</a></div>
-    <div class="barra-panel"><button type="button" id="pan-edit" class="sec">Personalizar panel</button><span id="pan-ayuda" class="nota" hidden>Marca lo que quieres ver y ordénalo con ↑ ↓. Se guarda en este navegador.</span><button type="button" id="pan-reset" class="sec" hidden>Restablecer</button></div>
+    <div class="barra-panel"><button type="button" id="pan-edit" class="sec">Personalizar panel</button><span id="pan-ayuda" class="nota" hidden>Marca lo que quieres ver, <b>arrastra</b> las cajitas para ordenarlas (o usa ↑ ↓). Se guarda en este navegador.</span><button type="button" id="pan-reset" class="sec" hidden>Restablecer</button></div>
     <div class="cajas" id="cajas-panel">
     <article data-caja="kev" class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
     <article data-caja="proyecto"><h2>Mi proyecto</h2><div id="c-pro"></div><a class="ver" href="#hallazgos">Ver hallazgos</a></article>
@@ -30,29 +30,46 @@
   </div>
 </section>
 <section id="vulnerabilidades" hidden>
-<div class="band panel" id="explotadas">
-  <h1>Se están explotando ahora</h1>
-  <p>Ataques confirmados por CISA. Si usas uno de estos productos, parchea primero.</p>
-  <div class="filtros"><label for="q-k">Buscar<input id="q-k" type="search" placeholder="Microsoft, Cisco, CVE…"></label>
-  <label for="d-k">Periodo<select id="d-k"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="99999">Todo</option></select></label>
-  <label class="check" for="r-k"><input id="r-k" type="checkbox"> Solo ransomware</label></div>
-  <div id="t-k"></div>
+<div class="band panel">
+  <h1>Vulnerabilidades</h1>
+  <p>Todo en un sitio: lo que está <b>bajo ataque</b>, las <b>críticas nuevas</b>, los <b>avisos de fabricantes</b> y tus <b>alertas</b>. En cada fila, el botón <b>+ Matriz</b> envía esa vulnerabilidad a tu matriz y a Mis hallazgos.</p>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" data-tab="bajo" aria-selected="true">Bajo ataque</button>
+    <button type="button" class="tab" data-tab="crit" aria-selected="false">Críticas nuevas</button>
+    <button type="button" class="tab" data-tab="fab" aria-selected="false">Por fabricante</button>
+    <button type="button" class="tab" data-tab="ale" aria-selected="false">Mis alertas</button>
+  </div>
+  <div class="tabpanel" data-panel="bajo">
+    <h2>Se están explotando ahora</h2>
+    <p>Ataques confirmados por CISA (catálogo KEV). Si usas uno de estos productos, parchea primero.</p>
+    <div class="filtros"><label for="q-k">Buscar<input id="q-k" type="search" placeholder="Microsoft, Cisco, CVE…"></label>
+    <label for="d-k">Periodo<select id="d-k"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="99999">Todo</option></select></label>
+    <label class="check" for="r-k"><input id="r-k" type="checkbox"> Solo ransomware</label></div>
+    <div id="t-k"></div>
+  </div>
+  <div class="tabpanel" data-panel="crit" hidden>
+    <h2>Críticas recién publicadas</h2>
+    <p>CVE de gravedad crítica de los últimos 7 días (NVD). La probabilidad de ataque es la estimación EPSS a 30 días.</p>
+    <div class="filtros"><label for="q-c">Buscar<input id="q-c" type="search" placeholder="Producto o CVE"></label></div>
+    <div id="t-c"></div>
+  </div>
+  <div class="tabpanel" data-panel="fab" hidden>
+    <h2>Avisos de fabricantes</h2>
+    <p>Lo que publicaron los fabricantes en los últimos 30 días. Se actualiza solo cada 6 horas.</p>
+    <div class="filtros"><label for="q-f">Buscar<input id="q-f" type="search" placeholder="Windows, FortiOS, CVE…"></label>
+    <label for="m-f">Fabricante<select id="m-f"><option value="">Todos</option></select></label>
+    <label for="n-f">Gravedad<select id="n-f"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+    <label class="check" for="a-f"><input id="a-f" type="checkbox"> Solo bajo ataque</label></div>
+    <div id="t-fab"></div>
+  </div>
+  <div class="tabpanel" data-panel="ale" hidden>
+    <h2>Mis alertas</h2>
+    <p>Escribe las tecnologías que usas o auditas, separadas por comas. Verás solo las fallas que les afectan. Se guardan en este navegador.</p>
+    <form id="f-tec"><label for="tec">Mis tecnologías</label><div class="fila"><input id="tec" autocomplete="off" placeholder="Microsoft, Cisco, WordPress, Fortinet"><button>Guardar</button></div></form>
+    <div id="res-tec" aria-live="polite"></div>
+    <p class="nota" id="aviso-correo"></p>
+  </div>
 </div>
-<div class="band" id="criticas">
-  <h2>Críticas recién publicadas</h2>
-  <p>CVE de gravedad crítica de los últimos 7 días (NVD). La probabilidad de ataque es la estimación EPSS a 30 días.</p>
-  <div class="filtros"><label for="q-c">Buscar<input id="q-c" type="search" placeholder="Producto o CVE"></label></div>
-  <div id="t-c"></div>
-</div>
-</section>
-<section class="band" id="fabricantes" hidden>
-  <h1>Avisos de fabricantes</h1>
-  <p>Lo que publicaron los fabricantes en los últimos 30 días. Se actualiza solo cada 6 horas.</p>
-  <div class="filtros"><label for="q-f">Buscar<input id="q-f" type="search" placeholder="Windows, FortiOS, CVE…"></label>
-  <label for="m-f">Fabricante<select id="m-f"><option value="">Todos</option></select></label>
-  <label for="n-f">Gravedad<select id="n-f"><option value="">Todas</option><option>Crítica</option><option>Alta</option><option>Media</option><option>Baja</option></select></label>
-  <label class="check" for="a-f"><input id="a-f" type="checkbox"> Solo bajo ataque</label></div>
-  <div id="t-fab"></div>
 </section>
 <section class="band acero lleno" id="analizar" hidden>
   <h1>Analizar</h1>
@@ -170,6 +187,7 @@
 </section>
 <section class="band" id="comandos" hidden>
   <h1>Comandos de la prueba</h1>
+  <div class="aviso-waf" style="margin:0 0 16px"><b>Esto son recetas para copiar, no se ejecutan aquí.</b> Esta sección te <b>prepara</b> los comandos para que los pegues en tu Kali o terminal. Si quieres que <b>el portal los ejecute por ti</b>, sin instalar nada, usa <a href="#nube"><b>Escaneo en la nube</b></a>: metes el sitio, pulsas un botón y te trae los hallazgos.</div>
   <p>Elige el tipo de prueba y escribe el objetivo. El portal arma los comandos listos y te muestra solo los que aplican.</p>
   <div class="comollo">
     <h2>¿Cómo se usa esto?</h2>
@@ -223,9 +241,11 @@
   <p class="nota">Las 13 secciones del plan (objetivos, alcance, marco de referencia, metodología, cronograma, reglas, riesgos…), alineadas con OWASP, CVSS 3.1 e ISO 27001.</p>
   <div class="filtros"><button type="button" id="in-plan">Descargar para Word</button><button type="button" class="sec" id="in-plan-pdf">Imprimir o guardar PDF</button></div>
   <h2>3. Matriz de vulnerabilidades</h2>
-  <p class="nota">Registro con 26 columnas (activo, IP, puerto, vulnerabilidad, CVE, severidad, estado, remediación, evidencia…), listo para abrir en Excel. Se alimenta de tus hallazgos.</p>
-  <div class="filtros"><button type="button" id="in-csv">Descargar matriz (CSV para Excel)</button></div>
-  <h2>Vista previa del informe</h2>
+  <p class="nota">Excel real con varias hojas: <b>Vulnerabilidades</b> (30 columnas, agrupadas en Identificación, Valoración, Remediación y Seguimiento), <b>Tablero</b> (totales y % de remediación), <b>Resumen</b> (conteos por severidad, estado, activo, fuente, vector y mes), <b>Datos</b> (listas), <b>Instructivo</b> y <b>Procedimiento</b>. Se alimenta de tus hallazgos.</p>
+  <div class="filtros"><button type="button" id="in-xlsx">Descargar matriz (Excel .xlsx)</button><button type="button" class="sec" id="in-csv">O en CSV simple</button></div>
+  <p class="nota" id="in-xlsx-aviso" aria-live="polite"></p>
+  <h2>Vista previa (sin descargar)</h2>
+  <div class="vis-barra"><button type="button" id="in-ver-informe" class="sec">Ver informe</button><button type="button" id="in-ver-plan" class="sec">Ver plan</button><button type="button" id="in-ver-matriz" class="sec">Ver matriz</button></div>
   <article id="in-vista" class="hoja"></article>
 </section>
 <section class="band negro lleno" id="probar-url" hidden>
@@ -274,7 +294,8 @@
 <section class="band negro lleno" id="web" hidden>
 <a class="volver" href="#analizar">Volver a Analizar</a>
   <h1>Escaneo web</h1>
-  <p>Califica la seguridad de un sitio (cifrado, cabeceras, cookies) y revisa si su correo se puede suplantar.</p>
+  <p>Califica la seguridad de un sitio (cifrado, cabeceras, cookies), revisa si su correo se puede suplantar y muestra cómo resuelve el dominio por <b>IPv4 (A)</b> e <b>IPv6 (AAAA)</b>.</p>
+  <div id="web-conx" class="caja"></div>
   <form id="f-web"><label for="dominio">Sitio web</label><div class="fila"><input id="dominio" name="dominio" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com"><button>Escanear</button></div>
   <label class="check" for="dominio-ok"><input id="dominio-ok" type="checkbox"> Es mío o tengo autorización</label></form>
   <div id="res-web" class="caja" aria-live="polite"></div>
@@ -298,13 +319,6 @@
   <div id="res-red" class="caja" aria-live="polite"></div>
   <p class="nota">Son los últimos datos que vio Shodan, no un escaneo en vivo.</p>
 </section>
-<section class="band " id="alertas" hidden>
-<h1>Alertas</h1>
-  <p>Escribe las tecnologías que usas o auditas, separadas por comas. Verás solo las fallas que les afectan. Se guardan en este navegador.</p>
-  <form id="f-tec"><label for="tec">Mis tecnologías</label><div class="fila"><input id="tec" autocomplete="off" placeholder="Microsoft, Cisco, WordPress, Fortinet"><button>Guardar</button></div></form>
-  <div id="res-tec" aria-live="polite"></div>
-  <p class="nota" id="aviso-correo"></p>
-</section>
 <section class="band panel" id="listas" hidden>
 <h1>Listas negras</h1>
   <p>Phishing y malware vistos en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error.</p>
@@ -317,4 +331,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230b"></script><script src="motor.js?v=d1230b"></script><script src="app.js?v=d1230b"></script><script src="proyecto.js?v=d1230b"></script><script src="comandos.js?v=d1230b"></script><script src="panel.js?v=d1230b"></script><script src="lluvia.js?v=d1230b"></script></body></html>
+<script src="marca.js?v=d1230b"></script><script src="motor.js?v=d1230b"></script><script src="app.js?v=d1230b"></script><script src="proyecto.js?v=d1230b"></script><script src="comandos.js?v=d1230b"></script><script src="panel.js?v=d1230b"></script><script src="matriz.js?v=d1230b"></script><script src="lluvia.js?v=d1230b"></script></body></html>
