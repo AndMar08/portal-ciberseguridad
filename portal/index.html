@@ -11,18 +11,20 @@
 <section id="panel">
   <div class="band acero">
     <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
-    <div class="cajas">
-    <article class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
-    <article><h2>Mi proyecto</h2><div id="c-pro"></div><a class="ver" href="#hallazgos">Ver hallazgos</a></article>
-    <article class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="local">Red local</option><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"></label><button>Continuar</button></form></article>
-    <article class="negro"><h2>Probar una URL</h2><form id="c-url"><label for="c-u">URL sospechosa<input id="c-u" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"></label><div class="fila"><button>Probar</button><button type="button" class="sec" id="c-sb">Sandbox</button></div></form></article>
-    <article class=""><h2>Avisos de fabricantes</h2><div id="c-fab"></div><a class="ver" href="#fabricantes">Ver avisos</a></article>
-    <article class=""><h2>Críticas nuevas</h2><div id="c-crit"></div><a class="ver" href="#criticas">Ver todas</a></article>
-    <article class=""><h2>Mis alertas</h2><div id="c-ale"></div><a class="ver" href="#alertas">Abrir alertas</a></article>
-    <article class=""><h2>Listas negras</h2><div id="c-lis"></div><a class="ver" href="#listas">Buscar en la lista</a></article>
-    <article class=""><h2>Sandbox</h2><div id="c-san"></div><a class="ver" href="#sandbox">Abrir sandbox</a></article>
-    <article><h2>Explotadas por semana</h2><p class="nota">Catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></article>
-    <article><h2>Marcas más atacadas</h2><p class="nota">Últimos 90 días</p><div id="g-marca" class="barras"></div></article>
+    <div class="rapidos"><span>Accesos rápidos:</span><a href="#web">Escaneo web</a><a href="#comandos">Comandos</a><a href="#correlador">Correlador</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Entregables</a></div>
+    <div class="barra-panel"><button type="button" id="pan-edit" class="sec">Personalizar panel</button><span id="pan-ayuda" class="nota" hidden>Marca lo que quieres ver y ordénalo con ↑ ↓. Se guarda en este navegador.</span><button type="button" id="pan-reset" class="sec" hidden>Restablecer</button></div>
+    <div class="cajas" id="cajas-panel">
+    <article data-caja="kev" class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
+    <article data-caja="proyecto"><h2>Mi proyecto</h2><div id="c-pro"></div><a class="ver" href="#hallazgos">Ver hallazgos</a></article>
+    <article data-caja="escanear" class="negro"><h2>Escanear</h2><form id="c-esc"><label for="c-tipo">Qué<select id="c-tipo"><option value="local">Red local</option><option value="web">Sitio web público</option><option value="equipo">Equipo o IP pública</option><option value="red">Red pública</option></select></label><label for="c-obj">Objetivo<input id="c-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.0/24"></label><button>Continuar</button></form></article>
+    <article data-caja="url" class="negro"><h2>Probar una URL</h2><form id="c-url"><label for="c-u">URL sospechosa<input id="c-u" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ejemplo.com/acceso"></label><div class="fila"><button>Probar</button><button type="button" class="sec" id="c-sb">Sandbox</button></div></form></article>
+    <article data-caja="fabricantes" class=""><h2>Avisos de fabricantes</h2><div id="c-fab"></div><a class="ver" href="#fabricantes">Ver avisos</a></article>
+    <article data-caja="criticas" class=""><h2>Críticas nuevas</h2><div id="c-crit"></div><a class="ver" href="#criticas">Ver todas</a></article>
+    <article data-caja="alertas" class=""><h2>Mis alertas</h2><div id="c-ale"></div><a class="ver" href="#alertas">Abrir alertas</a></article>
+    <article data-caja="listas" class=""><h2>Listas negras</h2><div id="c-lis"></div><a class="ver" href="#listas">Buscar en la lista</a></article>
+    <article data-caja="sandbox" class=""><h2>Sandbox</h2><div id="c-san"></div><a class="ver" href="#sandbox">Abrir sandbox</a></article>
+    <article data-caja="g-semana"><h2>Explotadas por semana</h2><p class="nota">Catálogo de CISA, últimas 12 semanas</p><div id="g-semana" class="cols"></div></article>
+    <article data-caja="g-marca"><h2>Marcas más atacadas</h2><p class="nota">Últimos 90 días</p><div id="g-marca" class="barras"></div></article>
     </div>
   </div>
 </section>
@@ -255,4 +257,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p></footer>
-<script src="marca.js"></script><script src="motor.js"></script><script src="app.js"></script><script src="proyecto.js"></script><script src="comandos.js"></script></body></html>
+<script src="marca.js"></script><script src="motor.js"></script><script src="app.js"></script><script src="proyecto.js"></script><script src="comandos.js"></script><script src="panel.js"></script></body></html>
