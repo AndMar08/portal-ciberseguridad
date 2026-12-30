@@ -124,3 +124,6 @@ main{text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .caja-op b{display:block;font-size:14.5px}
 .caja-op small{color:var(--sub);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
 @media(max-width:620px){.cajas-vis{grid-template-columns:1fr}}
+/* Botón principal (lanzar sandbox real desde Probar URL) */
+.acc .btn-pri{background:var(--marca);color:#06140a;border:0;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.acc .btn-pri:hover{filter:brightness(1.1)}
