@@ -1,24 +1,24 @@
 {
-"actualizado": "2026-12-29T20:31:12Z",
+"actualizado": "2026-12-30T06:13:03Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": false,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2026-12-29T20:31:12Z"
+"ultima": "2026-12-30T06:13:03Z"
 }
 },
 "explotadas": [
@@ -18805,6 +18805,24 @@
 ],
 "criticas": [
 {
+"id": "CVE-2026-161581",
+"publicada": "2026-12-30",
+"cvss": 10.0,
+"resumen": "A vulnerability was identified in Mercury B360G 1.0.5 Build 20241220 Rel.16619. Impacted is the function uhttpdSetPassword of the component Dms Web Management Daemon. The manipulation of the argument Password leads to incorrect authorization. Remote exploitation of the attack is possible. The vendor was contacted early about this disclosure but did not respond in any way."
+},
+{
+"id": "CVE-2023-54432",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "PGYER CodeFever before commit 21078db contains an authentication bypass vulnerability that allows unauthenticated attackers to reset account passwords by predicting TOTP-based reset codes derived from a default salt. Attackers can compute a valid code offline from an account e-mail such as root@codefever.cn and submit it to resetPassword() to take over administrator accounts."
+},
+{
+"id": "CVE-2026-161538",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "A flaw has been found in Star Micronics TSP100 up to 20261202. Affected by this issue is some unknown functionality of the component Telnet Service/Web Management Interface. This manipulation causes hard-coded credentials. The attack can be initiated remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond in any way."
+},
+{
 "id": "CVE-2026-161347",
 "publicada": "2026-12-29",
 "cvss": 9.3,
@@ -18857,6 +18875,30 @@
 "publicada": "2026-12-29",
 "cvss": 9.3,
 "resumen": "UVdesk core-framework through 1.1.7 contains a path traversal vulnerability in TicketService::saveThreadEmailAttachments() that allows unauthenticated attackers to write files using unsanitized Microsoft 365 attachment names. Attackers can email a helpdesk mailbox with an attachment filename containing ../ sequences to write a PHP file into the web root for remote code execution."
+},
+{
+"id": "CVE-2026-61522",
+"publicada": "2026-12-29",
+"cvss": 9.3,
+"resumen": "cohere-terrarium through 1.0.1 contains a sandbox escape vulnerability in its Pyodide-based Python sandbox that allows attackers who can submit code for execution to run arbitrary code on the host. The ctypes module is not blocked, so sandboxed code can call ctypes.CDLL(None) to load the main program's symbol table and invoke emscripten_run_script and related functions, which execute arbitrary Jav"
+},
+{
+"id": "CVE-2026-89014",
+"publicada": "2026-12-29",
+"cvss": 9.3,
+"resumen": "DrayTek VigorAP 805, 905, and 962C running DrayOS5 firmware before 5.1.2 contain an unauthenticated OS command injection vulnerability in the json_proc handler of the libseeds.so web-management library. The handler builds a cp shell command from the pid request field without quoting or validation and runs it through popen() before the requested operation is dispatched, and operation 552 of /cgi-bi"
+},
+{
+"id": "CVE-2026-162163",
+"publicada": "2026-12-29",
+"cvss": 9.3,
+"resumen": "Meteor before 3.3.4, 3.4 before 3.4.3, and 3.5 before 3.5.4 contains a prototype pollution vulnerability in the EJSON $escape decoder that bypasses the restricted collection ID selector check. Unauthenticated DDP clients can send __proto__ selectors to /users/updateAsync and use differing responses as a Boolean oracle to recover password-reset tokens and TOTP secrets for account takeover."
+},
+{
+"id": "CVE-2026-161531",
+"publicada": "2026-12-29",
+"cvss": 9.3,
+"resumen": "A vulnerability was determined in TRENDnet TEW-673GRU 1.00B40. The affected element is an unknown function of the component httpd HNAP handler. This manipulation causes missing authorization. Remote exploitation of the attack is possible. The exploit has been publicly disclosed and may be utilized. TRENDnet confirmed that the TEW-673GRU has been EOL since 2012 and that there is no way for them to "
 },
 {
 "id": "CVE-2026-161499",
@@ -19319,7 +19361,6 @@
 "CVE-2026-102490": 0.123,
 "CVE-2026-102489": 0.557,
 "CVE-2026-104286": 0.4844,
-"CVE-2026-76504": 0.6399,
 "CVE-2026-161347": 0.0066,
 "CVE-2026-161356": 0.0105,
 "CVE-2026-160954": 0.0077,
