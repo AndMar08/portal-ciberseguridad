@@ -88,12 +88,14 @@ pre.sal{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0 
 .cajas article.sobre{outline:2px dashed var(--marca);outline-offset:-2px}
 #cajas-panel.editando article{border:1px dashed var(--line)}
 .vis-barra{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-/* Lluvia Matrix más visible: paneles translúcidos para que se vea el fondo */
-#lluvia{opacity:.55}
-.panel,.acero{background:rgba(16,24,15,.80)}
-.cajas article{background:rgba(10,15,10,.74)}
-.cajas .negro,.band.negro{background:rgba(6,10,6,.80)}
-.hub a{background:rgba(10,15,10,.76)}
-.rojo{background:rgba(6,10,6,.72)}
-header{background:rgba(8,12,8,.92)}
-footer.acero{background:rgba(16,24,15,.82)}
+/* Lluvia Matrix visible en TODO el ancho: canvas transparente + paneles translúcidos */
+#lluvia{opacity:.9}
+.panel,.acero{background:rgba(16,24,15,.58)}
+.cajas article{background:rgba(10,15,10,.5)}
+.cajas .negro,.band.negro{background:rgba(6,10,6,.56)}
+.hub a{background:rgba(10,15,10,.54)}
+.rojo{background:rgba(6,10,6,.5)}
+header{background:rgba(8,12,8,.9)}
+footer.acero{background:rgba(16,24,15,.6)}
+/* refuerzo de legibilidad del texto sobre paneles translúcidos con lluvia detrás */
+main{text-shadow:0 1px 2px rgba(0,0,0,.55)}
