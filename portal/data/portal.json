@@ -1,24 +1,24 @@
 {
-"actualizado": "2026-12-30T06:13:03Z",
+"actualizado": "2026-12-30T14:16:15Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2026-12-30T06:13:03Z"
+"ultima": "2026-12-30T14:16:15Z"
 }
 },
 "explotadas": [
@@ -18811,6 +18811,12 @@
 "resumen": "A vulnerability was identified in Mercury B360G 1.0.5 Build 20241220 Rel.16619. Impacted is the function uhttpdSetPassword of the component Dms Web Management Daemon. The manipulation of the argument Password leads to incorrect authorization. Remote exploitation of the attack is possible. The vendor was contacted early about this disclosure but did not respond in any way."
 },
 {
+"id": "CVE-2026-162399",
+"publicada": "2026-12-30",
+"cvss": 9.8,
+"resumen": "A flaw was found in the redis resource agent in resource-agents, which is used to manage Redis or Valkey servers in Pacemaker clusters. The agent processes the managed server's INFO response in an unsafe way, allowing a client of the managed server to execute arbitrary commands as root on the cluster node. An attacker needs client access to the managed server with permission to run a small set of "
+},
+{
 "id": "CVE-2023-54432",
 "publicada": "2026-12-30",
 "cvss": 9.3,
@@ -18821,6 +18827,36 @@
 "publicada": "2026-12-30",
 "cvss": 9.3,
 "resumen": "A flaw has been found in Star Micronics TSP100 up to 20261202. Affected by this issue is some unknown functionality of the component Telnet Service/Web Management Interface. This manipulation causes hard-coded credentials. The attack can be initiated remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond in any way."
+},
+{
+"id": "CVE-2026-162121",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "A weakness has been identified in Mercury MAC1200R 2.0_150228/2.0_161124. The impacted element is an unknown function of the file /bin/ated. This manipulation causes os command injection. The attack can be initiated remotely. The exploit has been made available to the public and could be used for attacks. The vendor was contacted early about this disclosure but did not respond in any way."
+},
+{
+"id": "CVE-2026-162122",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "A security vulnerability has been detected in Universidad de Chile SUCHAI Flight Software up to 3.0.0.rc-2. This affects the function obc_system of the file src/system/cmdOBC.c of the component OBC Command Handler. Such manipulation leads to os command injection. The attack can be launched remotely. The exploit has been disclosed publicly and may be used. The vendor was contacted early about this "
+},
+{
+"id": "CVE-2026-162124",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "A flaw has been found in Universidad de Chile SUCHAI Flight Software up to 3.0.0.rc-2. Affected is the function tm_merge_file of the file src/system/cmdTM.c. Executing a manipulation of the argument file_name can lead to os command injection. The attack may be launched remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond"
+},
+{
+"id": "CVE-2026-162129",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "A security flaw has been discovered in Vantiva SBG10 9.1.103AA72. This issue affects the function cmWEB_ValidCredential in the library libarris_web.so of the component CM Web UI credential handler. Performing a manipulation of the argument credential results in stack-based buffer overflow. It is possible to initiate the attack remotely. The exploit has been released to the public and may be used f"
+},
+{
+"id": "CVE-2026-162432",
+"publicada": "2026-12-30",
+"cvss": 9.3,
+"resumen": "Nessie before 0.110.2 contains an authentication bypass vulnerability in NessieAuthMechanism.authenticate() because checkPath() matches anonymous paths against the raw request path instead of the normalized path. Unauthenticated remote attackers can send requests starting with an anonymous prefix like /nessie-openapi containing dot segments to reach protected Nessie REST API endpoints."
 },
 {
 "id": "CVE-2026-161347",
@@ -18941,12 +18977,6 @@
 "publicada": "2026-12-23",
 "cvss": 9.1,
 "resumen": "IBM Security Verify Access 10.0 through 10.0.9.4 Interim Fix 001 and IBM Verify Identity Access 11.0 through 11.0.3.2 Interim Fix 001 in certain configurations may provide weaker than expected cryptographic validation of user supplied data."
-},
-{
-"id": "CVE-2026-158533",
-"publicada": "2026-12-23",
-"cvss": 8.6,
-"resumen": "A vulnerability was identified in TOTOLINK N350RT 9.3.5u.6466_B20250825. This vulnerability affects the function setPasswordCfg of the file cstecgi.cgi. Such manipulation of the argument admpass leads to stack-based buffer overflow. The attack may be performed from remote. The exploit is publicly available and might be used."
 },
 {
 "id": "CVE-2026-158545",
@@ -19369,7 +19399,6 @@
 "CVE-2026-158539": 0.0244,
 "CVE-2026-158540": 0.0112,
 "CVE-2026-13261": 0.0079,
-"CVE-2026-158533": 0.0086,
 "CVE-2026-158545": 0.0186
 }
 }

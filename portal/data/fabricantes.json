@@ -1,6 +1,101 @@
 [
 {
 "marca": "Ubuntu",
+"titulo": "USN-9940-1: Linux kernel (Real-time) vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9940-1",
+"fecha": "2026-12-30",
+"resumen": "Several security issues were discovered in the Linux kernel. An attacker could possibly use these to compromise the system. This update corrects flaws in the following subsystems: - ARM64 architecture; - Ublk userspace b",
+"nivel": "",
+"cves": [
+"CVE-2026-100015",
+"CVE-2026-100016",
+"CVE-2026-100017",
+"CVE-2026-100018",
+"CVE-2026-100019",
+"CVE-2026-100020",
+"CVE-2026-100021",
+"CVE-2026-100022",
+"CVE-2026-100023",
+"CVE-2026-100024",
+"CVE-2026-100025",
+"CVE-2026-100026"
+]
+},
+{
+"marca": "Ubuntu",
+"titulo": "USN-9939-1: Linux kernel (Real-time) vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9939-1",
+"fecha": "2026-12-30",
+"resumen": "Several security issues were discovered in the Linux kernel. An attacker could possibly use these to compromise the system. This update corrects flaws in the following subsystems: - ARM64 architecture; - Ublk userspace b",
+"nivel": "",
+"cves": [
+"CVE-2026-100002",
+"CVE-2026-100003",
+"CVE-2026-100004",
+"CVE-2026-100005",
+"CVE-2026-100006",
+"CVE-2026-100007",
+"CVE-2026-100008",
+"CVE-2026-100009",
+"CVE-2026-100010",
+"CVE-2026-100011",
+"CVE-2026-100012",
+"CVE-2026-100013"
+]
+},
+{
+"marca": "Ubuntu",
+"titulo": "USN-9938-1: Cry, Liquidsoap vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9938-1",
+"fecha": "2026-12-30",
+"resumen": "It was discovered that ocaml-cry and Liquidsoap did not verify the identity of TLS servers when establishing HTTPS connections. An attacker could possibly use this issue to impersonate a server and expose sensitive infor",
+"nivel": "",
+"cves": []
+},
+{
+"marca": "Ubuntu",
+"titulo": "USN-9936-1: Graphviz vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9936-1",
+"fecha": "2026-12-30",
+"resumen": "It was discovered that Graphviz did not properly handle constrained flat edges in the dot layout engine. An attacker could possibly use this issue to cause a crash or execute arbitrary code by persuading a user to proces",
+"nivel": "",
+"cves": [
+"CVE-2023-54428",
+"CVE-2025-71483",
+"CVE-2025-71484",
+"CVE-2025-71488",
+"CVE-2025-71490",
+"CVE-2025-71493",
+"CVE-2025-71496",
+"CVE-2025-71499",
+"CVE-2025-71500",
+"CVE-2025-71501"
+]
+},
+{
+"marca": "Ubuntu",
+"titulo": "USN-9897-2: Linux kernel (Real-time) vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9897-2",
+"fecha": "2026-12-30",
+"resumen": "Several security issues were discovered in the Linux kernel. An attacker could possibly use these to compromise the system. This update corrects flaws in the following subsystems: - Ublk userspace block driver; - File sy",
+"nivel": "",
+"cves": [
+"CVE-2026-100015",
+"CVE-2026-100016",
+"CVE-2026-100017",
+"CVE-2026-100018",
+"CVE-2026-100019",
+"CVE-2026-100020",
+"CVE-2026-100021",
+"CVE-2026-100022",
+"CVE-2026-100023",
+"CVE-2026-100024",
+"CVE-2026-100025",
+"CVE-2026-100026"
+]
+},
+{
+"marca": "Ubuntu",
 "titulo": "USN-9935-1: UKUI Control Center vulnerability",
 "enlace": "https://ubuntu.com/security/notices/USN-9935-1",
 "fecha": "2026-12-29",
@@ -205,12 +300,35 @@
 },
 {
 "marca": "Red Hat",
+"titulo": "RHSA-2026:123094: grafana13.1",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123094",
+"fecha": "2026-12-27",
+"resumen": "",
+"nivel": "Media",
+"cves": [
+"CVE-2026-128086"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123093: grafana12.4",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123093",
+"fecha": "2026-12-27",
+"resumen": "",
+"nivel": "Media",
+"cves": [
+"CVE-2026-128086"
+]
+},
+{
+"marca": "Red Hat",
 "titulo": "RHSA-2026:122921: hugo",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122921",
 "fecha": "2026-12-27",
 "resumen": "",
 "nivel": "Alta",
 "cves": [
+"CVE-2026-128086",
 "CVE-2026-84304"
 ]
 },
@@ -225,7 +343,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:9df3514cebd4733d62a84e2991df5eaa727681bf65539b3c08aec4e6252e1d3b_arm64",
+"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:b3a7533e66a91d816f3122ad0231a6ee13a3864e5e49e56005270fb9d56ff0e5_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122897",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -236,7 +354,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122896: registry.redhat.io/workload-availability/self-node-remediation-rhel9-operator@sha256:80e863b957430cdf56bf5cee97a656315530b1957c61bd2987b31d616d1dd205_amd64",
+"titulo": "RHSA-2026:122896: registry.redhat.io/workload-availability/self-node-remediation-rhel9-operator@sha256:7f4fb5e66913d732488f030ef9d4b0f3362b003a57081fb33a68b7cbd2d318b8_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122896",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -247,7 +365,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122895: registry.redhat.io/workload-availability/fence-agents-remediation-rhel9-operator@sha256:7751526d7a30d76b9b8efd70736959a51eb6ae84ce1a948f56e2c426ed3cb940_s390x",
+"titulo": "RHSA-2026:122895: registry.redhat.io/workload-availability/fence-agents-remediation-rhel9-operator@sha256:f6d1e257434d505642c308b4bf08152ccb0f180dcc365c397e59a2ccfa17f5cd_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122895",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -335,7 +453,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/odf-cli-rhel9@sha256:94d378ead70f8980c17759c8584824536d5d83ca4b886f951f55b9f200ece7c4_s390x",
+"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/odf-cli-rhel9@sha256:60b9d366536c288a5bcf67c33d34d7dcbe26db7526651e9e3b14aff282851ad2_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122863",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -346,7 +464,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/odf-cli-rhel9@sha256:88f36e5cc802fb52c27d7b5073c518e92313e0b2c8394508364e763ddcf92038_arm64",
+"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/odf-cli-rhel9@sha256:8e428a2a50192ff94233189de30e96d4d503aa8a7761226d7d5fd72b8bf21aa7_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122859",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -357,7 +475,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/cephcsi-rhel9@sha256:46630953c0811e953967db8eda8a6b2353eaaeae13d16a47f58b5d5c385e38c8_arm64",
+"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/odf-cli-rhel9@sha256:a398d7eb4e15cd661f3388ac433e95c53701582482959463ff6a14fed9e0d81b_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122858",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -368,7 +486,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/cephcsi-rhel9@sha256:0f1dac21b9e2af11386bdb3ef79ad62fbea598ccd6d7268ce048b9c5aab09869_amd64",
+"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/odf-cli-rhel9@sha256:f7d6b9c61c5b287d3a68ed5eff2fc6e4d974b88b0bd968c7b10b5247d23f9cf0_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122857",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -379,7 +497,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122850: registry.redhat.io/odf4/odf-cli-rhel9@sha256:235e4555e40b9e0f79a48000f066fd45e4ccbeda8929a5e9f722abdf31dad2e1_s390x",
+"titulo": "RHSA-2026:122850: registry.redhat.io/odf4/cephcsi-rhel9@sha256:835cf767cd40efa0a00d4c7ac119f366497b8bd4f5016b4fc19063cec75f1a85_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122850",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -401,7 +519,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/odf-cli-rhel9@sha256:d0adfa2fa7ca3c2c6f1eb1831ead44409af53d7132336a3d43e40844ddb84a68_arm64",
+"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/cephcsi-rhel9@sha256:a8e7cac942a7a3ad8d9078025892bbbd8175cfce78e76916e9dd40c72e79771e_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122814",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -442,7 +560,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122505: openshift-serverless-1/logic-rhel9-operator@sha256:b23d6043777f8daf9eb603067686f102e731a8ebb2b0999f0cccbd1deeddddc7_amd64",
+"titulo": "RHSA-2026:122505: openshift-serverless-1/logic-rhel9-operator@sha256:d74d8bc2c2d9a8e514b4372e652c74728aad63915ff19fb60c3edb339efc1823_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122505",
 "fecha": "2026-12-23",
 "resumen": "",
@@ -450,6 +568,17 @@
 "cves": [
 "CVE-2026-133354",
 "CVE-2026-152213"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:122504: rclone",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:122504",
+"fecha": "2026-12-23",
+"resumen": "",
+"nivel": "Media",
+"cves": [
+"CVE-2026-128086"
 ]
 },
 {
@@ -466,7 +595,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122500: registry.redhat.io/cert-manager/cert-manager-operator-rhel9@sha256:fa8171895deb2955a7b6094100bc57a9332c592874ea5c2c4548aed8a6b858d2_amd64",
+"titulo": "RHSA-2026:122500: registry.redhat.io/cert-manager/cert-manager-operator-rhel9@sha256:c86f7bdde9f720adf83b47649014d5d1893da23bf697d86fe363f219f1184bbf_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122500",
 "fecha": "2026-12-23",
 "resumen": "",
@@ -500,7 +629,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122208: kpatch-patch-6_12_0-211_49_1",
+"titulo": "RHSA-2026:122208: kpatch-patch-6_12_0-211_78_1",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122208",
 "fecha": "2026-12-23",
 "resumen": "",
@@ -522,7 +651,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122206: kpatch-patch-5_14_0-284_204_1",
+"titulo": "RHSA-2026:122206: kpatch-patch-5_14_0-284_148_1",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122206",
 "fecha": "2026-12-23",
 "resumen": "",
@@ -566,7 +695,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122202: kpatch-patch-5_14_0-687_69_1",
+"titulo": "RHSA-2026:122202: kpatch-patch-5_14_0-687_10_1",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122202",
 "fecha": "2026-12-23",
 "resumen": "",
@@ -577,7 +706,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122201: kpatch-patch-5_14_0-427_126_1",
+"titulo": "RHSA-2026:122201: kpatch-patch-5_14_0-427_164_1",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122201",
 "fecha": "2026-12-23",
 "resumen": "",
