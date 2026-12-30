@@ -356,7 +356,78 @@ function redLocal(explotadas) {
   addEventListener('hashchange', entra); entra();
 }
 
-const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'api', 'codigo', 'dinamico', 'importar', 'correlador']);
+// Escaneo en la nube: el portal dispara un flujo de GitHub Actions (repo privado) que corre
+// Nmap o Nuclei contra un objetivo AUTORIZADO y guarda el resultado; aquí lo leemos con el token.
+const REPO_MOTOR = 'AndMar08/portal-motor-escaneo';
+function nube(explotadas) {
+  const kev = new Set(explotadas.map(f => f.id));
+  const repoMotor = () => guarda.lee('repo-motor') || REPO_MOTOR;
+  const api = () => `https://api.github.com/repos/${repoMotor()}`;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const estado = () => { const t = guarda.lee('gh-token-motor');
+    $('nu-estado').innerHTML = `<p class="est ${t ? 'si' : ''}">${t ? 'GitHub (repositorio privado del motor): conectado en este navegador' : 'GitHub: sin conectar. Hazlo abajo, en «Conexión con el motor».'}</p><p class="est si">Repositorio del motor: ${esc(repoMotor())}</p>`;
+    $('nu-olvidar').hidden = !t; if (!t) $('nu-con').open = true; if ($('nu-repo')) $('nu-repo').value = repoMotor(); };
+  $('f-nu-token').addEventListener('submit', e => { e.preventDefault();
+    const v = $('nu-token').value.trim(), r = $('nu-repo').value.trim();
+    if (r && !repoOk(r)) return di('res-nu', 'El nombre del repositorio no es válido', 'Debe ser usuario/repositorio, como AndMar08/portal-motor-escaneo.');
+    if (!/^github_pat_\w{20,}$/.test(v)) return di('res-nu', 'Ese código no parece correcto', 'Debe empezar por github_pat_ (token «fine-grained»).');
+    if (!guarda.pon('gh-token-motor', v)) return di('res-nu', 'Tu navegador no dejó guardar el código');
+    if (r) guarda.pon('repo-motor', r);
+    $('nu-token').value = ''; $('nu-con').open = false; $('res-nu').innerHTML = ''; estado(); });
+  $('nu-olvidar').addEventListener('click', () => { guarda.pon('gh-token-motor', ''); estado(); });
+  const P = { auto: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com' };
+  $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value]; });
+  let ocupado = false;
+  $('f-nu').addEventListener('submit', async e => {
+    e.preventDefault(); if (ocupado) return;
+    let obj = $('nu-obj').value.trim(); const her = $('nu-her').value;
+    if (her === 'nuclei') { try { obj = new URL(/^https?:\/\//i.test(obj) ? obj : 'https://' + obj).origin; } catch { return di('res-nu', 'Para Nuclei escribe una dirección web', 'Algo como https://misitio.com.'); } }
+    else { obj = obj.replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); }
+    if (!/^[A-Za-z0-9._:-]+(\/[0-9]{1,3})?$/.test(her === 'nuclei' ? obj.replace(/^https?:\/\//i, '') : obj)) return di('res-nu', 'Objetivo no válido', 'Escribe un dominio, una IP o un rango como 203.0.113.0/28, sin espacios.');
+    if (/^(localhost|127\.|0\.|169\.254\.)/.test(obj.replace(/^https?:\/\//i, ''))) return di('res-nu', 'Ese objetivo no está permitido');
+    if (!$('nu-aut').checked) return di('res-nu', 'Falta confirmar la autorización', 'Marca la casilla. Solo puedes escanear objetivos tuyos o con permiso por escrito.');
+    const t = guarda.lee('gh-token-motor'); if (!t) { $('nu-con').open = true; return di('res-nu', 'Falta conectar GitHub', 'Sigue los pasos de «Conexión con el motor», aquí abajo.'); }
+    const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
+    const id = 'esc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const envio = her === 'nuclei' ? obj : obj;
+    ocupado = true; $('nu-btn').disabled = true; di('res-nu', 'Enviando el escaneo a la nube…');
+    try {
+      const [s] = await pide(`${api()}/actions/workflows/escanear.yml/dispatches`, { method: 'POST', headers: { ...cab, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main', inputs: { id, objetivo: envio, herramienta: her, autorizado: 'si' } }) });
+      if (s === 401) throw new Aviso('GitHub no reconoce el código. Puede haber caducado: crea otro.');
+      if (s === 403 || s === 404) throw new Aviso('El código no tiene permiso sobre el repositorio del motor, o el repositorio no existe. Revisa los pasos de «Conexión con el motor».');
+      if (s >= 300) throw new Aviso('GitHub rechazó el escaneo. Inténtalo en unos minutos.');
+      di('res-nu', 'Escaneando en la nube…', her === 'nuclei' ? 'Nuclei tarda varios minutos. Deja esta página abierta.' : 'Nmap tarda de 1 a 3 minutos. Deja esta página abierta.');
+      for (let i = 0; i < 60; i++) {
+        await espera(10000);
+        const [c, r] = await pide(`${api()}/contents/resultados/${id}.json?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
+        if (c === 200 && r && r.id === id) return void muestraNube(r, kev);
+      }
+      throw new Aviso('Tardó más de lo normal. El resultado quedará guardado en el repositorio del motor: vuelve a enviar el mismo objetivo más tarde para verlo.');
+    } catch (x) { di('res-nu', 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); } finally { ocupado = false; $('nu-btn').disabled = false; }
+  });
+  estado();
+}
+const marcaKev = (hall, kev) => hall.forEach(h => { if ((h.refs || []).some(c => kev.has(c)) && h.sev !== 'Crítica') { h.sev = 'Crítica'; h.desc = (h.desc || '') + ' Está en la lista de ataques confirmados de CISA.'; } });
+const pintaHall = (hall, titulo, sub) => { const orden = h => Motor.SEV.indexOf(h.sev); hall.sort((a, b) => orden(a) - orden(b));
+  $('res-nu').innerHTML = `<div${hall.some(h => h.sev === 'Alta' || h.sev === 'Crítica') ? ' class="mala"' : ''}><h3>${esc(titulo)}</h3>${sub ? `<p>${sub}</p>` : ''}${hall.slice(0, 80).map(h => `<div class="hall"><span class="sv"><i class="s${Motor.SEV.indexOf(h.sev)}"></i>${esc(h.sev)}</span> <b>${esc(h.titulo)}</b>${h.activo ? ` <code>${esc(h.activo)}</code>` : ''}${h.desc ? `<br>${esc(h.desc)}` : ''}${h.evidencia ? `<details><summary>Ver detalle</summary><pre class="sal">${esc(h.evidencia.slice(0, 3000))}</pre></details>` : ''}</div>`).join('')}</div>`;
+  ofrece('res-nu', hall); };
+function muestraNube(r, kev) {
+  if (r.estado !== 'ok') return di('res-nu', 'El escaneo no se completó', 'La herramienta falló o el objetivo no respondió. Revisa el objetivo e inténtalo otra vez.');
+  try {
+    if (r.formato === 'auto') {
+      const hall = (r.hallazgos || []).map(h => Motor.hallazgo(h.titulo, h.sev, h.donde, h.fuente || 'Escaneo en la nube', { desc: h.desc, evidencia: h.evidencia, reco: h.reco, refs: h.refs }));
+      marcaKev(hall, kev);
+      if (!hall.length) return di('res-nu', 'Escaneo terminado sin hallazgos', `No se detectó nada que reportar en <code>${esc(r.objetivo)}</code>. Recuerda que desde la nube solo se revisa la web (80/443); para puertos internos usa Red local.`);
+      return void pintaHall(hall, `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} en ${r.objetivo}`, 'Escaneo automático desde la nube. Revisa y agrega a tus hallazgos lo que confirmes.');
+    }
+    if (String(r.formato || '').startsWith('nmap')) { const x = leeNmap(r.crudo || '', kev); $('res-nu').innerHTML = informeLocal(x); ofrece('res-nu', hallNmap(x, kev)); return; }
+    const im = Motor.importa(r.crudo || ''), hall = im.hallazgos || [];
+    marcaKev(hall, kev);
+    pintaHall(hall, hall.length ? `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} (${im.nombre})` : 'Sin hallazgos', `Objetivo: ${esc(r.objetivo)}.`);
+  } catch { di('res-nu', 'No se pudo leer el resultado', 'El formato no se reconoció.'); }
+}
+
+const HERR = new Set(['probar-url', 'sandbox', 'web', 'equipo', 'red', 'local', 'nube', 'api', 'codigo', 'dinamico', 'importar', 'correlador']);
 const VISTAS = [...document.querySelectorAll('main>section')].map(s => s.id);
 function ruta() {
   const id = location.hash.slice(1), v = id === 'criticas' ? 'vulnerabilidades' : VISTAS.includes(id) ? id : 'panel';
@@ -407,6 +478,7 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   validador(lista, analisis);
   escaneos(k);
   redLocal(k);
+  nube(k);
   sandbox(p, analisis);
   avisosFabricantes(p, fab);
   alertas(p, fab);
