@@ -1,7 +1,7 @@
 {
 "actualizado": "2026-12-30T06:13:03Z",
 "repo": "AndMar08/portal-ciberseguridad",
-"sandbox": false,
+"sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
