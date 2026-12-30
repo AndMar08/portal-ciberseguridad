@@ -56,13 +56,15 @@
   <p>Elige qué quieres revisar. Trabaja solo con sistemas tuyos o con autorización por escrito.</p>
   <details class="guia"><summary>¿En qué orden se usa en una consultoría?</summary>
   <ol class="pasos">
-    <li><b>Reconoce.</b> En <a href="#comandos">Comandos</a>, fase 1 y 2, averigua dominios, subdominios, puertos y versiones. Anótalos.</li>
+    <li><b>Define el alcance.</b> En <a href="#comandos">Comandos</a>, elige el tipo de prueba: <b>caja negra</b> (no conoces nada), <b>caja gris</b> (acceso parcial) o <b>caja blanca</b> (acceso total). El portal ajusta qué comandos te ofrece.</li>
+    <li><b>Reconoce.</b> Con el objetivo escrito, el portal arma los comandos de las fases 1 y 2 (dominios, subdominios, puertos y versiones). Anótalos.</li>
     <li><b>Mira el panorama.</b> <a href="#web">Portales web</a>, <a href="#equipo">Equipo público</a> y <a href="#red">Red pública</a> te dan una primera foto desde la nube, sin instalar nada.</li>
     <li><b>Entra en detalle.</b> Usa los comandos (fases 3 a 10) en tu Kali para probar cada servicio, y <a href="#codigo">Código estático</a>, <a href="#api">APIs</a> y <a href="#dinamico">Código dinámico</a> si tienes el código o la app.</li>
     <li><b>En tu red interna.</b> <a href="#local">Red local</a> descubre equipos con PowerShell, sin instalar nada.</li>
     <li><b>Reúne todo.</b> Guarda cada cosa en <a href="#hallazgos">Mis hallazgos</a>, a mano o con <a href="#importar">Importar</a> (Nmap, Nessus, Burp, ZAP…).</li>
     <li><b>Entrega.</b> En <a href="#informe">Informe</a> sale el documento con tu nombre, listo para editar y descargar.</li>
   </ol>
+  <p class="nota">Si el objetivo tiene WAF, firewall o IDS, marca la casilla en Comandos y verás variantes más lentas y discretas, y un aviso de dónde un EDR/XDR puede bloquear o alertar. El portal no evade defensas: te dice qué puede fallar y por qué.</p>
   <p class="nota">Todo lo que marques como hallazgo y el informe se guardan solo en tu navegador, no en GitHub. Descarga una copia a menudo.</p></details>
   <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#dinamico"><b>Código dinámico</b><span>Prueba con ZAP una aplicación tuya en marcha y carga el resultado.</span><small>Se ejecuta en el GitHub de ese proyecto</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
   <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Red local</b><span>Descubre equipos, puertos y cabeceras con PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
@@ -106,9 +108,14 @@
   <table class="stack"><thead><tr><th scope="col">Herramienta</th><th scope="col">Archivo que debes exportar</th></tr></thead><tbody><tr><td data-l="Herramienta"><div>Script de red local</div></td><td data-l="Archivo"><div>portal-red.json</div></td></tr><tr><td data-l="Herramienta"><div>Nmap</div></td><td data-l="Archivo"><div>XML, con la opción -oX</div></td></tr><tr><td data-l="Herramienta"><div>Nessus</div></td><td data-l="Archivo"><div>.nessus</div></td></tr><tr><td data-l="Herramienta"><div>Burp Suite Professional</div></td><td data-l="Archivo"><div>XML de Issues</div></td></tr><tr><td data-l="Herramienta"><div>ZAP</div></td><td data-l="Archivo"><div>JSON o XML</div></td></tr><tr><td data-l="Herramienta"><div>OpenVAS / Greenbone</div></td><td data-l="Archivo"><div>XML</div></td></tr><tr><td data-l="Herramienta"><div>Nuclei</div></td><td data-l="Archivo"><div>JSON o JSONL</div></td></tr><tr><td data-l="Herramienta"><div>Semgrep, CodeQL y otros</div></td><td data-l="Archivo"><div>SARIF</div></td></tr></tbody></table>
 </section>
 <section class="band" id="comandos" hidden>
-  <h1>Biblioteca de comandos</h1>
-  <p>Comandos de reconocimiento y validación, ordenados por fase. Cópialos y ejecútalos en tu equipo (por ejemplo Kali). Cambia <code>OBJETIVO</code> por tu dominio o IP.</p>
-  <p class="nota">Pruebas ofensivas: úsalos solo sobre sistemas tuyos o con autorización por escrito. Algunos (fuerza bruta, enumeración, métodos) pueden afectar el servicio o quedar registrados.</p>
+  <h1>Comandos de la prueba</h1>
+  <p>Elige el tipo de prueba y escribe el objetivo. El portal arma los comandos listos para tu equipo (por ejemplo Kali) y te muestra solo los que aplican.</p>
+  <p class="nota">Pruebas ofensivas: úsalos solo sobre sistemas tuyos o con autorización por escrito. Algunos pueden afectar el servicio o quedar registrados. El portal no evade defensas; solo te avisa qué puede fallar.</p>
+  <form id="f-gen" class="gen">
+    <fieldset><legend>Tipo de prueba</legend><div id="g-cajas" class="radios"></div><p id="g-caja-desc" class="nota"></p></fieldset>
+    <label for="g-obj">Objetivo (dominio o IP)<input id="g-obj" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="misitio.com o 203.0.113.10"></label>
+    <div class="check"><input id="g-waf" type="checkbox"><label for="g-waf">Hay WAF, firewall o IDS: muéstrame las variantes más lentas y discretas</label></div>
+  </form>
   <div class="filtros"><label for="q-cmd">Buscar<input id="q-cmd" type="search" placeholder="Palabra, herramienta o fase"></label></div>
   <div id="t-cmd"><p>Cargando comandos…</p></div>
 </section>
