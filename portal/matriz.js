@@ -139,7 +139,7 @@
   function cargaXLSX() {
     if (window.XLSX) return Promise.resolve(window.XLSX);
     if (cargando) return cargando;
-    cargando = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'lib/xlsx.mini.min.js?v=d1230b'; s.onload = () => ok(window.XLSX); s.onerror = () => mal(new Error('No se pudo cargar el generador de Excel.')); document.head.appendChild(s); });
+    cargando = new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'lib/xlsx.mini.min.js?v=d1230c'; s.onload = () => ok(window.XLSX); s.onerror = () => mal(new Error('No se pudo cargar el generador de Excel.')); document.head.appendChild(s); });
     return cargando;
   }
   const E = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
