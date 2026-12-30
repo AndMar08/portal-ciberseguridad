@@ -1,5 +1,20 @@
 [
 {
+"url": "https://sucrsalpsnsvrl.netlify.app/",
+"fecha": "2026-12-30T15:54:44Z",
+"veredicto": "sin_deteccion",
+"urlscan": {
+"malicioso": false,
+"puntaje": 0,
+"titulo": "Site not found",
+"ip": "2a05:d014:58f:6200::258",
+"pais": "DE",
+"final": "https://sucrsalpsnsvrl.netlify.app/",
+"informe": "https://urlscan.io/result/01a2c7a9-3582-743d-b592-dfcff203f135/"
+},
+"virustotal": null
+},
+{
 "url": "http://example.com",
 "fecha": "2026-12-30T15:42:38Z",
 "veredicto": "sin_deteccion",
