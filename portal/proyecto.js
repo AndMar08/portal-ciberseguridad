@@ -1,7 +1,10 @@
 // Hallazgos, herramientas e informe. Los datos del proyecto viven solo en localStorage de este navegador.
 const ESTADOS = ['Por confirmar', 'Confirmado', 'Falso positivo', 'Corregido'];
-const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
+const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['perfil', 'Perfil del autor (opcional)', 1], ['contacto', 'Contacto del autor (opcional)', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
 const nuevoId = () => crypto.randomUUID();
+// Los datos del autor se recuerdan para el siguiente proyecto, solo en este navegador
+const DE_AUTOR = ['autor', 'perfil', 'contacto'];
+const autorDe = (d, k) => d[k] ?? (guarda.lee('autor-' + k) || (k === 'autor' ? MARCA.nombre : ''));
 const vacio = nombre => ({ id: nuevoId(), nombre, creado: new Date().toISOString(), datos: {}, hallazgos: [] });
 let P;
 {
@@ -51,7 +54,7 @@ function pintaResumen() {
 }
 function pintaForm() {
   const d = pro().datos;
-  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${k === 'resumen' || k === 'metodo' ? 'Si lo dejas vacío, se redacta con los datos de tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
+  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(DE_AUTOR.includes(k) ? autorDe(d, k) : d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${k === 'resumen' || k === 'metodo' ? 'Si lo dejas vacío, se redacta con los datos de tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
 }
 function resumenAuto(l) {
   if (!l.length) return 'No hay hallazgos registrados.'; const c = s => l.filter(h => h.sev === s).length, top = orden(l).slice(0, 3).map(h => h.titulo);
@@ -65,19 +68,19 @@ function metodoAuto(l) {
 }
 function cuerpoInforme() {
   const p = pro(), d = p.datos, l = orden(activos()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
-  return `<h1>Informe de análisis de vulnerabilidades</h1><p><b>${esc(p.nombre)}</b></p><table><tbody>${[['Cliente o entidad', d.cliente], ['Autor', d.autor], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })]].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+  return `<h1>Informe de análisis de vulnerabilidades</h1><p><b>${esc(p.nombre)}</b></p><table><tbody>${[['Cliente o entidad', d.cliente], ['Autor', autorDe(d, 'autor')], ['Perfil', autorDe(d, 'perfil')], ['Contacto', autorDe(d, 'contacto')], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })]].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
 <h2>Resumen ejecutivo</h2>${parr(d.resumen || resumenAuto(l))}
 <table><thead><tr>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr>${Motor.SEV.map(s => `<td>${l.filter(h => h.sev === s).length}</td>`).join('')}</tr></tbody></table>
 ${bloque('Alcance', d.alcance)}${bloque('Metodología', d.metodo || metodoAuto(l))}
 ${l.length ? `<h2>Lista de hallazgos</h2><table><thead><tr><th>N.º</th><th>Hallazgo</th><th>Severidad</th><th>Estado</th></tr></thead><tbody>${l.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}<br>${esc(h.activo)}</td><td>${esc(h.sev)}</td><td>${esc(h.estado)}</td></tr>`).join('')}</tbody></table>
 <h2>Detalle</h2>${l.map((h, i) => `<h3>${i + 1}. ${esc(h.titulo)}</h3><p><b>Severidad:</b> ${esc(h.sev)}. <b>Estado:</b> ${esc(h.estado)}.<br><b>Dónde:</b> ${esc(h.activo)}<br><b>Origen:</b> ${esc(h.origen)}</p>${parr(h.desc)}${h.evidencia ? `<p><b>Evidencia</b></p><pre>${esc(h.evidencia)}</pre>` : ''}${h.reco ? `<p><b>Recomendación</b></p>${parr(h.reco)}` : ''}${h.refs.length ? `<p><b>Referencias:</b> ${refs(h)}</p>` : ''}`).join('')}` : ''}
-${bloque('Conclusiones y próximos pasos', d.conclusiones)}<h2>Límites</h2><p>Este informe refleja el estado de los sistemas en las fechas indicadas y dentro del alcance autorizado. La ausencia de un hallazgo no demuestra que no exista una falla.</p>`;
+${bloque('Conclusiones y próximos pasos', d.conclusiones)}<h2>Límites</h2><p>Este informe refleja el estado de los sistemas en las fechas indicadas y dentro del alcance autorizado. La ausencia de un hallazgo no demuestra que no exista una falla.</p><p class="firma">${esc([autorDe(d, 'autor'), MARCA.linea].filter(Boolean).join(' · '))}</p>`;
 }
 function pintaVista() { if (!$('informe').hidden) $('in-vista').innerHTML = cuerpoInforme(); }
 function pintaTodo() { $('pr-sel').innerHTML = P.lista.map(x => `<option value="${esc(x.id)}"${x.id === P.actual ? ' selected' : ''}>${esc(x.nombre)}</option>`).join(''); pintaResumen(); pintaLista(); pintaForm(); pintaVista(); }
 const baja = (nombre, tipo, partes) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(partes, { type: tipo })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
 const archivo = () => sinAcento(pro().nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'proyecto';
-const documento = word => `<!DOCTYPE html><html lang="es"${word ? ' xmlns:w="urn:schemas-microsoft-com:office:word"' : ''}><head><meta charset="utf-8"><title>${esc(pro().nombre)}</title><style>body{font:11pt/1.5 Calibri,Arial,sans-serif;color:#111;max-width:800px;margin:auto;padding:24px}h1{font-size:24pt}h2{font-size:16pt;margin-top:22pt}h3{font-size:12.5pt;margin-top:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;background:#f1f3f4;padding:8px;font-size:9pt}</style></head><body>${cuerpoInforme()}</body></html>`;
+const documento = word => `<!DOCTYPE html><html lang="es"${word ? ' xmlns:w="urn:schemas-microsoft-com:office:word"' : ''}><head><meta charset="utf-8"><title>${esc(pro().nombre)}</title><style>body{font:11pt/1.5 Calibri,Arial,sans-serif;color:#111;max-width:800px;margin:auto;padding:24px}h1{font-size:24pt;border-top:4.5pt solid ${MARCA.color};padding-top:12pt}.firma{color:#4a5157;font-size:9pt;margin-top:24pt}h2{font-size:16pt;margin-top:22pt}h3{font-size:12.5pt;margin-top:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;background:#f1f3f4;padding:8px;font-size:9pt}</style></head><body>${cuerpoInforme()}</body></html>`;
 
 ['ha-q', 'ha-sev', 'ha-est'].forEach(i => $(i).addEventListener('input', () => { tope = 50; pintaLista(); }));
 $('ha-mas').addEventListener('click', () => { const h = { ...Motor.hallazgo('Hallazgo nuevo', 'Media', '', 'Manual'), id: nuevoId(), estado: 'Confirmado', fecha: new Date().toISOString() }; pro().hallazgos.push(h); salva(); $('ha-q').value = $('ha-sev').value = $('ha-est').value = ''; tope = 1e4; pintaTodo(); tope = 50; const d = document.querySelector(`.ha[data-id="${h.id}"]`); d.open = true; d.scrollIntoView({ block: 'center' }); });
@@ -90,7 +93,7 @@ $('pr-abre').addEventListener('change', async e => { const f = e.target.files[0]
   P.lista.push(p); P.actual = p.id; if (salva()) aviso('Copia abierta.'); pintaTodo(); } catch { aviso('Ese archivo no es una copia de este portal.'); } });
 let seguro = 0;
 $('pr-borra').addEventListener('click', () => { const b = $('pr-borra'); if (Date.now() - seguro > 6000) { seguro = Date.now(); b.textContent = 'Pulsa otra vez para borrar'; setTimeout(() => { b.textContent = 'Borrar proyecto'; }, 6000); return; } seguro = 0; b.textContent = 'Borrar proyecto'; P.lista = P.lista.filter(x => x.id !== P.actual); if (!P.lista.length) P.lista.push(vacio('Mi primer proyecto')); P.actual = P.lista[0].id; salva(); aviso('Proyecto borrado.'); pintaTodo(); });
-$('f-in').addEventListener('input', e => { pro().datos[e.target.name] = e.target.value; salva(); pintaVista(); });
+$('f-in').addEventListener('input', e => { pro().datos[e.target.name] = e.target.value; if (DE_AUTOR.includes(e.target.name)) guarda.pon('autor-' + e.target.name, e.target.value); salva(); pintaVista(); });
 $('f-in').addEventListener('submit', e => e.preventDefault());
 $('in-word').addEventListener('click', () => baja(`informe-${archivo()}.doc`, 'application/msword', ['\ufeff', documento(true)]));
 $('in-html').addEventListener('click', () => baja(`informe-${archivo()}.html`, 'text/html', [documento(false)]));

@@ -1,2 +1,5 @@
 __pycache__/
 *.tmp
+portal/data/uploads/
+*.docx
+cookies.txt

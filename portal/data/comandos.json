@@ -1,0 +1,106 @@
+{
+  "nota": "Objetivos cambiados por OBJETIVO. Úsalos solo sobre sistemas tuyos o con autorización por escrito. Se ejecutan en tu equipo (por ejemplo Kali), no dentro de esta página.",
+  "fases": [
+    {
+      "fase": "1. Reconocimiento y OSINT",
+      "idea": "Primero, sin tocar el objetivo de más: qué dominios, subdominios y servicios tiene.",
+      "comandos": [
+        {"t": "Subdominios (Sublist3r)", "c": "sublist3r -d OBJETIVO", "para": "Busca subdominios del dominio.", "leer": "Cada subdominio es una puerta más que revisar. Anótalos para las siguientes fases."},
+        {"t": "Subdominios avanzado (Amass)", "c": "amass enum -d OBJETIVO", "para": "Enumeración de dominios más completa.", "leer": "Da más resultados que Sublist3r, pero tarda. Descarta los que no sean del alcance."},
+        {"t": "Enumeración DNS (DNSRecon)", "c": "dnsrecon -d OBJETIVO", "para": "Registros DNS del dominio.", "leer": "Fíjate en registros MX, TXT (SPF/DMARC) y en transferencias de zona permitidas."},
+        {"t": "OSINT de dominio y correos (theHarvester)", "c": "theHarvester -d OBJETIVO -b all", "para": "Correos, hosts y nombres públicos.", "leer": "Los correos sirven para entender la organización. No los uses para ataques sin permiso."}
+      ]
+    },
+    {
+      "fase": "2. Puertos y servicios (Nmap)",
+      "idea": "Qué puertos están abiertos y qué programa y versión corre en cada uno.",
+      "comandos": [
+        {"t": "Servicios y versiones", "c": "nmap -sV -sC OBJETIVO", "para": "Detecta servicios, versiones y scripts básicos.", "leer": "La columna VERSION es clave: con el programa y su versión buscas fallas conocidas. Pégalas luego en el panel."},
+        {"t": "Todos los puertos", "c": "nmap -p- OBJETIVO", "para": "Revisa los 65.535 puertos TCP.", "leer": "Tarda más. Un puerto alto y raro abierto suele ser lo más interesante."},
+        {"t": "Escaneo agresivo", "c": "nmap -A OBJETIVO", "para": "Versiones, sistema operativo y rutas, todo junto.", "leer": "Cómodo para una primera foto. Es ruidoso: un WAF o IDS lo puede notar."},
+        {"t": "Fallas con scripts NSE", "c": "nmap --script vuln OBJETIVO", "para": "Prueba scripts orientados a vulnerabilidades.", "leer": "Lo que marque como VULNERABLE es un candidato a hallazgo; confírmalo antes de reportarlo."},
+        {"t": "Cifrados SSL/TLS", "c": "nmap --script ssl-enum-ciphers -p 443,4443,8443 OBJETIVO", "para": "Lista los cifrados que acepta HTTPS.", "leer": "Cifrados viejos (SSLv3, TLS 1.0, RC4) son hallazgo. Nmap les pone una nota de riesgo."},
+        {"t": "Métodos HTTP", "c": "nmap --script http-methods -p 443 OBJETIVO", "para": "Métodos que permite el servidor web.", "leer": "PUT, DELETE o TRACE habilitados pueden ser un problema."}
+      ]
+    },
+    {
+      "fase": "3. Identificación tecnológica",
+      "idea": "Qué tecnología, framework y defensas usa el sitio.",
+      "comandos": [
+        {"t": "Tecnologías web (WhatWeb)", "c": "whatweb https://OBJETIVO", "para": "Identifica framework, servidor y librerías.", "leer": "Apunta producto y versión: con eso buscas fallas conocidas en el panel."},
+        {"t": "Detectar WAF (wafw00f)", "c": "wafw00f https://OBJETIVO", "para": "Dice si hay un firewall web delante.", "leer": "Si hay WAF, tus pruebas pueden salir bloqueadas o falsear resultados. Tenlo en cuenta."},
+        {"t": "Configuración SSL/TLS (sslscan)", "c": "sslscan OBJETIVO", "para": "Analiza el HTTPS del sitio.", "leer": "Busca protocolos viejos y certificados vencidos o débiles."},
+        {"t": "Análisis TLS a fondo (testssl.sh)", "c": "testssl.sh https://OBJETIVO", "para": "Revisión detallada de HTTPS.", "leer": "Marca en rojo lo inseguro. Cada línea roja puede ser un hallazgo de severidad baja o media."}
+      ]
+    },
+    {
+      "fase": "4. Enumeración web",
+      "idea": "Rutas, carpetas y archivos que el sitio no enseña a simple vista.",
+      "comandos": [
+        {"t": "Dirsearch", "c": "dirsearch -u https://OBJETIVO -k", "para": "Busca rutas y archivos ocultos.", "leer": "Respuestas 200 o 403 a rutas como /admin o /backup son interesantes. 404 es normal."},
+        {"t": "FFUF", "c": "ffuf -u https://OBJETIVO/FUZZ -w /usr/share/wordlists/dirb/common.txt", "para": "Fuzzing de rutas con un diccionario.", "leer": "FUZZ es donde prueba cada palabra. Filtra por tamaño o código para quitar ruido."},
+        {"t": "Gobuster", "c": "gobuster dir -u https://OBJETIVO -w /usr/share/wordlists/dirb/common.txt -k", "para": "Enumeración de directorios.", "leer": "Similar a Dirsearch. Compara resultados entre herramientas."},
+        {"t": "Feroxbuster", "c": "feroxbuster -u https://OBJETIVO -k", "para": "Fuzzing que entra en las carpetas que encuentra.", "leer": "Al ser recursivo encuentra rutas anidadas, pero genera más tráfico."}
+      ]
+    },
+    {
+      "fase": "5. Pruebas HTTP y APIs (curl)",
+      "idea": "Hablar directo con el servidor para ver cómo responde.",
+      "comandos": [
+        {"t": "Ver cabeceras", "c": "curl -k -I https://OBJETIVO", "para": "Muestra solo los encabezados HTTP.", "leer": "Faltan cabeceras de seguridad (CSP, X-Content-Type-Options, HSTS)? Es hallazgo. El Server revela versión?"},
+        {"t": "Respuesta completa", "c": "curl -k -i https://OBJETIVO", "para": "Cabeceras y contenido juntos.", "leer": "Útil para ver errores que filtran rutas internas o datos."},
+        {"t": "Consultar un endpoint de API", "c": "curl -k \"https://OBJETIVO/api/recurso?id=1\"", "para": "Pide un dato a la API por su identificador.", "leer": "Si devuelve datos de otro usuario al cambiar el id, hay un acceso indebido (IDOR)."},
+        {"t": "Probar identificadores seguidos", "c": "for i in $(seq 1 20); do curl -k -s \"https://OBJETIVO/api/recurso?id=$i\"; done", "para": "Pide varios registros en fila.", "leer": "Si puedes leer registros que no son tuyos, es una fuga de datos. Hazlo solo con permiso y sin descargar datos reales."},
+        {"t": "Probar valores inválidos", "c": "curl -k -i \"https://OBJETIVO/api/recurso?id=abc\"", "para": "Envía un valor que no debería aceptar.", "leer": "Un error del servidor (500) o un volcado de la base indica mala validación."}
+      ]
+    },
+    {
+      "fase": "6. Autenticación",
+      "idea": "Cómo se comporta el login y si resiste abusos. Solo con autorización.",
+      "comandos": [
+        {"t": "Login de API (JSON)", "c": "curl -k -X POST https://OBJETIVO/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"usuario@ejemplo.com\",\"password\":\"clave\"}'", "para": "Prueba el inicio de sesión de la API.", "leer": "Mira el código y el mensaje: distinguir 'usuario no existe' de 'clave mala' ya filtra información."},
+        {"t": "Intentos repetidos de login", "c": "for i in $(seq 1 20); do curl -k -s -X POST https://OBJETIVO/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"usuario@ejemplo.com\",\"password\":\"clave\"}'; done", "para": "Comprueba si frena la fuerza bruta.", "leer": "Si tras muchos intentos nunca bloquea ni demora, falta control anti fuerza bruta. Es hallazgo."},
+        {"t": "Fuerza bruta de login (Hydra)", "c": "hydra -l usuario@ejemplo.com -p clave OBJETIVO https-post-form '/api/auth/login:{\"email\":\"^USER^\",\"password\":\"^PASS^\"}:F=UNAUTHORIZED:H=Content-Type\\: application/json' -V", "para": "Prueba muchas claves contra el login.", "leer": "Sirve para demostrar que no hay bloqueo. Úsalo solo con permiso explícito y, mejor, con usuarios de prueba."}
+      ]
+    },
+    {
+      "fase": "7. Cabeceras y bypass",
+      "idea": "Trucos con cabeceras para saltarse restricciones.",
+      "comandos": [
+        {"t": "Host Header falso", "c": "curl -k -I -H \"Host: evil.com\" https://OBJETIVO", "para": "Prueba si el servidor confía en el Host.", "leer": "Si responde o redirige usando evil.com, puede haber envenenamiento de Host."},
+        {"t": "X-Forwarded-For", "c": "curl -k -I -H \"X-Forwarded-For: 127.0.0.1\" https://OBJETIVO", "para": "Simula venir de una IP interna.", "leer": "Si cambia el acceso o salta un filtro por IP, es un control débil."},
+        {"t": "Acceso a /admin por cabecera", "c": "curl -k -I -H \"X-Original-URL: /admin\" https://OBJETIVO", "para": "Intenta llegar a una ruta restringida.", "leer": "Si una ruta bloqueada se abre con esta cabecera, el control está mal puesto."},
+        {"t": "Saltar con codificación de ruta", "c": "curl -k -I https://OBJETIVO/%2e/admin", "para": "Prueba rutas con caracteres codificados.", "leer": "Si una ruta protegida responde 200 así, hay un bypass de normalización."}
+      ]
+    },
+    {
+      "fase": "8. Métodos HTTP",
+      "idea": "Qué verbos acepta el servidor además de GET.",
+      "comandos": [
+        {"t": "OPTIONS", "c": "curl -k -X OPTIONS -i https://OBJETIVO", "para": "Pregunta qué métodos permite.", "leer": "La cabecera Allow lista los métodos. PUT o DELETE ahí ya es para revisar."},
+        {"t": "TRACE", "c": "curl -k -X TRACE -i https://OBJETIVO", "para": "Prueba el método TRACE.", "leer": "Si responde, puede exponer datos de la petición (Cross-Site Tracing)."},
+        {"t": "PUT", "c": "curl -k -X PUT -i https://OBJETIVO", "para": "Intenta el método PUT.", "leer": "Si acepta subir contenido, es grave. No subas archivos reales en una prueba."}
+      ]
+    },
+    {
+      "fase": "9. Archivos sensibles",
+      "idea": "Archivos que nunca deberían estar publicados.",
+      "comandos": [
+        {"t": "Repositorio Git expuesto", "c": "curl -k https://OBJETIVO/.git/HEAD", "para": "Comprueba si el código fuente está accesible.", "leer": "Si devuelve 'ref: refs/...', el .git está expuesto y se puede descargar el código. Hallazgo alto."},
+        {"t": "Variables de entorno (.env)", "c": "curl -k -I https://OBJETIVO/.env", "para": "Busca el archivo de configuración.", "leer": "Un 200 aquí suele significar claves y contraseñas expuestas. No copies su contenido al informe; descríbelo."},
+        {"t": "Dependencias (package.json)", "c": "curl -k -I https://OBJETIVO/package.json", "para": "Prueba si se ven las dependencias.", "leer": "Revela librerías y versiones, útiles para buscar fallas conocidas."},
+        {"t": "Config de WordPress", "c": "curl -k -I https://OBJETIVO/wp-config.php", "para": "Comprueba exposición de la config.", "leer": "Si se descarga, expone la base de datos. Muy grave."}
+      ]
+    },
+    {
+      "fase": "10. JWT y evidencias",
+      "idea": "Revisar tokens y guardar pruebas de todo lo encontrado.",
+      "comandos": [
+        {"t": "Leer un token JWT", "c": "echo 'TOKEN_JWT' | cut -d '.' -f2 | base64 -d", "para": "Muestra el contenido del token.", "leer": "Revisa si guarda datos sensibles o roles editables. Un 'alg: none' es una falla grave."},
+        {"t": "Capturas de muchas URLs (EyeWitness)", "c": "eyewitness --web -f urls.txt", "para": "Toma una captura de cada sitio de la lista.", "leer": "Sirve como evidencia visual para el informe."},
+        {"t": "Guardar la salida de un comando", "c": "mi_comando | tee evidencia.txt", "para": "Muestra y guarda a la vez el resultado.", "leer": "Guarda la evidencia con fecha. La necesitas para sustentar cada hallazgo."},
+        {"t": "Grabar la sesión de terminal", "c": "script evidencia_terminal.txt", "para": "Graba todo lo que hagas en la terminal.", "leer": "Escribe 'exit' para parar. Queda el registro completo de la prueba."}
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Portal de ciberseguridad</title>
+<title>Andrés Martínez · Portal de ciberseguridad</title>
 <meta name="claude:search" content="Panel de ciberseguridad en español con las vulnerabilidades que se están explotando, CVE críticos nuevos, un probador de URL, un sandbox, escaneo de sitios web, equipos y redes públicas, alertas por tecnología y listas negras. Cada función tiene su sección y su botón. Aspecto de sala de control en acero, negro y rojo. También: dashboard SOC, threat intelligence, monitor de CVE.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header><b>Portal de ciberseguridad</b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
+<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#fabricantes">Fabricantes</a><a href="#alertas">Alertas</a><a href="#listas">Listas negras</a><a href="#estado">Estado</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
@@ -54,6 +54,16 @@
 <section class="band acero lleno" id="analizar" hidden>
   <h1>Analizar</h1>
   <p>Elige qué quieres revisar. Trabaja solo con sistemas tuyos o con autorización por escrito.</p>
+  <details class="guia"><summary>¿En qué orden se usa en una consultoría?</summary>
+  <ol class="pasos">
+    <li><b>Reconoce.</b> En <a href="#comandos">Comandos</a>, fase 1 y 2, averigua dominios, subdominios, puertos y versiones. Anótalos.</li>
+    <li><b>Mira el panorama.</b> <a href="#web">Portales web</a>, <a href="#equipo">Equipo público</a> y <a href="#red">Red pública</a> te dan una primera foto desde la nube, sin instalar nada.</li>
+    <li><b>Entra en detalle.</b> Usa los comandos (fases 3 a 10) en tu Kali para probar cada servicio, y <a href="#codigo">Código estático</a>, <a href="#api">APIs</a> y <a href="#dinamico">Código dinámico</a> si tienes el código o la app.</li>
+    <li><b>En tu red interna.</b> <a href="#local">Red local</a> descubre equipos con PowerShell, sin instalar nada.</li>
+    <li><b>Reúne todo.</b> Guarda cada cosa en <a href="#hallazgos">Mis hallazgos</a>, a mano o con <a href="#importar">Importar</a> (Nmap, Nessus, Burp, ZAP…).</li>
+    <li><b>Entrega.</b> En <a href="#informe">Informe</a> sale el documento con tu nombre, listo para editar y descargar.</li>
+  </ol>
+  <p class="nota">Todo lo que marques como hallazgo y el informe se guardan solo en tu navegador, no en GitHub. Descarga una copia a menudo.</p></details>
   <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#dinamico"><b>Código dinámico</b><span>Prueba con ZAP una aplicación tuya en marcha y carga el resultado.</span><small>Se ejecuta en el GitHub de ese proyecto</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
   <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Red local</b><span>Descubre equipos, puertos y cabeceras con PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
   <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
@@ -94,6 +104,13 @@
   <label class="archivo" for="im-archivo">Elegir archivos<input id="im-archivo" type="file" multiple></label>
   <div id="res-im" class="caja" aria-live="polite"></div>
   <table class="stack"><thead><tr><th scope="col">Herramienta</th><th scope="col">Archivo que debes exportar</th></tr></thead><tbody><tr><td data-l="Herramienta"><div>Script de red local</div></td><td data-l="Archivo"><div>portal-red.json</div></td></tr><tr><td data-l="Herramienta"><div>Nmap</div></td><td data-l="Archivo"><div>XML, con la opción -oX</div></td></tr><tr><td data-l="Herramienta"><div>Nessus</div></td><td data-l="Archivo"><div>.nessus</div></td></tr><tr><td data-l="Herramienta"><div>Burp Suite Professional</div></td><td data-l="Archivo"><div>XML de Issues</div></td></tr><tr><td data-l="Herramienta"><div>ZAP</div></td><td data-l="Archivo"><div>JSON o XML</div></td></tr><tr><td data-l="Herramienta"><div>OpenVAS / Greenbone</div></td><td data-l="Archivo"><div>XML</div></td></tr><tr><td data-l="Herramienta"><div>Nuclei</div></td><td data-l="Archivo"><div>JSON o JSONL</div></td></tr><tr><td data-l="Herramienta"><div>Semgrep, CodeQL y otros</div></td><td data-l="Archivo"><div>SARIF</div></td></tr></tbody></table>
+</section>
+<section class="band" id="comandos" hidden>
+  <h1>Biblioteca de comandos</h1>
+  <p>Comandos de reconocimiento y validación, ordenados por fase. Cópialos y ejecútalos en tu equipo (por ejemplo Kali). Cambia <code>OBJETIVO</code> por tu dominio o IP.</p>
+  <p class="nota">Pruebas ofensivas: úsalos solo sobre sistemas tuyos o con autorización por escrito. Algunos (fuerza bruta, enumeración, métodos) pueden afectar el servicio o quedar registrados.</p>
+  <div class="filtros"><label for="q-cmd">Buscar<input id="q-cmd" type="search" placeholder="Palabra, herramienta o fase"></label></div>
+  <div id="t-cmd"><p>Cargando comandos…</p></div>
 </section>
 <section class="band" id="hallazgos" hidden>
   <h1>Hallazgos</h1>
@@ -202,4 +219,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p></footer>
-<script src="motor.js"></script><script src="app.js"></script><script src="proyecto.js"></script></body></html>
+<script src="marca.js"></script><script src="motor.js"></script><script src="app.js"></script><script src="proyecto.js"></script><script src="comandos.js"></script></body></html>
