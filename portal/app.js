@@ -507,7 +507,7 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   $('q-c').addEventListener('input', pc); pc();
   $('s-l').insertAdjacentHTML('beforeend', [...new Set(lista.map(f => f.fuente))].sort().map(s => `<option>${esc(s)}</option>`).join(''));
   const pl = () => { const q = sinAcento(reactiva($('q-l').value)), s = $('s-l').value;
-    tabla($('t-l'), [['URL', f => esc(desactiva(f.url))], ['Tipo', f => `<span class="fijo">${esc(f.tipo)}</span>`], ['Fuente', f => `<span class="fijo">${esc(f.fuente)}</span>`], ['Vista', f => `<span class="fijo">${fecha(f.vista)}</span>`]],
+    tabla($('t-l'), [['URL', f => esc(desactiva(f.url))], ['Tipo', f => `<span class="fijo">${esc(f.tipo)}</span>`], ['Fuente', f => `<span class="fijo">${esc(f.fuente)}</span>`], ['Vista', f => `<span class="fijo">${fecha(f.vista)}</span>`], ['Verificar', f => { let d = ''; try { d = new URL(f.url).hostname; } catch { } return d ? `<a href="https://urlscan.io/search/#${encodeURIComponent('page.domain:' + d)}" target="_blank" rel="noopener">urlscan</a>` : ''; }]],
       lista.filter(f => (!s || f.fuente === s) && (!q || sinAcento(f.url).includes(q))), 'Nada coincide. No aparecer aquí no significa que sea segura.'); };
   ['q-l', 's-l'].forEach(i => $(i).addEventListener('input', pl)); pl();
   const E = { ok: 'Funciona', error: 'No respondió', sin_clave: 'Falta la clave gratuita' };

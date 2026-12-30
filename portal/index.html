@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230h"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230i"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
@@ -175,6 +175,10 @@
   <h1>Correlador de fallas</h1>
   <p>Cruza un producto o una librería con las fallas que el portal ya conoce: lo que está <b>bajo ataque</b> (CISA KEV), los <b>CVE críticos</b> recientes con su probabilidad de ataque, y los <b>avisos de fabricantes</b>. Lo encontrado pasa a tus hallazgos.</p>
   <p class="nota">No es una base completa de CVE como Greenbone: prioriza lo explotado y lo reciente. Que no aparezca algo no descarta que exista. Confirma siempre la versión afectada.</p>
+  <details class="guia"><summary>¿Qué hace y cómo lo pruebo? (ejemplo real)</summary>
+    <p>Lo usas cuando un escaneo te dice <b>qué programa y versión</b> corre en un servicio (por ejemplo, de Nmap: «Fortinet FortiOS» o «Apache httpd 2.4.49»). Escribes ese producto y versión y el portal lo cruza con tres fuentes reales y actualizadas: el catálogo de <b>CISA KEV</b> (lo que está bajo ataque confirmado), los <b>CVE críticos</b> recientes de <b>NVD</b> y su probabilidad de ataque (<b>EPSS</b>).</p>
+    <p><b>Pruébalo:</b> escribe producto <code>Fortinet FortiOS</code> (sin versión) y pulsa Buscar: verás varias CVE marcadas «Bajo ataque activo» que vienen del catálogo de CISA, cada una con su enlace a la ficha oficial. Otros ejemplos reales: <code>GLPI</code>, <code>Cisco IOS</code>, <code>Microsoft Windows</code>. Lo que te sirva, lo agregas a tus hallazgos con un clic.</p>
+  </details>
   <form id="f-cor">
     <fieldset><legend>Qué vas a cruzar</legend><div class="radios">
       <label class="radio"><input type="radio" name="cor" value="prod" checked> Producto o servicio (de Nmap, un banner…)</label>
@@ -239,6 +243,7 @@
 <section class="band" id="informe" hidden>
   <h1>Entregables</h1>
   <p>Tres documentos que se arman con los hallazgos del proyecto elegido. Edita los campos de abajo y descárgalos. Los falsos positivos no entran en el informe.</p>
+  <p class="nota">Si están casi vacíos todavía es porque se llenan con los <b>hallazgos</b> que vas juntando (escaneo web, correlador, Nmap, nube…): no es un error. El plan de pruebas sí se arma solo con escribir el sitio.</p>
   <form id="f-in" class="form2"></form>
   <h2>1. Informe técnico</h2>
   <p class="nota">Metodología, objetivo, alcance, activos evaluados, resumen de resultados, hallazgos con evidencia y recomendaciones.</p>
@@ -327,8 +332,16 @@
 </section>
 <section class="band panel" id="listas" hidden>
 <h1>Listas negras</h1>
-  <p>Phishing y malware vistos en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error.</p>
-  <p class="nota">Fuentes públicas, actualizadas automáticamente cada 6 horas: <b>OpenPhish</b> (phishing), <b>URLhaus</b> y <b>ThreatFox</b> de abuse.ch (malware e indicadores). Se guardan hasta 15.000 URL de los últimos 30 días.</p>
+  <p>URLs de phishing y malware reportadas en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error. El «Estado de las fuentes» de abajo dice cuáles están activas.</p>
+  <details class="guia"><summary>¿De dónde salen y por qué a veces no coinciden con otros buscadores?</summary>
+    <p>Se descargan automáticamente <b>cada 6 horas</b> de feeds públicos, directo de su API oficial (nada inventado):</p>
+    <ul>
+      <li><b>OpenPhish</b> — phishing. Feed: <code>raw.githubusercontent.com/openphish/public_feed</code>. <b>Activo.</b></li>
+      <li><b>URLhaus</b> (abuse.ch) — malware. Necesita una clave gratuita de abuse.ch para activarse.</li>
+      <li><b>ThreatFox</b> (abuse.ch) — indicadores de amenaza. También necesita esa clave gratuita.</li>
+    </ul>
+    <p>Son <b>sitios reportados en una ventana de tiempo</b>: un enlace que fue phishing hoy puede estar caído o retirado mañana, y cada servicio (OpenPhish, urlscan, VirusTotal…) ve cosas distintas según cuándo y quién lo reportó. Por eso una URL puede estar aquí y no en otro buscador, o al revés. Para ver el estado real <b>en vivo</b> de una URL, úsala en el <b>Sandbox</b> (urlscan/VirusTotal). Cada fila de abajo trae un enlace «Verificar» para comprobarla contra urlscan.</p>
+  </details>
   <div class="filtros"><label for="q-l">Buscar<input id="q-l" type="search" placeholder="Dominio o palabra"></label>
   <label for="s-l">Fuente<select id="s-l"><option value="">Todas</option></select></label></div>
   <div id="t-l"></div>
@@ -338,4 +351,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230h"></script><script src="motor.js?v=d1230h"></script><script src="app.js?v=d1230h"></script><script src="proyecto.js?v=d1230h"></script><script src="comandos.js?v=d1230h"></script><script src="panel.js?v=d1230h"></script><script src="matriz.js?v=d1230h"></script><script src="lluvia.js?v=d1230h"></script></body></html>
+<script src="marca.js?v=d1230i"></script><script src="motor.js?v=d1230i"></script><script src="app.js?v=d1230i"></script><script src="proyecto.js?v=d1230i"></script><script src="comandos.js?v=d1230i"></script><script src="panel.js?v=d1230i"></script><script src="matriz.js?v=d1230i"></script><script src="lluvia.js?v=d1230i"></script></body></html>
