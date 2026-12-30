@@ -12,10 +12,11 @@
   let cols = 0, gotas = [], W = 0, H = 0, raf = 0, corriendo = false, ultimo = 0;
   function medir() { W = c.width = innerWidth; H = c.height = innerHeight; cols = Math.ceil(W / PASO); gotas = Array(cols).fill(0).map(() => Math.random() * H / PASO | 0); }
   function dibuja() {
-    g.fillStyle = 'rgba(10,15,10,.09)'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#35d07f'; g.font = '14px monospace';
+    g.fillStyle = 'rgba(10,15,10,.10)'; g.fillRect(0, 0, W, H);
+    g.font = '15px monospace';
     for (let i = 0; i < cols; i++) {
       const t = CH[Math.random() * CH.length | 0], y = gotas[i] * PASO;
+      g.fillStyle = Math.random() > 0.92 ? '#c8ffe0' : '#35d07f'; // cabeza más brillante de vez en cuando
       g.fillText(t, i * PASO, y);
       if (y > H && Math.random() > 0.975) gotas[i] = 0; else gotas[i]++;
     }
