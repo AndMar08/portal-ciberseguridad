@@ -151,11 +151,19 @@
   <div id="ha-lista"></div>
 </section>
 <section class="band" id="informe" hidden>
-  <h1>Informe</h1>
-  <p>Se arma con los hallazgos del proyecto elegido. Edita los textos y descárgalo. Los falsos positivos no se incluyen.</p>
+  <h1>Entregables</h1>
+  <p>Tres documentos que se arman con los hallazgos del proyecto elegido. Edita los campos de abajo y descárgalos. Los falsos positivos no entran en el informe.</p>
   <form id="f-in" class="form2"></form>
+  <h2>1. Informe técnico</h2>
+  <p class="nota">Metodología, objetivo, alcance, activos evaluados, resumen de resultados, hallazgos con evidencia y recomendaciones.</p>
   <div class="filtros"><button type="button" id="in-word">Descargar para Word</button><button type="button" class="sec" id="in-pdf">Imprimir o guardar PDF</button><button type="button" class="sec" id="in-html">Descargar HTML</button></div>
-  <h2>Vista previa</h2>
+  <h2>2. Plan de pruebas</h2>
+  <p class="nota">Las 13 secciones del plan (objetivos, alcance, marco de referencia, metodología, cronograma, reglas, riesgos…), alineadas con OWASP, CVSS 3.1 e ISO 27001.</p>
+  <div class="filtros"><button type="button" id="in-plan">Descargar para Word</button><button type="button" class="sec" id="in-plan-pdf">Imprimir o guardar PDF</button></div>
+  <h2>3. Matriz de vulnerabilidades</h2>
+  <p class="nota">Registro con 26 columnas (activo, IP, puerto, vulnerabilidad, CVE, severidad, estado, remediación, evidencia…), listo para abrir en Excel. Se alimenta de tus hallazgos.</p>
+  <div class="filtros"><button type="button" id="in-csv">Descargar matriz (CSV para Excel)</button></div>
+  <h2>Vista previa del informe</h2>
   <article id="in-vista" class="hoja"></article>
 </section>
 <section class="band negro lleno" id="probar-url" hidden>
