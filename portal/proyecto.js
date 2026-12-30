@@ -137,7 +137,7 @@ jobs:
       - name: Codigo estatico con Semgrep
         run: |
           mkdir -p resultados && chmod 777 resultados
-          pipx run semgrep scan --config p/default --metrics off --sarif --output resultados/semgrep.sarif || true
+          pipx run semgrep scan --config p/default --metrics off --sarif-output=resultados/semgrep.sarif || true
       - name: Iniciar la aplicacion
         env:
           INICIAR: ${JSON.stringify(cmd)}
