@@ -99,3 +99,28 @@ header{background:rgba(8,12,8,.9)}
 footer.acero{background:rgba(16,24,15,.6)}
 /* refuerzo de legibilidad del texto sobre paneles translúcidos con lluvia detrás */
 main{text-shadow:0 1px 2px rgba(0,0,0,.55)}
+/* Panel orientado a la acción */
+.titulo-panel{letter-spacing:-.02em}
+.acciones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 14px}
+.acciones .accion{display:flex;flex-direction:column;gap:3px;padding:16px;border:1px solid var(--line);border-radius:10px;background:rgba(10,15,10,.5);text-decoration:none;color:var(--ink);transition:border-color .15s,transform .1s}
+.acciones .accion:hover{border-color:var(--marca);transform:translateY(-2px)}
+.acciones .accion svg{width:26px;height:26px;fill:none;stroke:var(--marca);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.acciones .accion b{font-size:16px}
+.acciones .accion span{font-size:12.5px;color:var(--sub)}
+@media(max-width:900px){.acciones{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:560px){.acciones{grid-template-columns:1fr 1fr}}
+/* Bajo ataque compacto */
+.num.chico{font-size:30px;display:inline;vertical-align:-2px}
+.num.chico.peligro{color:var(--peligro)}
+.kev-cab{margin:0 0 10px;color:var(--sub);font-size:14px;line-height:1.5}
+.kev-cab .num{margin-right:6px}
+/* Diagrama de cajas (negra/gris/blanca) en Comandos */
+.cajas-vis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.caja-op{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:rgba(10,15,10,.4)}
+.caja-op:hover{border-color:var(--marca)}
+.caja-op input{margin-top:3px}
+.caja-op.sel{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+.caja-op svg{width:30px;height:30px;flex:none}
+.caja-op b{display:block;font-size:14.5px}
+.caja-op small{color:var(--sub);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+@media(max-width:620px){.cajas-vis{grid-template-columns:1fr}}

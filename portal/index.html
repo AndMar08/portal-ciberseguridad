@@ -5,14 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230f"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230g"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
-    <h1>Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
-    <div class="rapidos"><span>Accesos rápidos:</span><a href="#web">Escaneo web</a><a href="#nube">Escaneo en la nube</a><a href="#comandos">Comandos</a><a href="#correlador">Correlador</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Entregables</a></div>
+    <h1 class="titulo-panel">Panel de hoy</h1><p id="sello" class="nota">Cargando datos…</p>
+    <div class="acciones">
+      <a href="#analizar" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><b>Analizar</b><span>Web, código, APIs, red</span></a>
+      <a href="#nube" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.3A3.5 3.5 0 0 1 18 18z"/><polyline points="9 13 11 15 15 10"/></svg><b>Escaneo en la nube</b><span>El portal lo ejecuta</span></a>
+      <a href="#sandbox" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>Sandbox</b><span>Revisar una URL a fondo</span></a>
+      <a href="#hallazgos" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="14" y2="17"/></svg><b>Hallazgos</b><span>Tu lista central</span></a>
+      <a href="#informe" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><polyline points="14 3 14 7 18 7"/></svg><b>Entregables</b><span>Informe, plan y matriz</span></a>
+    </div>
     <div class="barra-panel"><button type="button" id="pan-edit" class="sec">Personalizar panel</button><span id="pan-ayuda" class="nota" hidden>Marca lo que quieres ver, <b>arrastra</b> las cajitas para ordenarlas (o usa ↑ ↓). Se guarda en este navegador.</span><button type="button" id="pan-reset" class="sec" hidden>Restablecer</button></div>
     <div class="cajas" id="cajas-panel">
     <article data-caja="kev" class="ancha"><h2>Bajo ataque</h2><div id="c-kev"></div><a class="ver" href="#vulnerabilidades">Ver todas</a></article>
@@ -222,7 +228,7 @@
 </section>
 <section class="band" id="hallazgos" hidden>
   <h1>Hallazgos</h1>
-  <p>Todo lo que encuentras, en una sola lista. Se guarda solo en este navegador: no se sube a GitHub. Haz una copia antes de borrar los datos del navegador.</p>
+  <p>Es tu <b>lista central</b>: aquí se juntan los hallazgos de todas las herramientas (escaneo web, correlador, código, APIs, Nmap importado, escaneo en la nube) y los que agregas con «+ Matriz». De aquí salen directo a la <b>Matriz</b> y al <b>Informe</b> de Entregables. Se guarda solo en este navegador: no se sube a GitHub. Haz una copia antes de borrar los datos del navegador.</p>
   <div class="filtros"><label for="pr-sel">Proyecto<select id="pr-sel"></select></label><button type="button" class="sec" id="pr-nuevo">Nuevo proyecto</button><button type="button" class="sec" id="pr-copia">Guardar copia</button><label class="archivo sec" for="pr-abre">Abrir copia<input id="pr-abre" type="file" accept=".json"></label><button type="button" class="sec" id="pr-borra">Borrar proyecto</button></div>
   <form id="f-pr" hidden><label for="pr-nombre">Nombre del proyecto nuevo</label><div class="fila"><input id="pr-nombre" autocomplete="off"><button>Crear</button></div></form>
   <div id="pr-aviso" aria-live="polite"></div>
@@ -322,6 +328,7 @@
 <section class="band panel" id="listas" hidden>
 <h1>Listas negras</h1>
   <p>Phishing y malware vistos en los últimos 30 días. Están desactivadas (hxxp, [.]) para que nadie las abra por error.</p>
+  <p class="nota">Fuentes públicas, actualizadas automáticamente cada 6 horas: <b>OpenPhish</b> (phishing), <b>URLhaus</b> y <b>ThreatFox</b> de abuse.ch (malware e indicadores). Se guardan hasta 15.000 URL de los últimos 30 días.</p>
   <div class="filtros"><label for="q-l">Buscar<input id="q-l" type="search" placeholder="Dominio o palabra"></label>
   <label for="s-l">Fuente<select id="s-l"><option value="">Todas</option></select></label></div>
   <div id="t-l"></div>
@@ -331,4 +338,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230f"></script><script src="motor.js?v=d1230f"></script><script src="app.js?v=d1230f"></script><script src="proyecto.js?v=d1230f"></script><script src="comandos.js?v=d1230f"></script><script src="panel.js?v=d1230f"></script><script src="matriz.js?v=d1230f"></script><script src="lluvia.js?v=d1230f"></script></body></html>
+<script src="marca.js?v=d1230g"></script><script src="motor.js?v=d1230g"></script><script src="app.js?v=d1230g"></script><script src="proyecto.js?v=d1230g"></script><script src="comandos.js?v=d1230g"></script><script src="panel.js?v=d1230g"></script><script src="matriz.js?v=d1230g"></script><script src="lluvia.js?v=d1230g"></script></body></html>

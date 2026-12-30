@@ -27,11 +27,18 @@
     caja.querySelectorAll('.cmd').forEach(d => { const code = d.querySelector('pre').textContent; d.querySelector('.cmd-cop').addEventListener('click', e => copiar(e.target, code)); });
   };
 
+  const ICONO = {
+    // Un ojo que "ve" cada vez más del objetivo: negra = nada, gris = la mitad, blanca = todo
+    negra: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="7" fill="#0b120b" stroke="#35d07f" stroke-width="1.5"/><circle cx="18" cy="18" r="6" fill="none" stroke="#35d07f" stroke-width="1.5" opacity=".4"/><line x1="10" y1="26" x2="26" y2="10" stroke="#35d07f" stroke-width="1.5" opacity=".5"/></svg>',
+    gris: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="7" fill="#0b120b" stroke="#35d07f" stroke-width="1.5"/><path d="M18 12a6 6 0 0 1 0 12z" fill="#35d07f" opacity=".9"/><circle cx="18" cy="18" r="6" fill="none" stroke="#35d07f" stroke-width="1.5"/></svg>',
+    blanca: '<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="2" width="32" height="32" rx="7" fill="#0b120b" stroke="#35d07f" stroke-width="1.5"/><circle cx="18" cy="18" r="6" fill="#35d07f"/><circle cx="18" cy="18" r="10" fill="none" stroke="#35d07f" stroke-width="1.2" opacity=".5"/></svg>'
+  };
   const pintaCajas = () => {
+    $('g-cajas').className = 'cajas-vis';
     $('g-cajas').innerHTML = Object.entries(data.cajas).map(([k, v]) =>
-      `<label class="radio"><input type="radio" name="caja" value="${k}"${k === est.caja ? ' checked' : ''}> ${esc(v.nombre)}</label>`).join('');
-    $('g-caja-desc').textContent = data.cajas[est.caja].desc;
-    $('g-cajas').querySelectorAll('input').forEach(r => r.addEventListener('change', e => { est.caja = e.target.value; guarda.pon('gen-caja', est.caja); $('g-caja-desc').textContent = data.cajas[est.caja].desc; pinta(); }));
+      `<label class="caja-op${k === est.caja ? ' sel' : ''}"><input type="radio" name="caja" value="${k}"${k === est.caja ? ' checked' : ''}>${ICONO[k] || ''}<span><b>${esc(v.nombre)}</b><small>${esc(v.desc)}</small></span></label>`).join('');
+    if ($('g-caja-desc')) $('g-caja-desc').textContent = '';
+    $('g-cajas').querySelectorAll('input').forEach(r => r.addEventListener('change', e => { est.caja = e.target.value; guarda.pon('gen-caja', est.caja); pintaCajas(); pinta(); }));
   };
 
   fetch('data/comandos.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {

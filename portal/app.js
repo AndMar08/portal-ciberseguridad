@@ -282,7 +282,7 @@ function alertas(p, fab) {
 const mini = (l, f) => `<ul class="mini">${l.map(x => `<li>${f(x)}</li>`).join('')}</ul>`;
 function cajitas(p, lista, analisis, fab) {
   const k = p.explotadas, n = d => k.filter(f => hace(f.alta) < d).length;
-  $('c-kev').innerHTML = `<div class="rojo"><strong class="num">${n(7)}</strong><span>vulnerabilidades nuevas <b>bajo ataque confirmado</b> en los últimos 7 días (${n(30)} en los últimos 30). Fuente: catálogo KEV de CISA.</span></div>${mini(k.slice(0, 5), f => `<span><b>${esc(f.marca)} ${esc(f.producto)}</b><br>${enlaceCve(f.id)}</span><span>${fecha(f.alta)}</span>`)}`;
+  $('c-kev').innerHTML = `<p class="kev-cab"><strong class="num chico peligro">${n(7)}</strong> <span>vulnerabilidades <b>bajo ataque confirmado</b> en 7 días · ${n(30)} en 30. Fuente: catálogo KEV de CISA.</span></p>${mini(k.slice(0, 5), f => `<span><b>${esc(f.marca)} ${esc(f.producto)}</b><br>${enlaceCve(f.id)}</span><span>${fecha(f.alta)}</span>`)}`;
   const sem = fab.filter(f => hace(f.fecha) < 7), por = {}; sem.forEach(f => { por[f.marca] = (por[f.marca] || 0) + 1; });
   $('c-fab').innerHTML = `<strong class="num">${sem.length.toLocaleString('es')}</strong><span>avisos en 7 días</span>${mini(Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 5), ([m, c]) => `<span>${esc(m)}</span><span>${c}</span>`)}`;
   $('c-crit').innerHTML = `<strong class="num">${p.criticas.length}</strong><span>CVE críticos en 7 días</span>${mini(p.criticas.slice(0, 4), f => `${enlaceCve(f.id)}<span>CVSS ${esc(f.cvss ?? '–')}</span>`)}`;
