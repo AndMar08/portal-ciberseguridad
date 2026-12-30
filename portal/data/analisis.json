@@ -1,16 +1,16 @@
 [
 {
 "url": "http://example.com",
-"fecha": "2026-12-30T12:58:08Z",
+"fecha": "2026-12-30T15:42:38Z",
 "veredicto": "sin_deteccion",
 "urlscan": {
 "malicioso": false,
 "puntaje": 0,
 "titulo": "Example Domain",
-"ip": "2606:4700:10::6814:179a",
+"ip": "172.66.147.243",
 "pais": "",
 "final": "https://example.com/",
-"informe": "https://urlscan.io/result/01a2c707-864f-725a-beb5-268745675695/"
+"informe": "https://urlscan.io/result/01a2c79e-251a-7551-8eda-e4a21d3760fb/"
 },
 "virustotal": null
 }
