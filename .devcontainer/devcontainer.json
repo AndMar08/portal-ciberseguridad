@@ -1,0 +1,7 @@
+{
+  "name": "Laboratorio de pruebas autorizadas",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": { "ghcr.io/devcontainers/features/go:1": {} },
+  "postCreateCommand": "bash .devcontainer/instalar.sh",
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/vscode/go/bin" }
+}

@@ -132,7 +132,17 @@
 </section>
 <section class="band" id="comandos" hidden>
   <h1>Comandos de la prueba</h1>
-  <p>Elige el tipo de prueba y escribe el objetivo. El portal arma los comandos listos para tu equipo (por ejemplo Kali) y te muestra solo los que aplican.</p>
+  <p>Elige el tipo de prueba y escribe el objetivo. El portal arma los comandos listos y te muestra solo los que aplican.</p>
+  <div class="comollo">
+    <h2>¿Cómo se usa esto?</h2>
+    <ol class="pasos">
+      <li><b>El portal no ejecuta estos comandos; te los prepara.</b> Cada comando se corre en una <b>terminal de Linux</b>: tu Kali, otro equipo autorizado, o el laboratorio en la nube (ver abajo).</li>
+      <li><b>Copia</b> el comando con su botón y <b>pégalo</b> en esa terminal.</li>
+      <li><b>Lee el resultado</b> con la ayuda de cada tarjeta («Para qué» y «Cómo leerlo»).</li>
+      <li><b>Lo que encuentres</b>, agrégalo en <a href="#hallazgos">Mis hallazgos</a> (a mano, o importando el archivo que genera la herramienta, como el XML de Nmap, desde <a href="#importar">Importar</a>).</li>
+    </ol>
+    <p class="nota">¿No tienes Kali a la mano? Puedes correr estas herramientas en un <b>laboratorio en la nube (GitHub Codespaces)</b>, desde el navegador. Mira la guía al final de esta sección.</p>
+  </div>
   <p class="nota">Pruebas ofensivas: úsalos solo sobre sistemas tuyos o con autorización por escrito. Algunos pueden afectar el servicio o quedar registrados. El portal no evade defensas; solo te avisa qué puede fallar.</p>
   <form id="f-gen" class="gen">
     <fieldset><legend>Tipo de prueba</legend><div id="g-cajas" class="radios"></div><p id="g-caja-desc" class="nota"></p></fieldset>
@@ -141,6 +151,18 @@
   </form>
   <div class="filtros"><label for="q-cmd">Buscar<input id="q-cmd" type="search" placeholder="Palabra, herramienta o fase"></label></div>
   <div id="t-cmd"><p>Cargando comandos…</p></div>
+  <details class="guia lab">
+    <summary>Correr las herramientas en la nube, sin instalar nada (GitHub Codespaces)</summary>
+    <p>Codespaces te da una <b>terminal de Linux en el navegador</b>, dentro de tu cuenta de GitHub, con las herramientas ya instaladas (Nmap, Nuclei, Nikto, whatweb, dig y más). Sirve para objetivos <b>tuyos o autorizados</b> accesibles por Internet.</p>
+    <ol class="pasos">
+      <li>En tu repositorio del portal, pulsa el botón verde <b>Code</b> → pestaña <b>Codespaces</b> → <b>Create codespace on main</b>. La primera vez tarda unos minutos mientras instala las herramientas.</li>
+      <li>Cuando abra la terminal, escribe <code>herramientas</code> para ver la lista, o prueba <code>nmap --version</code>.</li>
+      <li>Vuelve aquí, arma un comando con tu objetivo, cópialo y pégalo en esa terminal. Para guardar el resultado de Nmap y traerlo al portal, añade <code>-oX resultado.xml</code>, por ejemplo: <code>nmap -sV -oX resultado.xml OBJETIVO</code>.</li>
+      <li>Descarga el archivo (clic derecho en el panel de archivos → Download) e impórtalo en <a href="#importar">Importar resultados</a>. Tus hallazgos quedan en tu navegador.</li>
+      <li>Al terminar, <b>cierra el codespace</b> (en github.com/codespaces, Stop o Delete) para no gastar tus horas gratis.</li>
+    </ol>
+    <p class="nota">Límites honestos: Codespaces está en la nube de GitHub, así que <b>no alcanza tu red interna</b> (para eso usa tu Kali o el script de PowerShell). Las reglas de GitHub permiten probar lo tuyo o lo autorizado, pero <b>no escaneo masivo ni contra terceros</b>. GitHub Actions no sirve para esto. El plan gratuito incluye unas horas al mes.</p>
+  </details>
 </section>
 <section class="band" id="hallazgos" hidden>
   <h1>Hallazgos</h1>
