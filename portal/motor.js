@@ -216,6 +216,46 @@ function correlaciona(producto, version, feeds = {}) {
   return { hallazgos: orden, nota: orden.length ? '' : `No hay coincidencias en las fuentes actuales del portal para «${producto}». Eso no descarta que existan fallas: estas fuentes cubren lo explotado y lo reciente, no todo el histórico.` };
 }
 
-return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, correlaciona, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, importa, tapa };
+function correo(raw) {
+  raw = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const corte = raw.indexOf('\n\n'), cab = corte >= 0 ? raw.slice(0, corte) : raw, cuerpo = corte >= 0 ? raw.slice(corte + 2) : '';
+  const H = [];
+  for (const ln of cab.split('\n')) { if (/^[ \t]/.test(ln) && H.length) H[H.length - 1][1] += ' ' + ln.trim(); else { const m = ln.match(/^([!-9;-~]+):\s?(.*)$/); if (m) H.push([m[1], m[2]]); } }
+  const get = n => H.filter(h => h[0].toLowerCase() === n.toLowerCase()).map(h => h[1]);
+  const g1 = n => get(n)[0] || '';
+  const dominio = s => { const m = String(s).match(/@([A-Za-z0-9.\-]+)/); return m ? m[1].toLowerCase().replace(/[>)\].\s]+$/, '') : ''; };
+  const reg = s => (s || '').toLowerCase().split('.').slice(-2).join('.');
+  const R = [], add = (t, s, x) => R.push(hallazgo(t, s, '', 'Análisis de correo', x));
+  const from = g1('From'), replyTo = g1('Reply-To'), rpath = g1('Return-Path'), subject = g1('Subject'), fecha = g1('Date');
+  const auth = (get('Authentication-Results').join(' ') + ' ' + get('Received-SPF').join(' ') + ' ' + g1('ARC-Authentication-Results')).trim();
+  const dFrom = dominio(from), dReply = dominio(replyTo), dRet = dominio(rpath);
+  const estado = re => { const m = auth.match(re); return m ? m[1].toLowerCase() : ''; };
+  const spf = estado(/spf=(\w+)/i), dkim = estado(/dkim=(\w+)/i), dmarc = estado(/dmarc=(\w+)/i);
+  if (!auth) add('No se pudo verificar la autenticación del correo', 'Informativa', { desc: 'El correo no trae resultados de SPF, DKIM ni DMARC en las cabeceras. Sin eso no se puede confirmar quién lo envió.', reco: 'Pega la cabecera completa (en Gmail: «Mostrar original»; en Outlook: «Ver origen del mensaje»).' });
+  else for (const [n, v] of [['SPF', spf], ['DKIM', dkim], ['DMARC', dmarc]]) {
+    if (!v) continue;
+    if (v === 'pass') add(`${n}: pasa`, 'Informativa', { evidencia: `${n}=${v}` });
+    else add(`${n} no pasa (${v})`, n === 'DMARC' || v === 'fail' ? 'Alta' : 'Media', { desc: n === 'SPF' ? 'El servidor que lo envió no está autorizado por el dominio del remitente.' : n === 'DKIM' ? 'La firma del mensaje no es válida o falta: pudo ser alterado o falsificado.' : 'No cumple la política del dominio (DMARC): señal fuerte de suplantación.', evidencia: `${n}=${v}`, reco: 'Trátalo como posible suplantación: no confíes en el remitente.' });
+  }
+  if (dFrom && dRet && reg(dFrom) !== reg(dRet)) add('El «De» no coincide con el «Return-Path»', 'Media', { desc: `Dice venir de ${dFrom} pero la ruta de retorno es ${dRet}. Pasa en correo masivo legítimo, pero también en suplantación.`, evidencia: `De: ${dFrom} · Return-Path: ${dRet}`, reco: 'Confírmalo con SPF/DKIM y el contexto.' });
+  if (dFrom && dReply && reg(dFrom) !== reg(dReply)) add('«Responder a» apunta a otro dominio', 'Media', { desc: `Si respondes, iría a ${dReply}, no a ${dFrom}. Truco típico para desviar las respuestas.`, evidencia: `De: ${dFrom} · Responder a: ${dReply}`, reco: 'No respondas sin verificar por otro canal.' });
+  const disp = ((from.match(/^(.*?)</) || [])[1] || '').trim(), mDom = disp.match(/([a-z0-9\-]+\.[a-z]{2,})/i);
+  if (mDom && dFrom && reg(mDom[1].toLowerCase()) !== reg(dFrom)) add('El nombre mostrado simula otro dominio', 'Alta', { desc: `Se muestra como «${disp}» (sugiere ${mDom[1]}), pero el correo real sale de ${dFrom}.`, evidencia: `${disp} <…@${dFrom}>`, reco: 'Suplantación probable: fíjate en la dirección real, no en el nombre.' });
+  const recv = get('Received'), ipm = (recv[recv.length - 1] || recv[0] || '').match(/\[?(\d{1,3}(?:\.\d{1,3}){3})\]?/);
+  if (ipm) add('IP de origen del correo', 'Informativa', { desc: 'Primera IP de la cadena de envío. Puedes cruzarla en la lista negra o en VirusTotal.', evidencia: ipm[1] });
+  const urls = [...new Set((cuerpo.match(/https?:\/\/[^\s"'<>)]+/gi) || []).map(u => u.replace(/[.,);]+$/, '')))].slice(0, 40);
+  const doms = [...new Set(urls.map(u => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } }).filter(Boolean))];
+  const puny = doms.filter(d => /(^|\.)xn--/.test(d)), ipUrl = doms.filter(d => /^\d{1,3}(\.\d{1,3}){3}$/.test(d)), acort = doms.filter(d => /(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd|cutt\.ly|rb\.gy|rebrand\.ly)$/.test(d));
+  if (urls.length) add(`${urls.length} ${urls.length === 1 ? 'enlace' : 'enlaces'} en el mensaje`, 'Informativa', { desc: 'Dominios: ' + doms.slice(0, 12).join(', '), evidencia: urls.slice(0, 15).map(u => u.replace(/^http/i, 'hxxp').replace(/\./g, '[.]')).join('\n'), reco: 'Analiza los sospechosos en el Sandbox (urlscan) antes de abrirlos.' });
+  if (puny.length) add('Enlace con dominio disfrazado (punycode)', 'Alta', { desc: 'Un dominio «xn--» puede imitar letras de otro (por ejemplo una «a» cirílica en paypal).', evidencia: puny.join(', '), reco: 'No lo abras: verifícalo en el Sandbox.' });
+  if (ipUrl.length) add('Enlace que apunta a una IP, no a un dominio', 'Media', { desc: 'Los sitios legítimos casi nunca enlazan a una IP directa.', evidencia: ipUrl.join(', ') });
+  if (acort.length) add('Enlace acortado', 'Media', { desc: 'Oculta el destino real.', evidencia: acort.join(', '), reco: 'Expándelo antes de confiar.' });
+  const orden = R.sort((a, b) => SEV.indexOf(a.sev) - SEV.indexOf(b.sev));
+  const graves = orden.filter(h => h.sev === 'Alta' || h.sev === 'Crítica').length, medios = orden.filter(h => h.sev === 'Media').length;
+  const resumen = !cab.trim() ? 'Pega la cabecera del correo para analizarlo.' : graves ? 'Señales fuertes de phishing: desconfía.' : medios ? 'Hay señales que conviene revisar antes de confiar.' : auth ? 'Sin señales claras de engaño. Eso no garantiza que sea seguro.' : 'No se pudo verificar: pega la cabecera completa.';
+  return { resumen, de: from || '—', asunto: subject || '—', fecha: fecha || '—', spf, dkim, dmarc, hallazgos: orden };
+}
+
+return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, correlaciona, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, correo, importa, tapa };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

@@ -269,6 +269,15 @@ function herramientas(explotadas, criticas = [], epss = {}, fabricantes = []) {
     catch (x) { di('res-ap', 'No se pudo leer', /OpenAPI/.test(x.message) ? x.message + '.' : 'Comprueba que el JSON o YAML esté completo.'); } };
   $('f-ap').addEventListener('submit', e => { e.preventDefault(); revisaApi($('ap-texto').value); });
   $('ap-archivo').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) revisaApi(await lee(f)); });
+  const muestraCorreo = r => {
+    const chip = (n, v) => `<span class="chip ${v === 'pass' ? 'ok' : v ? 'mal' : 'nd'}">${n}: ${v ? esc(v) : 'n/d'}</span>`;
+    $('res-correo').innerHTML = `<div><h3>${esc(r.resumen)}</h3><p class="meta">De: <b>${esc(r.de)}</b> · Asunto: ${esc(r.asunto)}${r.fecha && r.fecha !== '—' ? ' · ' + esc(r.fecha) : ''}</p><p class="chips">${chip('SPF', r.spf)} ${chip('DKIM', r.dkim)} ${chip('DMARC', r.dmarc)}</p>${r.hallazgos.length ? barra(r.hallazgos) : ''}<div class="tb"></div></div>`;
+    if (r.hallazgos.length) tabla($('res-correo').querySelector('.tb'), [['Severidad', h => esc(h.sev)], ['Señal', h => `<b>${esc(h.titulo)}</b>${h.desc ? `<br>${esc(h.desc)}` : ''}${h.evidencia ? `<pre class="sal">${esc(h.evidencia.slice(0, 400))}</pre>` : ''}`], ['Qué hacer', h => esc(h.reco || '—')]], orden(r.hallazgos), '', 30);
+    ofrece('res-correo', r.hallazgos);
+  };
+  const analizaCorreo = t => { if (!t.trim()) return di('res-correo', 'Pega la cabecera del correo', 'En Gmail: «Mostrar original». En Outlook: «Ver origen del mensaje».'); muestraCorreo(Motor.correo(t)); };
+  $('f-correo').addEventListener('submit', e => { e.preventDefault(); analizaCorreo($('correo-txt').value); });
+  $('co-eml').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { const t = await lee(f); $('correo-txt').value = t; analizaCorreo(t); } });
   const yml = () => { $('di-yml').textContent = PLANTILLA($('di-cmd').value.trim(), $('di-url').value.trim()); }; ['di-cmd', 'di-url'].forEach(i => $(i).addEventListener('input', yml)); yml();
   const copia = async (t, ok, mal) => { try { await navigator.clipboard.writeText(t); ok(); } catch { mal(); } };
   $('di-copia').addEventListener('click', () => copia($('di-yml').textContent, () => { $('di-copia').textContent = 'Copiada'; setTimeout(() => { $('di-copia').textContent = 'Copiar plantilla'; }, 2500); }, () => { $('di-copia').textContent = 'Selecciona el texto y cópialo'; }));
