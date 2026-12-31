@@ -381,12 +381,13 @@ function nube(explotadas) {
     if (r) guarda.pon('repo-motor', r);
     $('nu-token').value = ''; $('nu-con').open = false; $('res-nu').innerHTML = ''; estado(); });
   $('nu-olvidar').addEventListener('click', () => { guarda.pon('gh-token-motor', ''); estado(); });
-  const P = { auto: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com', zap: 'https://misitio.com' };
+  const NIVEL = { minimo: 'nmap-rapido', suave: 'auto' };
+  const P = { auto: 'misitio.com', suave: 'misitio.com', minimo: '203.0.113.10 o misitio.com', completo: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com', zap: 'https://misitio.com' };
   $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value] || 'misitio.com'; const av = $('nu-aviso-completo'); if (av) av.hidden = $('nu-her').value !== 'completo'; });
   let ocupado = false;
   $('f-nu').addEventListener('submit', async e => {
     e.preventDefault(); if (ocupado) return;
-    let obj = $('nu-obj').value.trim(); const her = $('nu-her').value;
+    let obj = $('nu-obj').value.trim(); const herSel = $('nu-her').value; const her = NIVEL[herSel] || herSel;
     if (her === 'nuclei') { try { obj = new URL(/^https?:\/\//i.test(obj) ? obj : 'https://' + obj).origin; } catch { return di('res-nu', 'Para Nuclei escribe una dirección web', 'Algo como https://misitio.com.'); } }
     else { obj = obj.replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); }
     if (!/^[A-Za-z0-9._:-]+(\/[0-9]{1,3})?$/.test(her === 'nuclei' ? obj.replace(/^https?:\/\//i, '') : obj)) return di('res-nu', 'Objetivo no válido', 'Escribe un dominio, una IP o un rango como 203.0.113.0/28, sin espacios.');
@@ -458,6 +459,34 @@ function nube(explotadas) {
     } catch (x) { di('res-hist', 'No se pudo cargar', x instanceof Aviso ? x.message : SIN_RED); }
   }
   $('nu-hist-btn').addEventListener('click', () => { $('res-hist').dataset.cargado = ''; historial(); });
+  async function consumo() {
+    const c = $('nu-consumo'); c.hidden = false;
+    const t = guarda.lee('gh-token-motor');
+    if (!t) { $('nu-con').open = true; return di('nu-consumo', 'Falta conectar GitHub', 'Conéctalo abajo, en «Conexión con el motor», para ver el consumo.'); }
+    const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
+    di('nu-consumo', 'Calculando el consumo del mes…');
+    try {
+      const ahora = new Date(), desde = `${ahora.getUTCFullYear()}-${String(ahora.getUTCMonth() + 1).padStart(2, '0')}-01`;
+      const [s, r] = await pide(`${api()}/actions/runs?per_page=100&created=%3E%3D${desde}`, { headers: cab });
+      if (s === 401 || s === 403 || s === 404) throw new Aviso('El código no tiene permiso para ver las ejecuciones del motor, o caducó.');
+      if (s >= 300 || !r) throw new Aviso('GitHub no devolvió el consumo. Inténtalo en unos minutos.');
+      const runs = r.workflow_runs || [];
+      let min = 0, enCurso = 0;
+      for (const w of runs) {
+        if (w.status !== 'completed') { enCurso++; }
+        const ini = new Date(w.run_started_at || w.created_at).getTime();
+        const fin = new Date(w.updated_at || Date.now()).getTime();
+        min += Math.max(1, Math.ceil((fin - ini) / 60000)); // Linux se cobra por minuto redondeado hacia arriba
+      }
+      const LIMITE = 2000, pct = Math.min(100, Math.round(min / LIMITE * 100));
+      $('nu-consumo').innerHTML = `<div${pct >= 80 ? ' class="mala"' : ''}><h3>Consumo aproximado de este mes</h3>` +
+        `<p><b>${runs.length}</b> escaneo${runs.length === 1 ? '' : 's'} lanzado${runs.length === 1 ? '' : 's'} en ${esc(desde.slice(0, 7))}${enCurso ? ` (${enCurso} aún en curso)` : ''}.</p>` +
+        `<p><b>≈ ${min} min</b> de los <b>${LIMITE} min</b> gratis al mes de GitHub (${pct}%).</p>` +
+        `<div class="barra-uso"><span style="width:${pct}%"></span></div>` +
+        `<p class="nota">Aproximado: cuenta solo este repositorio del motor y estima por el tiempo de cada ejecución (GitHub cobra el minuto redondeado hacia arriba). El dato exacto está en GitHub → Settings → Billing.</p></div>`;
+    } catch (x) { di('nu-consumo', 'No se pudo calcular', x instanceof Aviso ? x.message : SIN_RED); }
+  }
+  $('nu-consumo-btn').addEventListener('click', consumo);
   estado();
 }
 const marcaKev = (hall, kev) => hall.forEach(h => { if ((h.refs || []).some(c => kev.has(c)) && h.sev !== 'Crítica') { h.sev = 'Crítica'; h.desc = (h.desc || '') + ' Está en la lista de ataques confirmados de CISA.'; } });
