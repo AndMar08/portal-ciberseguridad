@@ -73,6 +73,31 @@ def nvd_pedir(**p):
     return r
 
 
+def rangos_de(c):
+    """Rangos de versión afectados (de las configurations/CPE de NVD), para confirmar o descartar por versión."""
+    out = []
+    for cfg in c.get("configurations", []):
+        for nodo in cfg.get("nodes", []):
+            for m in nodo.get("cpeMatch", []):
+                if not m.get("vulnerable"):
+                    continue
+                partes = (m.get("criteria", "") or "").split(":")
+                prod = partes[4] if len(partes) > 4 else ""
+                ver = partes[5] if len(partes) > 5 else "*"
+                r = {"p": prod}
+                if ver not in ("*", "-", ""):
+                    r["v"] = ver  # versión exacta afectada
+                for a, b in (("versionStartIncluding", "vsi"), ("versionStartExcluding", "vse"),
+                             ("versionEndIncluding", "vei"), ("versionEndExcluding", "vee")):
+                    if m.get(a):
+                        r[b] = m[a]
+                if prod and (len(r) > 1):
+                    out.append(r)
+                if len(out) >= 12:
+                    return out
+    return out
+
+
 def cve_fila(c):
     texto = next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), "")
     nota = None
@@ -80,7 +105,11 @@ def cve_fila(c):
         if c.get("metrics", {}).get(k):
             nota = max(m["cvssData"]["baseScore"] for m in c["metrics"][k])
             break
-    return {"id": c["id"], "publicada": c["published"][:10], "cvss": nota, "resumen": texto[:400]}
+    fila = {"id": c["id"], "publicada": c["published"][:10], "cvss": nota, "resumen": texto[:400]}
+    rg = rangos_de(c)
+    if rg:
+        fila["rangos"] = rg
+    return fila
 
 
 def criticas():

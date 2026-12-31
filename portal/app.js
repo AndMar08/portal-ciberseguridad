@@ -645,7 +645,12 @@ function puenteLocal(p, fab) {
       const r = Motor.correlaciona(nom, ver, feeds);
       if (!r.hallazgos.length) continue;
       vistos.add(k);
-      const ids = [...new Set(r.hallazgos.flatMap(h => [...(h.refs || []).map(u => u.split('/').pop()), ...((h.evidencia || '').match(/CVE-\d{4}-\d+/g) || [])]))].filter(x => /^CVE-/.test(x));
+      // Confirmados por versión (la versión instalada entra en el rango afectado de NVD): hallazgo real, no «por revisar».
+      const confirmados = r.hallazgos.filter(h => (h.evidencia || '').includes('Confirmado por versión'));
+      for (const h of confirmados) out.push({ ...h, activo: `${d.equipo || 'este equipo'}: ${nom}`, origen: 'Puente local', estado: 'Por confirmar' });
+      const resto = r.hallazgos.filter(h => !(h.evidencia || '').includes('Confirmado por versión'));
+      if (!resto.length) continue;
+      const ids = [...new Set(resto.flatMap(h => [...(h.refs || []).map(u => u.split('/').pop()), ...((h.evidencia || '').match(/CVE-\d{4}-\d+/g) || [])]))].filter(x => /^CVE-/.test(x));
       out.push({
         ...Motor.hallazgo(`Por revisar: ${nom}${ver ? ' ' + ver : ''} aparece en ${ids.length} aviso${ids.length === 1 ? '' : 's'}`, 'Informativa', `${d.equipo || 'equipo'}: ${nom}`, 'Puente local (por revisar)',
           { desc: `El catálogo menciona «${nom}». No se pudo confirmar por versión si ${ver ? 'la versión ' + ver + ' ' : ''}está afectada: hay que verificarlo manualmente en NVD antes de reportarlo.`,

@@ -188,6 +188,29 @@ function importa(texto) {
 // Correlador propio: cruza un producto y versión con las fallas que el portal ya descarga
 // (CISA KEV = bajo ataque, CVE críticos recientes con EPSS, y avisos de fabricantes).
 // No es una base completa de CVE: prioriza lo explotado y lo reciente. Confirma siempre la versión.
+const _normTok = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const verCmp = (a, b) => { const pa = String(a).split(/[^0-9]+/).filter(Boolean).map(Number), pb = String(b).split(/[^0-9]+/).filter(Boolean).map(Number); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const x = pa[i] || 0, y = pb[i] || 0; if (x !== y) return x < y ? -1 : 1; } return 0; };
+const enRango = (ver, r) => {
+  if (!ver) return null;
+  if (r.v) return verCmp(ver, r.v) === 0;
+  if (r.vsi == null && r.vse == null && r.vei == null && r.vee == null) return null;
+  let ok = true;
+  if (r.vsi != null) ok = ok && verCmp(ver, r.vsi) >= 0;
+  if (r.vse != null) ok = ok && verCmp(ver, r.vse) > 0;
+  if (r.vei != null) ok = ok && verCmp(ver, r.vei) <= 0;
+  if (r.vee != null) ok = ok && verCmp(ver, r.vee) < 0;
+  return ok;
+};
+// 'confirmado' si la versión entra en algún rango afectado del producto; 'descartado' si hay rangos del producto y en ninguno entra; null si no se puede decidir.
+function estadoVersion(c, producto, ver) {
+  if (!ver || !c.rangos) return null;
+  const pt = _normTok(producto);
+  const rel = c.rangos.filter(r => { const rp = _normTok(r.p); return rp && (rp.includes(pt) || pt.includes(rp)); });
+  if (!rel.length) return null;
+  let decide = false, dentro = false;
+  for (const r of rel) { const e = enRango(ver, r); if (e === true) dentro = true; if (e !== null) decide = true; }
+  return dentro ? 'confirmado' : (decide ? 'descartado' : null);
+}
 function correlaciona(producto, version, feeds = {}) {
   const term = String(producto || '').trim().toLowerCase();
   if (term.length < 3) return { hallazgos: [], nota: 'Escribe al menos 3 letras del producto.' };
@@ -204,10 +227,16 @@ function correlaciona(producto, version, feeds = {}) {
       { desc: `${k.nombre}. Está en el catálogo de vulnerabilidades explotadas de CISA: hay ataques reales.${k.ransomware ? ' Usada por ransomware.' : ''}`,
         evidencia: `${k.id} — Bajo ataque activo (CISA KEV).${pct(k.id)}\n${conf(t)}`,
         reco: 'Actualiza o aplica el parche cuanto antes; es prioridad máxima.', refs: [`https://nvd.nist.gov/vuln/detail/${k.id}`] })); }
-  for (const c of crit) { if (!hay(`${c.resumen}`) || vistos.has(c.id)) continue; vistos.add(c.id);
-    R.push(hallazgo(`CVE crítico que menciona ${producto}`, porCvss(c.cvss || 9), `${producto}${ver ? ' ' + ver : ''}`, 'Correlación',
-      { desc: c.resumen, evidencia: `${c.id} — CVSS ${c.cvss ?? '?'}, publicado ${c.publicada || ''}.${pct(c.id)}\n${conf(c.resumen)}`,
-        reco: 'Revisa si tu versión está afectada y actualiza.', refs: [`https://nvd.nist.gov/vuln/detail/${c.id}`] })); }
+  for (const c of crit) {
+    if (vistos.has(c.id)) continue;
+    const ev = estadoVersion(c, producto, ver);
+    if (ev === 'descartado') { vistos.add(c.id); continue; } // tu versión no entra en el rango afectado: no se reporta
+    if (!hay(`${c.resumen}`) && ev !== 'confirmado') continue;
+    vistos.add(c.id);
+    const confTxt = ev === 'confirmado' ? `Confirmado por versión: ${ver} está dentro del rango afectado por ${c.id}.` : conf(c.resumen);
+    R.push(hallazgo(ev === 'confirmado' ? `CVE que afecta a tu versión de ${producto}` : `CVE crítico que menciona ${producto}`, porCvss(c.cvss || 9), `${producto}${ver ? ' ' + ver : ''}`, 'Correlación',
+      { desc: c.resumen, evidencia: `${c.id} — CVSS ${c.cvss ?? '?'}, publicado ${c.publicada || ''}.${pct(c.id)}\n${confTxt}`,
+        reco: ev === 'confirmado' ? 'Tu versión está en el rango afectado: actualiza cuanto antes.' : 'Revisa si tu versión está afectada y actualiza.', refs: [`https://nvd.nist.gov/vuln/detail/${c.id}`] })); }
   for (const a of fab) { const t = `${a.marca} ${a.titulo} ${a.resumen}`; if (!hay(t)) continue;
     R.push(hallazgo(`Aviso de fabricante: ${a.marca}`, 'Informativa', producto, 'Correlación',
       { desc: a.titulo, evidencia: `${a.resumen || ''}\n${conf(t)}`.trim(), reco: 'Lee el aviso del fabricante y aplica lo que corresponda.', refs: [a.enlace].filter(Boolean) }));
@@ -256,6 +285,6 @@ function correo(raw) {
   return { resumen, de: from || '—', asunto: subject || '—', fecha: fecha || '—', spf, dkim, dmarc, hallazgos: orden };
 }
 
-return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, correlaciona, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, correo, importa, tapa };
+return { SEV, RIESGO, puertoExpuesto, cabeceras, hallazgo, porCvss, correlaciona, verCmp, enRango, estadoVersion, REGLAS, sirve, MANIF, codigo, dependencias, deOsv, api, correo, importa, tapa };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
