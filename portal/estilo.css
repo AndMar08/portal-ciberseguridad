@@ -176,5 +176,5 @@ fieldset.nivel label{display:block;margin:4px 0;cursor:pointer}
 .re-form .check{font-weight:400;font-size:15px}.re-form .check input{flex:none}.re-botones{margin-top:20px}
 #res-redes{scroll-margin-top:110px}.caja .re-res{border-left:8px solid var(--sev-info);text-shadow:none}.caja .re-alta{border-color:var(--sev-alta)}.caja .re-media{border-color:var(--sev-media)}.caja .re-baja{border-color:var(--sev-baja)}
 .caja .re-lista{list-style:none;padding:0}.re-lista li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #cfd4cf;align-items:start}.re-lista small{display:block;font-size:14px;color:#4a5157;overflow-wrap:anywhere}
-.re-f{font-size:13px;font-weight:600;text-align:center;border:1px solid currentColor;padding:1px 0}.re-f.fuerte{background:var(--sev-alta);color:#fff;border-color:var(--sev-alta)}.re-f.media{background:#ffe3a3;color:#3d2c00;border-color:var(--sev-media)}.re-f.debil{color:#4a5157}
+.re-f{font-size:13px;font-weight:600;text-align:center;border:1px solid currentColor;padding:1px 0}.re-f.fuerte{background:var(--sev-alta);color:#111;border-color:var(--sev-alta)}.re-f.media{background:#ffe3a3;color:#3d2c00;border-color:var(--sev-media)}.re-f.debil{color:#4a5157}
 .caja .re-pie{font-size:14px;color:#4a5157;margin:16px 0 0}
