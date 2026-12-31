@@ -13,7 +13,7 @@ function Inventario {
   try {
     foreach ($c in (Get-NetTCPConnection -State Listen -ErrorAction Stop)) {
       $p = $null; try { $p = Get-Process -Id $c.OwningProcess -ErrorAction Stop } catch {}
-      $svc += [pscustomobject]@{ puerto = [int]$c.LocalPort; proceso = $(if ($p) { $p.ProcessName } else { '' }); ruta = $(if ($p) { "$($p.Path)" } else { '' }) }
+      $svc += [pscustomobject]@{ puerto = [int]$c.LocalPort; direccion = "$($c.LocalAddress)"; proceso = $(if ($p) { $p.ProcessName } else { '' }); ruta = $(if ($p) { "$($p.Path)" } else { '' }) }
     }
     $svc = $svc | Sort-Object puerto -Unique
   } catch {}

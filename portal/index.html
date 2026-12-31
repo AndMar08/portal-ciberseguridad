@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230w"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230x"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
@@ -89,11 +89,11 @@
     <p class="nota">Esto <b>no es un escaneo</b>: es solo la información que tu navegador expone en esta sesión.</p>
   </details>
   <div class="cajas hub destacar">
-    <a href="#local"><b>🖥️ Escanear mi equipo o mi red</b><span>Sin instalar nada. Pega una línea en PowerShell y ve el resultado aquí.</span></a>
-    <a href="#nube"><b>☁️ Escanear un sitio público</b><span>Lo corre un servidor gratis de GitHub. No instalas nada.</span></a>
-    <a href="#importar"><b>📥 Subir un informe</b><span>Nmap, Greenbone, Nessus, Burp, ZAP… y lo desgloso.</span></a>
+    <a href="#nube"><b>☁️ Escanear un sitio en línea (ZAP y más)</b><span>El portal lo ejecuta solo, en la nube: ZAP, Nuclei o Nmap. No instalas ni ejecutas nada.</span></a>
+    <a href="#importar"><b>📥 Subir un informe</b><span>Nmap, Greenbone, Nessus, Burp, ZAP… y lo desgloso por equipo y gravedad.</span></a>
   </div>
-  <p class="nota">¿Prefieres elegir la herramienta tú mismo? Están todas abajo.</p>
+  <p class="nota">Para tu <b>red interna</b> (una página web no la alcanza): <a href="#importar">sube un informe</a>, o usa <a href="#local">escanear pegando un bloque</a> (opción avanzada, sin instalar).</p>
+  <p class="nota">¿Prefieres elegir la herramienta tú mismo? Ábrelas en «Ver todas las herramientas», más abajo.</p>
   <details class="guia"><summary>¿En qué orden se usa en una consultoría?</summary>
   <ol class="pasos">
     <li><b>Define el alcance.</b> En <a href="#comandos">Comandos</a>, elige el tipo de prueba: <b>caja negra</b> (no conoces nada), <b>caja gris</b> (acceso parcial) o <b>caja blanca</b> (acceso total). El portal ajusta qué comandos te ofrece.</li>
@@ -106,10 +106,12 @@
   </ol>
   <p class="nota">Si el objetivo tiene WAF, firewall o IDS, marca la casilla en Comandos y verás variantes más lentas y discretas, y un aviso de dónde un EDR/XDR puede bloquear o alertar. El portal no evade defensas: te dice qué puede fallar y por qué.</p>
   <p class="nota">Todo lo que marques como hallazgo y el informe se guardan solo en tu navegador, no en GitHub. Descarga una copia a menudo.</p></details>
+  <details class="guia"><summary>Ver todas las herramientas</summary>
   <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#correlador"><b>Correlador de fallas</b><span>Producto y versión cruzados con lo que está bajo ataque (CISA), los CVE críticos y los avisos de fabricantes.</span><small>Datos del portal, no base completa</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
   <p class="nota">Avanzado: <a href="#dinamico">Código dinámico</a> genera una plantilla de ZAP + Semgrep para correr dentro del GitHub de tu propio proyecto (distinto del ZAP del Escaneo en la nube, que sí lanza el escaneo desde aquí).</p>
   <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Mi equipo / mi red</b><span>Escanea tu equipo o tu red interna sin instalar nada (pegas una línea). Antes era «Red local». PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#nube"><b>Escaneo en la nube</b><span>Nmap o Nuclei que corre el portal, sin instalar nada.</span><small>Solo objetivos autorizados</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
   <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#correo"><b>Analizar un correo</b><span>Pega la cabecera y mira si parece phishing: SPF, DKIM, DMARC, remitente y enlaces.</span><small>Todo en tu navegador, no envía nada</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
+  </details>
 </section>
 <section class="band negro lleno" id="codigo" hidden>
   <a class="volver" href="#analizar">Volver a Analizar</a>
@@ -312,7 +314,7 @@
 <section class="band negro lleno" id="local" hidden>
   <a class="volver" href="#analizar">Volver a Analizar</a>
   <h1>Escanear mi equipo o mi red</h1>
-  <p><b>Sin instalar nada ni ser administrador.</b> Para tu equipo o tu red interna, pega una línea en PowerShell una sola vez; al cerrar la ventana, se acaba y no deja archivos. Lo público (sitios, IP públicas) se hace en <a href="#nube">Escaneo en la nube</a>. Úsalo solo en lo tuyo o con autorización por escrito del dueño.</p>
+  <p><b>Sin instalar nada ni ser administrador.</b> Para tu equipo o tu red interna, pega un bloque en PowerShell una sola vez; al cerrar la ventana, se acaba y no deja archivos. Lo público (sitios, IP públicas) se hace en <a href="#nube">Escaneo en la nube</a>. Úsalo solo en lo tuyo o con autorización por escrito del dueño.</p>
   <div id="pu-panel" class="caja">Cargando…</div>
 </section>
 <section class="band negro lleno" id="web" hidden>
@@ -364,4 +366,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230w"></script><script src="motor.js?v=d1230w"></script><script src="app.js?v=d1230w"></script><script src="proyecto.js?v=d1230w"></script><script src="comandos.js?v=d1230w"></script><script src="panel.js?v=d1230w"></script><script src="matriz.js?v=d1230w"></script><script src="lluvia.js?v=d1230w"></script></body></html>
+<script src="marca.js?v=d1230x"></script><script src="motor.js?v=d1230x"></script><script src="app.js?v=d1230x"></script><script src="proyecto.js?v=d1230x"></script><script src="comandos.js?v=d1230x"></script><script src="panel.js?v=d1230x"></script><script src="matriz.js?v=d1230x"></script><script src="lluvia.js?v=d1230x"></script></body></html>

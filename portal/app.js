@@ -673,48 +673,59 @@ function puenteLocal(p, fab) {
   let plantilla = null, timer = 0, conectado = false;
   const pide = async (ruta) => { const x = await fetch(base + ruta, { headers: { 'X-Codigo': code }, cache: 'no-store', referrerPolicy: 'no-referrer' }); if (!x.ok) throw new Aviso(x.status === 403 ? 'El puente no reconoció el código. Cierra la ventana de PowerShell y pega el comando otra vez.' : 'El puente no respondió bien.'); return x.json(); };
 
+  const alcanceEscucha = (dir) => { const a = String(dir || '').trim(); if (a === '0.0.0.0' || a === '::' || a === '') return '<span class="et">visible en la red</span>'; if (a === '127.0.0.1' || a === '::1') return '<span class="men">solo local</span>'; return `<span class="et">${esc(a)}</span>`; };
+  const soSinSoporte = (so) => /Windows 10|Windows 8|Windows 7|Windows Vista|Windows XP|Server 2008|Server 2012/i.test(so || '');
   const inventarioHtml = (d) => {
-    const svc = (d.servicios || []).filter(s => s.puerto);
+    const svc = (d.servicios || []).filter(s => s.puerto && +s.puerto !== 8765); // 8765 es el propio puente
     return `<table class="stack"><tbody>
       <tr><td><b>Equipo</b></td><td>${esc(d.equipo || '—')}</td></tr>
       <tr><td><b>Sistema</b></td><td>${esc(d.so || '—')} ${esc(d.version || '')}</td></tr>
       <tr><td><b>Usuario</b></td><td>${esc(d.usuario || '—')}</td></tr>
-      <tr><td><b>Servicios a la escucha</b></td><td>${svc.length ? svc.map(s => `${s.puerto} <span class="men">${esc(s.proceso || '')}</span>`).join('<br>') : 'ninguno visible'}</td></tr>
+      <tr><td><b>Servicios a la escucha</b></td><td>${svc.length ? svc.map(s => `${s.puerto} <span class="men">${esc(s.proceso || '')}</span> ${alcanceEscucha(s.direccion)}`).join('<br>') : 'ninguno visible'}</td></tr>
       <tr><td><b>Programas instalados</b></td><td>${(d.programas || []).length}</td></tr>
       <tr><td><b>Últimas actualizaciones</b></td><td>${(d.actualizaciones || []).slice(0, 6).map(esc).join('<br>') || '—'}</td></tr>
-    </tbody></table>${d.nota ? `<p class="nota">${esc(d.nota)}</p>` : ''}`;
+    </tbody></table>${soSinSoporte(d.so) ? `<p class="nota"><b>Atención:</b> ${esc(d.so)} podría estar fuera de soporte. Confirma si tiene soporte extendido (ESU); si no, no recibe parches de seguridad.</p>` : ''}${d.nota ? `<p class="nota">${esc(d.nota)}</p>` : ''}`;
   };
+  // Procesos/servicios genéricos de Windows: nombres demasiado comunes para cruzar sin falsos positivos.
+  const GENERICOS = new Set(['system', 'services', 'svchost', 'lsass', 'wininit', 'csrss', 'smss', 'spoolsv', 'conhost', 'dwm', 'explorer', 'taskhostw', 'runtimebroker', 'searchindexer', 'wmiprvse', 'dllhost', 'winlogon', 'fontdrvhost', 'ctfmon', 'sihost', 'rundll32', 'registry', 'powershell', 'cmd', 'msmpeng', 'securityhealthservice', 'audiodg', 'mdnsresponder']);
+  // Cruce HONESTO: solo PROGRAMAS instalados (nombre+versión), nunca nombres de procesos.
+  // No podemos confirmar por versión con los catálogos actuales (no traen rangos CPE),
+  // así que TODO sale como «Por revisar»: nunca Crítica, nunca «bajo ataque», y no se agrega solo.
   const correlaEquipo = (d) => {
-    const terminos = [...new Set([...(d.servicios || []).map(s => s.proceso), ...(d.programas || []).map(pr => `${pr.nombre}|${pr.version}`)].filter(Boolean))];
-    const out = [];
-    for (const t of terminos) {
-      const [nom, ver] = t.split('|'); if (!nom || nom.length < 4) continue;
-      const r = Motor.correlaciona(nom, ver || '', feeds);
+    const vistos = new Set(), out = [];
+    for (const pr of (d.programas || [])) {
+      const nom = (pr.nombre || '').trim(), ver = (pr.version || '').trim();
+      if (nom.length < 4 || GENERICOS.has(nom.toLowerCase())) continue;
+      const k = nom.toLowerCase(); if (vistos.has(k)) continue;
+      const r = Motor.correlaciona(nom, ver, feeds);
       if (!r.hallazgos.length) continue;
-      const kevN = r.hallazgos.filter(h => /ataque activo/i.test(h.titulo)).length;
+      vistos.add(k);
       const ids = [...new Set(r.hallazgos.flatMap(h => [...(h.refs || []).map(u => u.split('/').pop()), ...((h.evidencia || '').match(/CVE-\d{4}-\d+/g) || [])]))].filter(x => /^CVE-/.test(x));
-      const sev = kevN ? 'Crítica' : (r.hallazgos.some(h => h.sev === 'Alta') ? 'Alta' : 'Media');
-      out.push(Motor.hallazgo(`${nom}${ver ? ' ' + ver : ''}: ${r.hallazgos.length} aviso${r.hallazgos.length === 1 ? '' : 's'} lo mencionan${kevN ? `, ${kevN} bajo ataque activo` : ''}`, sev, `${d.equipo || 'equipo'}: ${nom}`, 'Puente local',
-        { desc: `Se encontraron avisos que mencionan ${nom}${ver ? ' (versión ' + ver + ')' : ''}. Confirma si tu versión está afectada.`,
-          evidencia: ids.slice(0, 12).join(', '),
-          reco: kevN ? 'Hay ataques reales (catálogo KEV de CISA): actualiza cuanto antes.' : 'Revisa si tu versión está afectada y actualiza.',
-          refs: ids.slice(0, 5).map(c => `https://nvd.nist.gov/vuln/detail/${c}`) }));
+      out.push({
+        ...Motor.hallazgo(`Por revisar: ${nom}${ver ? ' ' + ver : ''} aparece en ${ids.length} aviso${ids.length === 1 ? '' : 's'}`, 'Informativa', `${d.equipo || 'equipo'}: ${nom}`, 'Puente local (por revisar)',
+          { desc: `El catálogo menciona «${nom}». No se pudo confirmar por versión si ${ver ? 'la versión ' + ver + ' ' : ''}está afectada: hay que verificarlo manualmente en NVD antes de reportarlo.`,
+            evidencia: ids.slice(0, 15).join(', '),
+            reco: 'Verifica en NVD si tu versión entra en el rango afectado; si entra, actualiza.',
+            refs: ids.slice(0, 5).map(c => `https://nvd.nist.gov/vuln/detail/${c}`) }),
+        estado: 'Por revisar'
+      });
     }
-    out.sort((a, b) => Motor.SEV.indexOf(a.sev) - Motor.SEV.indexOf(b.sev));
     return out;
   };
   const verEquipo = async (cont) => {
     cont.innerHTML = '<p class="est">Leyendo este equipo…</p>';
     try {
       const d = await pide('/equipo');
-      const matches = correlaEquipo(d);
+      const revisar = correlaEquipo(d);
+      const svc = (d.servicios || []).filter(s => s.puerto && +s.puerto !== 8765);
       const resumen = Motor.hallazgo(`Inventario de ${d.equipo || 'este equipo'}`, 'Informativa', d.equipo || 'este equipo', 'Puente local',
-        { desc: `${d.so || ''} ${d.version || ''}. ${(d.servicios || []).filter(s => s.puerto).length} servicios a la escucha, ${(d.programas || []).length} programas instalados.`,
-          evidencia: (d.servicios || []).filter(s => s.puerto).map(s => `${s.puerto} ${s.proceso || ''}`).join(', ').slice(0, 1500),
+        { desc: `${d.so || ''} ${d.version || ''}. ${svc.length} servicios a la escucha, ${(d.programas || []).length} programas instalados.${soSinSoporte(d.so) ? ' El sistema podría estar fuera de soporte.' : ''}`,
+          evidencia: svc.map(s => `${s.puerto} ${s.proceso || ''}${s.direccion ? ' (' + s.direccion + ')' : ''}`).join(', ').slice(0, 1500),
           reco: 'Mantén el sistema y los programas al día; cierra los servicios que no uses.' });
-      cont.innerHTML = `<h3>${matches.length ? `Este equipo: ${matches.length} posible${matches.length === 1 ? '' : 's'} coincidencia${matches.length === 1 ? '' : 's'} con fallas conocidas` : 'Este equipo: inventario leído'}</h3>${inventarioHtml(d)}
-        ${matches.length ? `<h4>Posibles fallas (por nombre/versión del programa)</h4>${matches.slice(0, 30).map(h => `<div class="hall"><b>${esc(h.titulo)}</b> <span class="et ${h.sev === 'Crítica' || h.sev === 'Alta' ? 'r' : ''}">${esc(h.sev)}</span><br><span class="men">${esc(h.evidencia || '')}</span></div>`).join('')}<p class="nota">Se deducen por el nombre/versión del programa; confírmalas antes de actuar.</p>` : '<p class="nota">No se encontraron coincidencias directas con los catálogos (KEV/NVD/fabricantes). Eso no garantiza que el equipo sea seguro.</p>'}`;
-      ofrece(cont.id, [resumen, ...matches]);
+      cont.innerHTML = `<h3>Este equipo: inventario leído</h3>${inventarioHtml(d)}
+        ${revisar.length ? `<h4>Programas a revisar (${revisar.length})</h4><p class="nota">Estos programas <b>aparecen</b> en los catálogos, pero <b>no se ha confirmado por versión</b> que estén afectados. No son hallazgos confirmados y <b>no se agregan solos</b> al informe.</p>${revisar.slice(0, 40).map(h => `<div class="hall"><b>${esc(h.titulo)}</b><br><span class="men">${esc(h.evidencia || '')}</span></div>`).join('')}<p><button type="button" class="sec" id="pu-add-rev">Agregar los ${revisar.length} «por revisar» al anexo</button> <span id="pu-rev-msg" class="men"></span></p>` : '<p class="nota">Ningún programa coincidió con los catálogos. Eso no garantiza que el equipo sea seguro.</p>'}`;
+      ofrece(cont.id, [resumen]);
+      if (revisar.length) document.getElementById('pu-add-rev').addEventListener('click', e => { const r = agrega(revisar); e.target.disabled = true; document.getElementById('pu-rev-msg').textContent = r.n ? `${r.n} agregados al anexo (no cuentan en los totales).` : 'Ya estaban en la lista.'; });
     } catch (e) { di(cont.id, 'No se pudo leer el equipo', e instanceof Aviso ? e.message : 'Comprueba que la ventana de PowerShell siga abierta.'); }
   };
   const verRed = async (cont, obj, nivel) => {
@@ -752,7 +763,7 @@ function puenteLocal(p, fab) {
     const cmd = valido ? plantilla.replace(/__CODIGO__/g, code).replace(/__ORIGEN__/g, location.origin).replace(/__PUERTO__/g, '8765') : '';
     cont.innerHTML = `
       ${!valido ? '<p class="est">No pude cargar el comando. Si acabas de entrar, recarga la página (y vuelve a iniciar sesión si te lo pide).</p>' : ''}
-      <h3>1) Pega una línea en PowerShell (recomendado)</h3>
+      <h3>1) Pega este bloque en PowerShell (recomendado)</h3>
       <p>Abre PowerShell (botón derecho en el menú Inicio → «Terminal» o «Windows PowerShell»), pega esto y pulsa Enter. <b>No instala nada ni pide administrador.</b> Al cerrar la ventana, se acaba. Úsalo solo en lo tuyo o con autorización escrita del dueño.</p>
       <label class="radio"><input type="checkbox" id="pu-aut"><span>Es mío o tengo autorización por escrito</span></label>
       <textarea id="pu-cmd" readonly rows="4" style="width:100%;font-family:monospace;font-size:.8rem" onclick="this.select()">${esc(cmd || '(no disponible)')}</textarea>
@@ -774,7 +785,7 @@ function puenteLocal(p, fab) {
       <p><a class="btn-pri" href="#importar">Subir un informe →</a></p>`;
     const aut = document.getElementById('pu-aut'), cop = document.getElementById('pu-copiar');
     if (valido) { aut.addEventListener('change', () => { cop.disabled = !aut.checked; });
-      cop.addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd); cop.textContent = 'Copiado ✓'; } catch { document.getElementById('pu-cmd').select(); cop.textContent = 'Selecciónalo y copia (Ctrl+C)'; } }); }
+      cop.addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd + '\n'); cop.textContent = 'Copiado ✓'; } catch { document.getElementById('pu-cmd').select(); cop.textContent = 'Selecciónalo y copia (Ctrl+C)'; } }); }
     document.getElementById('pu-equipo').addEventListener('click', () => verEquipo(document.getElementById('pu-res')));
     document.getElementById('pu-red').addEventListener('click', () => verRed(document.getElementById('pu-res'), document.getElementById('pu-obj').value.trim(), nivel()));
     sonda();

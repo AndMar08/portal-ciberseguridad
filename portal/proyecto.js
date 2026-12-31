@@ -1,5 +1,5 @@
 // Hallazgos, herramientas e informe. Los datos del proyecto viven solo en localStorage de este navegador.
-const ESTADOS = ['Por confirmar', 'Confirmado', 'Falso positivo', 'Corregido'];
+const ESTADOS = ['Por confirmar', 'Confirmado', 'Por revisar', 'Falso positivo', 'Corregido'];
 const CAMPOS = [['cliente', 'Cliente o entidad', 1], ['autor', 'Autor', 1], ['perfil', 'Perfil del autor (opcional)', 1], ['contacto', 'Contacto del autor (opcional)', 1], ['autorizacion', 'Autorización (documento y fecha)', 1], ['fechas', 'Fechas de la prueba', 1], ['intro', 'Introducción', 4], ['objetivo', 'Objetivo del informe', 2], ['alcance', 'Alcance', 3], ['resumen', 'Resumen ejecutivo', 5], ['metodo', 'Metodología', 4], ['recomendaciones', 'Recomendaciones generales', 4], ['conclusiones', 'Conclusiones y próximos pasos', 4]];
 const nuevoId = () => crypto.randomUUID();
 // Los datos del autor se recuerdan para el siguiente proyecto, solo en este navegador
@@ -19,7 +19,7 @@ const orden = l => [...l].sort((a, b) => Motor.SEV.indexOf(a.sev) - Motor.SEV.in
 const llave = h => `${h.origen}|${h.titulo}|${h.activo}`;
 function agrega(l) {
   const p = pro(), ya = new Set(p.hallazgos.map(llave)); let n = 0; const ids = [];
-  for (const h of l) if (!ya.has(llave(h))) { ya.add(llave(h)); const id = nuevoId(); p.hallazgos.push({ ...h, id, estado: 'Por confirmar', fecha: new Date().toISOString() }); ids.push(id); n++; }
+  for (const h of l) if (!ya.has(llave(h))) { ya.add(llave(h)); const id = nuevoId(); p.hallazgos.push({ ...h, id, estado: h.estado || 'Por confirmar', fecha: new Date().toISOString() }); ids.push(id); n++; }
   const ok = salva(); pintaTodo(); return { n, ok, ids };
 }
 // Selector de proyecto, para elegir o crear a dónde van los hallazgos antes de agregarlos
@@ -79,9 +79,12 @@ $('ha-lista').addEventListener('toggle', e => {
   d.append(f);
 }, true);
 let vistaPlan = false;
-const activos = () => pro().hallazgos.filter(h => h.estado !== 'Falso positivo');
+const activos = () => pro().hallazgos.filter(h => h.estado !== 'Falso positivo' && h.estado !== 'Por revisar');
+const esRevisar = h => h.estado === 'Por revisar' || /aviso[s]? lo mencionan/.test(h.titulo || '');
 function pintaResumen() {
-  const l = activos(); $('ha-resumen').innerHTML = l.length ? barra(l) : '';
+  const l = activos(); const rev = pro().hallazgos.filter(esRevisar);
+  $('ha-resumen').innerHTML = (l.length ? barra(l) : '') + (rev.length ? `<p class="nota">${rev.length} hallazgo${rev.length === 1 ? '' : 's'} «por revisar» (no confirmados, no cuentan en el informe). <button type="button" class="sec" id="ha-quitarev">Quitar los «por revisar»</button></p>` : '');
+  if (rev.length) $('ha-quitarev').addEventListener('click', () => { const p = pro(); p.hallazgos = p.hallazgos.filter(h => !esRevisar(h)); salva(); pintaTodo(); });
   $('c-pro').innerHTML = `<strong class="num">${l.length}</strong><span>hallazgos en ${esc(pro().nombre)}</span>${mini(Motor.SEV.slice(0, 4), s => `<span>${s}</span><span>${l.filter(h => h.sev === s).length}</span>`)}`;
 }
 function pintaForm() {
@@ -101,7 +104,7 @@ function metodoAuto(l) {
   return `${base}\nEn este trabajo, los hallazgos provienen de: ${o.join(', ')}. La severidad es la que asignó cada herramienta, salvo los ajustes del autor y las fallas del catálogo de vulnerabilidades explotadas de CISA (KEV), que se marcan como críticas.${n ? ' Los hallazgos «Por confirmar» todavía requieren validación manual antes de reportarse al cliente.' : ''}`;
 }
 const introAuto = () => 'Este documento presenta los resultados de la evaluación de vulnerabilidades técnicas realizada sobre los activos definidos en el alcance. Su propósito es dar a conocer, de forma clara y accionable, las debilidades de seguridad identificadas, su nivel de riesgo y las acciones recomendadas para corregirlas, de modo que la organización pueda priorizar y reducir su exposición.';
-const alcanceAuto = l => { const act = activosEval(l); return `La evaluación se limita a los activos autorizados por escrito por el cliente. ${act.length ? `En este trabajo se evaluaron ${act.length} ${act.length === 1 ? 'activo' : 'activos'}: ${act.join('; ')}.` : 'Los activos concretos se detallan en la sección de activos evaluados.'} Queda fuera del alcance cualquier sistema no autorizado, así como las pruebas destructivas, de denegación de servicio o de ingeniería social, salvo que se acuerden expresamente por escrito.`; };
+const alcanceAuto = (l, aut) => { const act = activosEval(l); return `La evaluación se limita a los activos ${aut ? 'autorizados por escrito por el cliente' : 'dentro del alcance acordado con el responsable'}. ${act.length ? `En este trabajo se evaluaron ${act.length} ${act.length === 1 ? 'activo' : 'activos'}: ${act.join('; ')}.` : 'Los activos concretos se detallan en la sección de activos evaluados.'} Queda fuera del alcance cualquier sistema no autorizado, así como las pruebas destructivas, de denegación de servicio o de ingeniería social, salvo que se acuerden expresamente por escrito.${aut ? '' : ' (Nota: no se registró documento de autorización; complétalo en el campo «Autorización».)'}`; };
 const INDICE = ['Introducción', 'Objetivo del informe', 'Alcance', 'Metodología', 'Activos evaluados', 'Resumen general de los resultados', 'Hallazgos', 'Detalle de los hallazgos', 'Recomendaciones generales', 'Conclusiones y próximos pasos', 'Límites'];
 const objetivoAuto = () => 'Evaluar la seguridad de los activos dentro del alcance autorizado, identificar vulnerabilidades técnicas, valorar su severidad con CVSS 3.1 y recomendar su remediación.';
 const activosEval = l => [...new Set(l.map(h => String(h.activo || '').trim()).filter(Boolean))];
@@ -119,7 +122,7 @@ function cuerpoInforme() {
 <h2>Resumen ejecutivo</h2>${parr(d.resumen || resumenAuto(l))}
 <table><thead><tr>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody><tr>${Motor.SEV.map(s => `<td>${l.filter(h => h.sev === s).length}</td>`).join('')}</tr></tbody></table>
 <h2>2. Objetivo del informe</h2>${parr(d.objetivo || objetivoAuto())}
-<h2>3. Alcance</h2>${parr(d.alcance || alcanceAuto(l))}
+<h2>3. Alcance</h2>${parr(d.alcance || alcanceAuto(l, d.autorizacion))}
 <h2>4. Metodología</h2>${parr(d.metodo || metodoAuto(l))}
 ${act.length ? `<h2>Escenario de pruebas y activos evaluados</h2><table><thead><tr><th>N.º</th><th>Activo evaluado</th></tr></thead><tbody>${act.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table>` : ''}
 ${l.length ? `<h2>Resumen general de los resultados</h2><p>Se registraron ${l.length} hallazgos en ${act.length} ${act.length === 1 ? 'activo' : 'activos'}. Distribución por severidad y por fuente de identificación:</p>
@@ -127,7 +130,9 @@ ${l.length ? `<h2>Resumen general de los resultados</h2><p>Se registraron ${l.le
 ${l.length ? `<h2>Hallazgos</h2><table><thead><tr><th>N.º</th><th>Hallazgo</th><th>Severidad</th><th>Estado</th></tr></thead><tbody>${l.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}<br>${esc(h.activo)}</td><td>${esc(h.sev)}</td><td>${esc(h.estado)}</td></tr>`).join('')}</tbody></table>
 <h2>Detalle de los hallazgos</h2>${l.map((h, i) => `<h3>${i + 1}. ${esc(h.titulo)}</h3><p><b>Severidad:</b> ${esc(h.sev)}. <b>Estado:</b> ${esc(h.estado)}.<br><b>Dónde:</b> ${esc(h.activo)}<br><b>Origen:</b> ${esc(h.origen)}</p>${parr(h.desc)}${h.evidencia ? `<p><b>Evidencia</b></p><pre>${esc(h.evidencia)}</pre>` : ''}${h.reco ? `<p><b>Recomendación</b></p>${parr(h.reco)}` : ''}${h.refs.length ? `<p><b>Referencias:</b> ${refs(h)}</p>` : ''}`).join('')}` : ''}
 ${recom ? `<h2>Recomendaciones generales</h2>${recom}` : ''}
-${bloque('Conclusiones y próximos pasos', d.conclusiones)}<h2>Límites</h2><p>Este informe refleja el estado de los sistemas en las fechas indicadas y dentro del alcance autorizado. La ausencia de un hallazgo no demuestra que no exista una falla.</p><p class="firma">${esc([autorDe(d, 'autor'), MARCA.linea].filter(Boolean).join(' · '))}</p>`;
+${bloque('Conclusiones y próximos pasos', d.conclusiones)}
+${(() => { const rev = orden(pro().hallazgos.filter(h => h.estado === 'Por revisar')); return rev.length ? `<h2>Anexo: hallazgos por revisar (no confirmados)</h2><p>Los siguientes elementos surgen de cruzar nombres de programas con los catálogos, pero <b>no se han confirmado por versión</b>. No se cuentan en los totales ni en el resumen ejecutivo. Verifícalos manualmente en NVD (comprobando si tu versión entra en el rango afectado) antes de reportarlos al cliente.</p><table><thead><tr><th>N.º</th><th>Elemento</th><th>Dónde</th><th>Avisos (CVE) a verificar</th></tr></thead><tbody>${rev.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}</td><td>${esc(h.activo)}</td><td>${esc(h.evidencia || '')}</td></tr>`).join('')}</tbody></table>` : ''; })()}
+<h2>Límites</h2><p>Este informe refleja el estado de los sistemas en las fechas indicadas y dentro del alcance autorizado. La ausencia de un hallazgo no demuestra que no exista una falla.</p><p class="firma">${esc([autorDe(d, 'autor'), MARCA.linea].filter(Boolean).join(' · '))}</p>`;
 }
 // Matriz de vulnerabilidades (CSV, abre en Excel) con las columnas del registro técnico
 const MATRIZ_COLS = ['ID', 'Fecha de identificación', 'Vector (Interno/Externo)', 'IP del servicio', 'Nombre del servicio o activo', 'URL del servicio', 'Aplicación', 'Número de puerto', 'Sistema operativo', 'Versión del SO', 'Nombre de la vulnerabilidad', 'Detalle de la vulnerabilidad', 'Remediación / solución', 'CVE (si aplica)', 'Referencias', 'Severidad (industria)', 'Valoración fabricante', 'Valoración propia', 'Estado de la vulnerabilidad', 'Fuente de identificación', 'Responsable de cierre', 'Plan de acción', 'Fecha de notificación', 'Fecha de remediación', 'Evidencia', 'Observación'];
