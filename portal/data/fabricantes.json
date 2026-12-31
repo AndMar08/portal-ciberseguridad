@@ -397,7 +397,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:9df3514cebd4733d62a84e2991df5eaa727681bf65539b3c08aec4e6252e1d3b_arm64",
+"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:b3a7533e66a91d816f3122ad0231a6ee13a3864e5e49e56005270fb9d56ff0e5_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122897",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -507,7 +507,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/cephcsi-rhel9@sha256:57bd3ef6e3156853e180a8eb181c96fb26bd18f1f6d1e30abfe49cba9448e9ce_amd64",
+"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/odf-cli-rhel9@sha256:45c7ca63c0ca2c7d2b5ed6642652554b7b980e826f4826a7c4963750ccb49b19_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122863",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -518,7 +518,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/odf-cli-rhel9@sha256:88f36e5cc802fb52c27d7b5073c518e92313e0b2c8394508364e763ddcf92038_arm64",
+"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/odf-cli-rhel9@sha256:8e428a2a50192ff94233189de30e96d4d503aa8a7761226d7d5fd72b8bf21aa7_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122859",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -529,7 +529,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/odf-cli-rhel9@sha256:a398d7eb4e15cd661f3388ac433e95c53701582482959463ff6a14fed9e0d81b_arm64",
+"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/odf-cli-rhel9@sha256:c7165f6e551aabcf17f91292c5257364fa1bfd02a5c44fb9dc774d2b72186f2f_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122858",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -540,7 +540,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/odf-cli-rhel9@sha256:f7d6b9c61c5b287d3a68ed5eff2fc6e4d974b88b0bd968c7b10b5247d23f9cf0_arm64",
+"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/cephcsi-rhel9@sha256:0f1dac21b9e2af11386bdb3ef79ad62fbea598ccd6d7268ce048b9c5aab09869_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122857",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -573,7 +573,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/odf-cli-rhel9@sha256:52b50a2260958ca7236108bd9f0a11f33b6de19cf792319c50df40795f491bb1_amd64",
+"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/cephcsi-rhel9@sha256:c03d3db0ab569f0f1bb069f2750b9a5d51c42ea9755c1aad573f9e1cc5cbce26_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122814",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -584,7 +584,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122538: openshift-serverless-1/logic-rhel9-operator@sha256:6aee776f50dfba3c7daac86f827adcc71aac4c28d317cad1d05028fdf983c414_amd64",
+"titulo": "RHSA-2026:122538: openshift-serverless-1/logic-rhel9-operator@sha256:8083a9986a1ae54ff830fee2e16ce033a64c0c35b1e8484efa28aba15e99346b_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122538",
 "fecha": "2026-12-24",
 "resumen": "",

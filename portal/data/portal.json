@@ -1,24 +1,24 @@
 {
-"actualizado": "2026-12-31T03:37:01Z",
+"actualizado": "2026-12-31T06:11:44Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "NVD": {
-"estado": "error",
-"ultima": "2026-12-31T03:37:01Z"
+"estado": "ok",
+"ultima": "2026-12-31T06:11:44Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2026-12-31T03:37:01Z"
+"ultima": "2026-12-31T06:11:44Z"
 }
 },
 "explotadas": [
@@ -18885,6 +18885,12 @@
 ],
 "criticas": [
 {
+"id": "CVE-2026-162910",
+"publicada": "2026-12-31",
+"cvss": 9.4,
+"resumen": "MikoPBX 2026.1.223 before 2026.12.32 contains a stored cross-site scripting vulnerability that allows attackers with SIP extension credentials to inject scripts via the device User-Agent header. When administrators view the employee page, unescaped User-Agent values from getStatus and getHistory run in their session, enabling REST API calls including system:executeBashCommand as root."
+},
+{
 "id": "CVE-2026-162819",
 "publicada": "2026-12-31",
 "cvss": 9.3,
@@ -18919,6 +18925,12 @@
 "publicada": "2026-12-31",
 "cvss": 9.3,
 "resumen": "OAuth2 Proxy 7.5.1 before 7.15.5 contains an authentication bypass vulnerability that allows unauthenticated attackers to reach protected resources by exploiting inconsistent skip-auth path interpretation in isAllowedPath() and GetRequestPath(). Attackers can send paths with encoded dot segments, leading double slashes, or servlet matrix parameters that match --skip-auth-route or --skip-auth-regex"
+},
+{
+"id": "CVE-2026-162911",
+"publicada": "2026-12-31",
+"cvss": 9.3,
+"resumen": "MikoPBX 2021.1.54 before 2026.12.32 contains a dialplan injection vulnerability that allows unauthenticated attackers to inject Asterisk applications by embedding unfiltered SIP call data in ExecIf() and $[...] expressions. Attackers calling through a trunk can send a crafted caller number containing ')' and ':' characters to add a MixMonitor application that executes OS commands as root."
 },
 {
 "id": "CVE-2026-161581",
@@ -19035,6 +19047,32 @@
 "publicada": "2026-12-28",
 "cvss": 9.3,
 "resumen": "HaloPSA prior to 2.250.115, and beta builds prior to 2.264.9, contains an authentication bypass vulnerability in the /api/Tickets endpoint, where setting the Slack import flags _isimport and _importtype to slack causes an anonymous request to be treated as a trusted import. Unauthenticated attackers can submit nested extra_actions, including asset records with caller-defined custom fields whose sq"
+},
+{
+"id": "CVE-2026-161288",
+"publicada": "2026-12-28",
+"cvss": 9.1,
+"resumen": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. From 1.4.3 until 1.4.5, pki.verifyCertificateChain() compares wildcard dNSName values literally with excluded name-constraint subtrees. A constrained CA holder can issue a certificate such as a wildcard for a parent domain that node-forge accepts even though application host matching treats it as v",
+"rangos": [
+{
+"p": "forge",
+"vsi": "1.4.3",
+"vee": "1.4.5"
+}
+]
+},
+{
+"id": "CVE-2026-161290",
+"publicada": "2026-12-28",
+"cvss": 9.1,
+"resumen": "Forge, also called node-forge, is a native implementation of Transport Layer Security in JavaScript. From 1.4.3 until 1.4.5, pki.verifyCertificateChain() compares dNSName, rfc822Name, URI host, and commonName values with name constraints without normalizing a trailing dot. A constrained CA holder can issue a certificate for a fully qualified name ending in a dot that node-forge treats as outside a",
+"rangos": [
+{
+"p": "forge",
+"vsi": "1.4.3",
+"vee": "1.4.5"
+}
+]
 }
 ],
 "fechas": {
@@ -19490,6 +19528,8 @@
 "CVE-2026-157840": 0.0088,
 "CVE-2026-162065": 0.0106,
 "CVE-2026-161531": 0.0089,
-"CVE-2026-160777": 0.0145
+"CVE-2026-160777": 0.0145,
+"CVE-2026-161288": 0.0048,
+"CVE-2026-161290": 0.0038
 }
 }
