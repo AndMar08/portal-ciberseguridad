@@ -1,18 +1,23 @@
 [
 {
 "url": "https://sucrsalpsnsvrl.netlify.app/",
-"fecha": "2026-12-30T15:54:44Z",
-"veredicto": "sin_deteccion",
+"fecha": "2026-12-31T00:52:09Z",
+"veredicto": "maliciosa",
 "urlscan": {
 "malicioso": false,
 "puntaje": 0,
 "titulo": "Site not found",
-"ip": "2a05:d014:58f:6200::258",
+"ip": "63.176.8.218",
 "pais": "DE",
 "final": "https://sucrsalpsnsvrl.netlify.app/",
-"informe": "https://urlscan.io/result/01a2c7a9-3582-743d-b592-dfcff203f135/"
+"informe": "https://urlscan.io/result/01a2c995-3e39-716c-94dc-d3d1f6c793ba/"
 },
-"virustotal": null
+"virustotal": {
+"malicioso": 17,
+"sospechoso": 0,
+"motores": 93,
+"informe": "https://www.virustotal.com/gui/url/ccd067e8778d38152d94d0bf7d0983d3ce06f499b81223ea7e7fd785d0f7a818"
+}
 },
 {
 "url": "http://example.com",
