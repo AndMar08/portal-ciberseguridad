@@ -15,6 +15,8 @@ let P;
 const pro = () => P.lista.find(x => x.id === P.actual);
 const aviso = t => { $('pr-aviso').innerHTML = t ? `<p><b>${esc(t)}</b></p>` : ''; };
 function salva() { const ok = guarda.pon('proyectos', JSON.stringify(P)); if (!ok) aviso('Tu navegador no pudo guardar: puede estar lleno. Pulsa «Guardar copia» ahora para no perder el trabajo.'); return ok; }
+const claseEstado = e => { const s = String(e || '').toLowerCase(); return /falso/.test(s) ? 'est-falso' : /revisar/.test(s) ? 'est-rev' : /confirmado|válid|valid/.test(s) ? 'est-conf' : /resuelt|corregid|cerrad/.test(s) ? 'est-ok' : 'est-pend'; };
+window.claseEstado = claseEstado;
 const orden = l => [...l].sort((a, b) => Motor.SEV.indexOf(a.sev) - Motor.SEV.indexOf(b.sev) || a.titulo.localeCompare(b.titulo));
 const llave = h => `${h.origen}|${h.titulo}|${h.activo}`;
 function agrega(l) {
@@ -65,7 +67,7 @@ let tope = 50;
 const opc = (l, v) => l.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
 function pintaLista() {
   const q = sinAcento($('ha-q').value.trim()), s = $('ha-sev').value, e = $('ha-est').value, l = orden(pro().hallazgos.filter(h => (!s || h.sev === s) && (!e || h.estado === e) && (!q || sinAcento(`${h.titulo} ${h.activo} ${h.origen} ${h.refs.join(' ')}`).includes(q))));
-  $('ha-lista').innerHTML = l.length ? l.slice(0, tope).map(h => `<details class="ha" data-id="${esc(h.id)}"><summary><span class="sv"><i class="s${Motor.SEV.indexOf(h.sev)}"></i>${esc(h.sev)}</span><b>${esc(h.titulo)}</b><span>${esc(h.estado)}</span><small>${esc(h.activo)} · ${esc(h.origen)}</small></summary></details>`).join('') + `<div class="mas"><span>${Math.min(tope, l.length)} de ${l.length}</span>${l.length > tope ? '<button type="button" class="sec" id="ha-ver">Ver más</button>' : ''}</div>` : `<p>${pro().hallazgos.length ? 'Nada coincide con ese filtro.' : 'Aún no hay hallazgos. Empieza en <a href="#analizar">Analizar</a> o importa un archivo.'}</p>`;
+  $('ha-lista').innerHTML = l.length ? l.slice(0, tope).map(h => `<details class="ha" data-id="${esc(h.id)}"><summary><span class="sv"><i class="s${Motor.SEV.indexOf(h.sev)}"></i>${esc(h.sev)}</span><b>${esc(h.titulo)}</b><span class="est ${claseEstado(h.estado)}">${esc(h.estado)}</span><small>${esc(h.activo)} · ${esc(h.origen)}</small></summary></details>`).join('') + `<div class="mas"><span>${Math.min(tope, l.length)} de ${l.length}</span>${l.length > tope ? '<button type="button" class="sec" id="ha-ver">Ver más</button>' : ''}</div>` : `<p>${pro().hallazgos.length ? 'Nada coincide con ese filtro.' : 'Aún no hay hallazgos. Empieza en <a href="#analizar">Analizar</a> o importa un archivo.'}</p>`;
   $('ha-ver')?.addEventListener('click', () => { tope += 50; pintaLista(); });
 }
 // El formulario se crea al abrir cada hallazgo
@@ -74,7 +76,7 @@ $('ha-lista').addEventListener('toggle', e => {
   const f = document.createElement('form'); f.className = 'form2';
   f.innerHTML = `<label class="todo" for="${i}t">Título<input id="${i}t" name="titulo" value="${esc(h.titulo)}"></label><label for="${i}s">Severidad<select id="${i}s" name="sev">${opc(Motor.SEV, h.sev)}</select></label><label for="${i}e">Estado<select id="${i}e" name="estado">${opc(ESTADOS, h.estado)}</select></label><label class="todo" for="${i}a">Dónde<input id="${i}a" name="activo" value="${esc(h.activo)}"></label>${[['desc', 'Descripción'], ['evidencia', 'Evidencia'], ['reco', 'Recomendación']].map(([k, t]) => `<label class="todo" for="${i}${k}">${t}<textarea id="${i}${k}" name="${k}" rows="3">${esc(h[k])}</textarea></label>`).join('')}<p class="todo">${h.refs.length ? 'Referencias: ' + refs(h) : ''}</p><div><button type="button" class="sec">Eliminar</button></div>`;
   f.addEventListener('submit', x => x.preventDefault());
-  f.addEventListener('change', x => { h[x.target.name] = x.target.value; salva(); const m = d.querySelector('summary'); m.innerHTML = `<span class="sv"><i class="s${Motor.SEV.indexOf(h.sev)}"></i>${esc(h.sev)}</span><b>${esc(h.titulo)}</b><span>${esc(h.estado)}</span><small>${esc(h.activo)} · ${esc(h.origen)}</small>`; pintaResumen(); pintaVista(); });
+  f.addEventListener('change', x => { h[x.target.name] = x.target.value; salva(); const m = d.querySelector('summary'); m.innerHTML = `<span class="sv"><i class="s${Motor.SEV.indexOf(h.sev)}"></i>${esc(h.sev)}</span><b>${esc(h.titulo)}</b><span class="est ${claseEstado(h.estado)}">${esc(h.estado)}</span><small>${esc(h.activo)} · ${esc(h.origen)}</small>`; pintaResumen(); pintaVista(); });
   f.querySelector('button').addEventListener('click', () => { const p = pro(); p.hallazgos = p.hallazgos.filter(x => x !== h); salva(); pintaTodo(); });
   d.append(f);
 }, true);
