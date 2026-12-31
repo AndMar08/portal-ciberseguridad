@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1231g"></head><body>
+<link rel="stylesheet" href="estilo.css?v=redes1"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
-<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a><a href="#osint">OSINT</a></nav></header>
+<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a><a href="#osint">OSINT</a><a href="#redes">Cuentas falsas</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
@@ -18,6 +18,7 @@
       <a href="#sandbox" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><b>Sandbox</b><span>Revisar una URL a fondo</span></a>
       <a href="#hallazgos" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="7" x2="19" y2="7"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="17" x2="14" y2="17"/></svg><b>Hallazgos</b><span>Tu lista central</span></a>
       <a href="#informe" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><polyline points="14 3 14 7 18 7"/></svg><b>Entregables</b><span>Informe, plan y matriz</span></a>
+      <a href="#redes" class="accion"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 1.2 0 2.3.2 3.2.6"/><line x1="16" y1="15" x2="21" y2="20"/><line x1="21" y1="15" x2="16" y2="20"/></svg><b>Cuentas falsas</b><span>Facebook, Instagram, TikTok</span></a>
     </div>
     <div class="barra-panel"><button type="button" id="pan-edit" class="sec">Personalizar panel</button><span id="pan-ayuda" class="nota" hidden>Marca lo que quieres ver, <b>arrastra</b> las cajitas para ordenarlas (o usa ↑ ↓). Se guarda en este navegador.</span><button type="button" id="pan-reset" class="sec" hidden>Restablecer</button></div>
     <div class="cajas" id="cajas-panel">
@@ -110,7 +111,7 @@
   <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#correlador"><b>Correlador de fallas</b><span>Producto y versión cruzados con lo que está bajo ataque (CISA), los CVE críticos y los avisos de fabricantes.</span><small>Datos del portal, no base completa</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
   <p class="nota">Avanzado: <a href="#dinamico">Código dinámico</a> genera una plantilla de ZAP + Semgrep para correr dentro del GitHub de tu propio proyecto (distinto del ZAP del Escaneo en la nube, que sí lanza el escaneo desde aquí).</p>
   <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Mi equipo / mi red</b><span>Escanea tu equipo o tu red interna sin instalar nada (pegas una línea). Antes era «Red local». PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#nube"><b>Escaneo en la nube</b><span>Nmap o Nuclei que corre el portal, sin instalar nada.</span><small>Solo objetivos autorizados</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
-  <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#correo"><b>Analizar un correo</b><span>Pega la cabecera y mira si parece phishing: SPF, DKIM, DMARC, remitente y enlaces.</span><small>Todo en tu navegador, no envía nada</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
+  <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#redes"><b>Cuentas falsas en redes</b><span>Escribe lo que ves en un perfil y mira qué señales de bot, engaño o suplantación tiene.</span><small>Todo en tu navegador, no envía nada</small></a><a href="#correo"><b>Analizar un correo</b><span>Pega la cabecera y mira si parece phishing: SPF, DKIM, DMARC, remitente y enlaces.</span><small>Todo en tu navegador, no envía nada</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
   </details>
 </section>
 <section class="band negro lleno" id="codigo" hidden>
@@ -371,6 +372,46 @@
   <div id="t-l"></div>
 </section>
 
+<section class="band negro lleno" id="redes" hidden>
+  <h1>Cuentas falsas en redes</h1>
+  <p>Abre el perfil en su red, escribe aquí lo que ves y el portal te dice qué tan sospechoso es y <b>por qué</b>. Solo la cuenta es obligatoria, pero con más datos acierta mejor.</p>
+  <p class="nota">Nada sale de tu navegador, y solo se guarda si lo agregas a tus hallazgos.</p>
+  <form id="f-redes" class="re-form" autocomplete="off">
+    <div class="form2">
+      <label for="re-usuario">Usuario o dirección del perfil<input id="re-usuario" autocapitalize="off" spellcheck="false" placeholder="@cuenta"></label>
+      <label for="re-red">Red<select id="re-red"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>X</option><option>Threads</option><option>YouTube</option><option>LinkedIn</option><option>Otra</option></select></label>
+      <label for="re-nombre">Nombre que muestra<input id="re-nombre" spellcheck="false"></label>
+      <label for="re-edad">Antigüedad de la cuenta<select id="re-edad"><option value="">No lo sé</option><option value="mes">Menos de un mes</option><option value="semestre">De 1 a 6 meses</option><option value="medio">De 6 meses a 3 años</option><option value="viejo">Más de 3 años</option></select></label>
+      <label for="re-seguidores">Seguidores<input id="re-seguidores" spellcheck="false" placeholder="12,5 mil"></label>
+      <label for="re-seguidos">Seguidos<input id="re-seguidos" spellcheck="false" placeholder="350"></label>
+      <label for="re-publicaciones">Publicaciones<input id="re-publicaciones" spellcheck="false" placeholder="24"></label>
+      <label for="re-foto">Foto de perfil<select id="re-foto"><option value="">No lo sé</option><option value="propia">Parece propia</option><option value="sin">No tiene</option><option value="ajena">Parece de otra persona o de catálogo</option></select></label>
+      <label class="check todo" for="re-verificada"><input id="re-verificada" type="checkbox"> Tiene insignia de verificación</label>
+      <label class="todo" for="re-bio">Biografía<textarea id="re-bio" rows="3"></textarea></label>
+      <label class="todo" for="re-enlaces">Enlaces que comparte (cópialos sin abrirlos)<textarea id="re-enlaces" rows="2" autocapitalize="off" spellcheck="false" placeholder="https://…"></textarea></label>
+    </div>
+    <fieldset id="re-conductas"><legend>¿Qué has visto que haga?</legend>
+      <label class="check"><input type="checkbox" value="pide"> Pide dinero, claves o códigos</label>
+      <label class="check"><input type="checkbox" value="gancho"> Ofrece premios, inversiones o soporte sin que lo pidieras</label>
+      <label class="check"><input type="checkbox" value="repite"> Repite el mismo comentario o enlace</label>
+      <label class="check"><input type="checkbox" value="rafaga"> Publicó casi todo en pocos días</label>
+      <label class="check"><input type="checkbox" value="nombres"> Cambió de nombre de usuario varias veces</label>
+      <label class="check"><input type="checkbox" value="genericos"> Sus comentarios son genéricos o de cuentas parecidas</label>
+    </fieldset>
+    <details><summary>¿Se hace pasar por alguien?</summary>
+      <div class="form2">
+        <label for="re-oficial">Usuario de la cuenta oficial<input id="re-oficial" autocapitalize="off" spellcheck="false" placeholder="@cuentaoficial"></label>
+        <label for="re-nombre-oficial">Nombre de la persona o entidad<input id="re-nombre-oficial" spellcheck="false"></label>
+      </div>
+    </details>
+    <div class="fila re-botones"><button>Revisar cuenta</button><button type="reset" class="sec">Limpiar</button></div>
+  </form>
+  <div id="res-redes" class="caja" aria-live="polite"></div>
+  <details class="guia"><summary>¿Por qué el portal no lee el perfil solo?</summary>
+    <p>Facebook, Instagram y TikTok no permiten que una página consulte cualquier perfil, y extraerlos en masa va contra sus reglas. Por eso tú copias lo que ves y el portal hace el análisis.</p>
+    <p>Tampoco existe un detector infalible: herramientas conocidas han marcado como bots a muchas personas reales. Por eso aquí ves las razones y no un veredicto.</p>
+  </details>
+</section>
 <section class="band panel" id="osint" hidden>
   <p><a href="#analizar">← Volver a Analizar</a></p>
   <h1>OSINT y exposición</h1>
@@ -386,4 +427,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="osint.js?v=d1231g"></script><script src="marca.js?v=d1231g"></script><script src="motor.js?v=d1231g"></script><script src="app.js?v=d1231g"></script><script src="proyecto.js?v=d1231g"></script><script src="comandos.js?v=d1231g"></script><script src="panel.js?v=d1231g"></script><script src="matriz.js?v=d1231g"></script><script src="lluvia.js?v=d1231g"></script></body></html>
+<script src="osint.js?v=d1231g"></script><script src="marca.js?v=d1231g"></script><script src="motor.js?v=d1231g"></script><script src="app.js?v=d1231g"></script><script src="proyecto.js?v=d1231g"></script><script src="redes.js?v=redes1"></script><script src="comandos.js?v=d1231g"></script><script src="panel.js?v=d1231g"></script><script src="matriz.js?v=d1231g"></script><script src="lluvia.js?v=d1231g"></script></body></html>
