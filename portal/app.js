@@ -488,11 +488,12 @@ const pintaHall = (hall, titulo, sub) => { const orden = h => Motor.SEV.indexOf(
 function muestraNube(r, kev) {
   if (r.estado !== 'ok') return di('res-nu', 'El escaneo no se completó', 'La herramienta falló o el objetivo no respondió. Revisa el objetivo e inténtalo otra vez.');
   try {
-    if (r.formato === 'auto') {
+    if (r.formato === 'auto' || r.formato === 'zap' || (Array.isArray(r.hallazgos) && r.formato !== undefined && !String(r.formato).startsWith('nmap') && r.formato !== 'nuclei-jsonl')) {
       const hall = (r.hallazgos || []).map(h => Motor.hallazgo(h.titulo, h.sev, h.donde, h.fuente || 'Escaneo en la nube', { desc: h.desc, evidencia: h.evidencia, reco: h.reco, refs: h.refs }));
       marcaKev(hall, kev);
+      const nombre = r.formato === 'zap' ? 'ZAP (revisión pasiva)' : 'Escaneo automático desde la nube';
       if (!hall.length) return di('res-nu', 'Escaneo terminado sin hallazgos', `No se detectó nada que reportar en <code>${esc(r.objetivo)}</code>. Recuerda que desde la nube solo se revisa la web (80/443); para puertos internos usa Red local.`);
-      return void pintaHall(hall, `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} en ${r.objetivo}`, 'Escaneo automático desde la nube. Revisa y agrega a tus hallazgos lo que confirmes.');
+      return void pintaHall(hall, `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} en ${r.objetivo}`, `${nombre}. Revisa y agrega a tus hallazgos lo que confirmes.`);
     }
     if (String(r.formato || '').startsWith('nmap')) { const x = leeNmap(r.crudo || '', kev); $('res-nu').innerHTML = informeLocal(x); ofrece('res-nu', hallNmap(x, kev)); return; }
     const im = Motor.importa(r.crudo || ''), hall = im.hallazgos || [];
