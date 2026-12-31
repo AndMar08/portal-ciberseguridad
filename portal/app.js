@@ -423,7 +423,8 @@ function nube(explotadas) {
       if (s === 401) throw new Aviso('GitHub no reconoce el código. Puede haber caducado: crea otro.');
       if (s === 403 || s === 404) throw new Aviso('El código no tiene permiso sobre el repositorio del motor, o el repositorio no existe. Revisa los pasos de «Conexión con el motor».');
       if (s >= 300) throw new Aviso('GitHub rechazó el escaneo. Inténtalo en unos minutos.');
-      di('res-nu', 'Escaneando en la nube…', her === 'nuclei' ? 'Nuclei tarda varios minutos. Deja esta página abierta.' : 'Nmap tarda de 1 a 3 minutos. Deja esta página abierta.');
+      guardaPend({ id, objetivo: envio, herramienta: her, t: Date.now() });
+      di('res-nu', 'Escaneando en la nube…', (her === 'nuclei' ? 'Nuclei tarda varios minutos.' : 'Nmap tarda de 1 a 3 minutos.') + ' Puedes cerrar esta página: el escaneo sigue en la nube y lo ves en «Ver escaneos anteriores».');
       for (let i = 0; i < 60; i++) {
         await espera(10000);
         const [c, r] = await pide(`${api()}/contents/resultados/${id}.json?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
@@ -432,31 +433,52 @@ function nube(explotadas) {
       throw new Aviso('Tardó más de lo normal, pero sigue corriendo en la nube. El resultado queda guardado: en un par de minutos pulsa «Ver escaneos anteriores» aquí abajo para abrirlo (no hace falta lanzarlo otra vez).');
     } catch (x) { di('res-nu', 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); } finally { ocupado = false; $('nu-btn').disabled = false; }
   });
-  // Historial: lee los resultados guardados en el repositorio privado del motor, aunque se cerrara la página
-  let hist = [];
+  // Escaneos lanzados desde este navegador (para mostrar su alcance mientras corren), guardados localmente
+  const PEND = 'escaneos-mios';
+  const leePend = () => { try { return JSON.parse(guarda.lee(PEND) || '[]'); } catch { return []; } };
+  const guardaPend = e => { const l = leePend().filter(x => x.id !== e.id && Date.now() - x.t < 3600000); l.push(e); guarda.pon(PEND, JSON.stringify(l.slice(-30))); };
+  const minutos = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? 'menos de 1 min' : m === 1 ? '1 min' : m + ' min'; };
+  const ESTRUN = { queued: 'En cola', in_progress: 'Corriendo', completed: 'Terminado' };
+  let hist = [], timer = 0;
   const verResultado = r => { muestraNube(r, kev); $('res-nu').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   async function historial() {
+    clearTimeout(timer); timer = 0;
     const t = guarda.lee('gh-token-motor');
     if (!t) { $('nu-con').open = true; $('res-hist').hidden = false; return di('res-hist', 'Falta conectar GitHub', 'Conéctalo abajo, en «Conexión con el motor».'); }
     const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
-    $('res-hist').hidden = false; di('res-hist', 'Cargando escaneos anteriores…');
+    $('res-hist').hidden = false; if (!$('res-hist').dataset.cargado) di('res-hist', 'Cargando tus escaneos…');
     try {
+      // 1) Escaneos EN CURSO: ejecuciones de GitHub Actions aún no terminadas, con su alcance (si lo lanzaste desde aquí)
+      const pend = leePend();
+      const [cr, runs] = await pide(`${api()}/actions/workflows/escanear.yml/runs?per_page=12&t=${Date.now()}`, { headers: cab }).catch(() => [0, null]);
+      let curso = [];
+      if (cr === 200 && runs && Array.isArray(runs.workflow_runs)) {
+        curso = runs.workflow_runs.filter(r => r.status !== 'completed');
+        for (const r of curso) {
+          const m = pend.map(p => ({ p, d: Math.abs(Date.parse(r.created_at) - p.t) })).filter(x => x.d < 180000).sort((a, b) => a.d - b.d)[0];
+          r._obj = m ? m.p.objetivo : null; r._her = m ? m.p.herramienta : null;
+          if (r.status === 'in_progress') { const [, j] = await pide(`${api()}/actions/runs/${r.id}/jobs`, { headers: cab }).catch(() => [0, null]); r._paso = j && j.jobs && j.jobs[0] ? (j.jobs[0].steps || []).filter(s => s.status === 'in_progress').map(s => s.name)[0] : null; }
+        }
+      }
+      // 2) Escaneos TERMINADOS: resultados guardados en el repo privado
       const [c, lista] = await pide(`${api()}/contents/resultados?t=${Date.now()}`, { headers: cab });
       if (c === 401) throw new Aviso('GitHub no reconoce el código. Puede haber caducado: crea otro.');
-      if (c === 404 || (Array.isArray(lista) && !lista.some(f => f.name.endsWith('.json')))) return di('res-hist', 'Todavía no hay escaneos guardados', 'Lanza uno arriba y aquí quedará guardado.');
-      if (c >= 300 || !Array.isArray(lista)) throw new Aviso('No se pudo leer el repositorio del motor.');
-      const archivos = lista.filter(f => f.name.endsWith('.json') && f.name !== '.gitkeep').slice(-40);
-      di('res-hist', `Leyendo ${archivos.length} escaneo${archivos.length === 1 ? '' : 's'}…`);
+      let archivos = (c === 200 && Array.isArray(lista)) ? lista.filter(f => f.name.endsWith('.json') && f.name !== '.gitkeep').slice(-40) : [];
       hist = (await Promise.all(archivos.map(async f => {
         const [s, r] = await pide(`${api()}/contents/resultados/${encodeURIComponent(f.name)}?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
         return s === 200 && r && typeof r === 'object' ? r : null;
       }))).filter(Boolean).sort((a, b) => (b.terminado || '').localeCompare(a.terminado || ''));
-      if (!hist.length) return di('res-hist', 'No se pudieron leer los resultados', 'Revisa la conexión con el motor.');
-      $('res-hist').innerHTML = `<h3>Escaneos anteriores (${hist.length})</h3><p class="nota">Guardados en tu repositorio privado. Pulsa «Ver» para abrir los hallazgos y pasarlos a tu lista.</p><table class="stack"><thead><tr><th scope="col">Objetivo</th><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Hallazgos</th><th scope="col"></th></tr></thead><tbody>${hist.map((r, i) => `<tr><td data-l="Objetivo"><b>${esc(r.objetivo || '—')}</b></td><td data-l="Fecha">${esc(r.terminado ? momento(Date.parse(r.terminado)) : '—')}</td><td data-l="Tipo"><span class="fijo">${esc(r.herramienta || '—')}</span></td><td data-l="Estado"><span class="et ${r.estado === 'ok' ? '' : 'r'}">${r.estado === 'ok' ? 'Completado' : 'Falló'}</span></td><td data-l="Hallazgos">${r.hallazgos ? r.hallazgos.length : '—'}</td><td><button type="button" class="sec hist-ver" data-i="${i}">Ver</button></td></tr>`).join('')}</tbody></table>`;
+
+      const htmlCurso = curso.length ? `<h3>En curso (${curso.length})</h3><p class="nota">Corren en la nube de GitHub: puedes cerrar la página y seguirán. Esta lista se actualiza sola.</p><table class="stack"><thead><tr><th scope="col">Objetivo</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Lleva</th><th scope="col">Paso</th></tr></thead><tbody>${curso.map(r => `<tr><td data-l="Objetivo"><b>${esc(r._obj || 'Escaneo (lanzado en otra sesión)')}</b></td><td data-l="Tipo"><span class="fijo">${esc(r._her || '—')}</span></td><td data-l="Estado"><span class="et">${ESTRUN[r.status] || r.status}</span></td><td data-l="Lleva">${esc(minutos(Date.now() - Date.parse(r.run_started_at || r.created_at)))}</td><td data-l="Paso">${esc(r._paso || (r.status === 'queued' ? 'esperando turno' : '—'))}</td></tr>`).join('')}</tbody></table>` : '';
+      const htmlHist = hist.length ? `<h3>Terminados (${hist.length})</h3><p class="nota">Guardados en tu repositorio privado. Pulsa «Ver» para abrir los hallazgos y pasarlos a tu lista.</p><table class="stack"><thead><tr><th scope="col">Objetivo</th><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Hallazgos</th><th scope="col"></th></tr></thead><tbody>${hist.map((r, i) => `<tr><td data-l="Objetivo"><b>${esc(r.objetivo || '—')}</b></td><td data-l="Fecha">${esc(r.terminado ? momento(Date.parse(r.terminado)) : '—')}</td><td data-l="Tipo"><span class="fijo">${esc(r.herramienta || '—')}</span></td><td data-l="Estado"><span class="et ${r.estado === 'ok' ? '' : 'r'}">${r.estado === 'ok' ? 'Completado' : 'Falló'}</span></td><td data-l="Hallazgos">${r.hallazgos ? r.hallazgos.length : '—'}</td><td><button type="button" class="sec hist-ver" data-i="${i}">Ver</button></td></tr>`).join('')}</tbody></table>` : '';
+      $('res-hist').dataset.cargado = '1';
+      $('res-hist').innerHTML = (htmlCurso + htmlHist) || '<p>Todavía no hay escaneos. Lanza uno arriba y aquí lo verás, en curso y al terminar.</p>';
       $('res-hist').querySelectorAll('.hist-ver').forEach(b => b.addEventListener('click', () => verResultado(hist[+b.dataset.i])));
-    } catch (x) { di('res-hist', 'No se pudo cargar el historial', x instanceof Aviso ? x.message : SIN_RED); }
+      // Autoactualizar mientras haya alguno en curso y la sección esté visible
+      if (curso.length && !$('nube').hidden) timer = setTimeout(historial, 15000);
+    } catch (x) { di('res-hist', 'No se pudo cargar', x instanceof Aviso ? x.message : SIN_RED); }
   }
-  $('nu-hist-btn').addEventListener('click', historial);
+  $('nu-hist-btn').addEventListener('click', () => { $('res-hist').dataset.cargado = ''; historial(); });
   estado();
 }
 const marcaKev = (hall, kev) => hall.forEach(h => { if ((h.refs || []).some(c => kev.has(c)) && h.sev !== 'Crítica') { h.sev = 'Crítica'; h.desc = (h.desc || '') + ' Está en la lista de ataques confirmados de CISA.'; } });
