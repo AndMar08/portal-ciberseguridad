@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230s"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230t"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
@@ -79,7 +79,12 @@
 </section>
 <section class="band acero lleno" id="analizar" hidden>
   <h1>Analizar</h1>
-  <p>Elige qué quieres revisar. Trabaja solo con sistemas tuyos o con autorización por escrito.</p>
+  <p>Escribe un objetivo y el portal elige el camino. Trabaja solo con sistemas tuyos o con autorización por escrito.</p>
+  <form id="f-obj" class="obj-entrada"><label for="obj-entrada">Objetivo: IP, red, sitio o API</label>
+    <div class="fila"><input id="obj-entrada" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ej. 10.0.0.5, 192.168.1.0/24, misitio.com, https://…/openapi.json"><button>Analizar</button></div>
+  </form>
+  <div id="obj-ayuda" class="caja" aria-live="polite" hidden></div>
+  <p class="nota">¿Prefieres elegir la herramienta tú mismo? Están todas abajo.</p>
   <details class="guia"><summary>¿En qué orden se usa en una consultoría?</summary>
   <ol class="pasos">
     <li><b>Define el alcance.</b> En <a href="#comandos">Comandos</a>, elige el tipo de prueba: <b>caja negra</b> (no conoces nada), <b>caja gris</b> (acceso parcial) o <b>caja blanca</b> (acceso total). El portal ajusta qué comandos te ofrece.</li>
@@ -382,4 +387,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230s"></script><script src="motor.js?v=d1230s"></script><script src="app.js?v=d1230s"></script><script src="proyecto.js?v=d1230s"></script><script src="comandos.js?v=d1230s"></script><script src="panel.js?v=d1230s"></script><script src="matriz.js?v=d1230s"></script><script src="lluvia.js?v=d1230s"></script></body></html>
+<script src="marca.js?v=d1230t"></script><script src="motor.js?v=d1230t"></script><script src="app.js?v=d1230t"></script><script src="proyecto.js?v=d1230t"></script><script src="comandos.js?v=d1230t"></script><script src="panel.js?v=d1230t"></script><script src="matriz.js?v=d1230t"></script><script src="lluvia.js?v=d1230t"></script></body></html>

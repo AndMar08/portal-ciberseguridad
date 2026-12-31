@@ -602,3 +602,28 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   cajitas(p, lista, analisis, fab);
   herramientas(k, p.criticas, p.epss, fab);
 }).catch(e => { console.error(e); ruta(); $('sello').textContent = 'No se pudieron cargar los datos. Recarga la página.'; });
+
+// Entrada única: detecta el tipo de objetivo y lleva a la herramienta correcta, con el valor precargado
+(function () {
+  const F = document.getElementById('f-obj'); if (!F) return;
+  const ip4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+  const priv = ip => /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+  const ir = (hash, campo, val, msg) => {
+    if (campo && document.getElementById(campo) && val) { const el = document.getElementById(campo); el.value = val; try { el.dispatchEvent(new Event('input')); } catch { } }
+    const d = document.getElementById('obj-ayuda'); d.hidden = false;
+    d.innerHTML = `<div><h3>${esc(msg)}</h3><p><a class="btn-pri" href="#${hash}">Continuar →</a></p></div>`;
+  };
+  F.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = document.getElementById('obj-entrada').value.trim(); if (!v) return;
+    const host = v.replace(/^[a-z][\w+.-]*:\/\//i, '').split(/[\/?#]/)[0].split(':')[0];
+    const cidr = /^\d{1,3}(\.\d{1,3}){3}\/\d{1,2}$/.test(v) || /^\d{1,3}(\.\d{1,3}){3}\s*-\s*\d{1,3}$/.test(v);
+    if (/\.(json|ya?ml)(\?|$)/i.test(v) || /openapi|swagger/i.test(v)) return ir('api', '', '', 'Parece una API. Pega o carga la especificación OpenAPI/Swagger en APIs.');
+    if (cidr) return ir('local', 'lo-obj', v, 'Es una red privada. Se analiza desde tu equipo, en Red local.');
+    if (ip4.test(host)) return priv(host) ? ir('local', 'lo-obj', host, 'Es una IP privada. Se analiza desde tu equipo, en Red local.') : ir('equipo', 'host', host, 'Es una IP pública. Revisión rápida con Shodan; para ir a fondo, usa el Escaneo en la nube.');
+    if (/^https?:\/\//i.test(v)) return ir('probar-url', 'url', v, 'Es un enlace. Se revisa en Probar URL y, a fondo, en el Sandbox.');
+    if (/\.[a-z]{2,}$/i.test(host)) return ir('web', 'dominio', host, 'Es un sitio web. Nota de seguridad y protección del correo en Portales web.');
+    const d = document.getElementById('obj-ayuda'); d.hidden = false;
+    d.innerHTML = '<div><h3>No reconocí el objetivo</h3><p>Escribe una IP (privada 10.x/192.168.x o pública), una red como 192.168.1.0/24, un sitio (misitio.com), un enlace (https://…) o una API (.json/.yaml).</p></div>';
+  });
+})();

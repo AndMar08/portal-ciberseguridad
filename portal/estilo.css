@@ -151,3 +151,6 @@ fieldset.nivel label{display:block;margin:4px 0;cursor:pointer}
 .btn-pri.grande{font-size:1.05rem;padding:12px 20px;margin-top:4px}
 .sel-proy{flex-basis:100%;margin-bottom:2px}
 .sel-proy select{margin-left:6px}
+
+.obj-entrada{margin:8px 0}
+#obj-ayuda{margin-top:10px}
