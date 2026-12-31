@@ -429,9 +429,34 @@ function nube(explotadas) {
         const [c, r] = await pide(`${api()}/contents/resultados/${id}.json?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
         if (c === 200 && r && r.id === id) return void muestraNube(r, kev);
       }
-      throw new Aviso('Tardó más de lo normal. El resultado quedará guardado en el repositorio del motor: vuelve a enviar el mismo objetivo más tarde para verlo.');
+      throw new Aviso('Tardó más de lo normal, pero sigue corriendo en la nube. El resultado queda guardado: en un par de minutos pulsa «Ver escaneos anteriores» aquí abajo para abrirlo (no hace falta lanzarlo otra vez).');
     } catch (x) { di('res-nu', 'No se pudo completar', x instanceof Aviso ? x.message : SIN_RED); } finally { ocupado = false; $('nu-btn').disabled = false; }
   });
+  // Historial: lee los resultados guardados en el repositorio privado del motor, aunque se cerrara la página
+  let hist = [];
+  const verResultado = r => { muestraNube(r, kev); $('res-nu').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  async function historial() {
+    const t = guarda.lee('gh-token-motor');
+    if (!t) { $('nu-con').open = true; $('res-hist').hidden = false; return di('res-hist', 'Falta conectar GitHub', 'Conéctalo abajo, en «Conexión con el motor».'); }
+    const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
+    $('res-hist').hidden = false; di('res-hist', 'Cargando escaneos anteriores…');
+    try {
+      const [c, lista] = await pide(`${api()}/contents/resultados?t=${Date.now()}`, { headers: cab });
+      if (c === 401) throw new Aviso('GitHub no reconoce el código. Puede haber caducado: crea otro.');
+      if (c === 404 || (Array.isArray(lista) && !lista.some(f => f.name.endsWith('.json')))) return di('res-hist', 'Todavía no hay escaneos guardados', 'Lanza uno arriba y aquí quedará guardado.');
+      if (c >= 300 || !Array.isArray(lista)) throw new Aviso('No se pudo leer el repositorio del motor.');
+      const archivos = lista.filter(f => f.name.endsWith('.json') && f.name !== '.gitkeep').slice(-40);
+      di('res-hist', `Leyendo ${archivos.length} escaneo${archivos.length === 1 ? '' : 's'}…`);
+      hist = (await Promise.all(archivos.map(async f => {
+        const [s, r] = await pide(`${api()}/contents/resultados/${encodeURIComponent(f.name)}?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
+        return s === 200 && r && typeof r === 'object' ? r : null;
+      }))).filter(Boolean).sort((a, b) => (b.terminado || '').localeCompare(a.terminado || ''));
+      if (!hist.length) return di('res-hist', 'No se pudieron leer los resultados', 'Revisa la conexión con el motor.');
+      $('res-hist').innerHTML = `<h3>Escaneos anteriores (${hist.length})</h3><p class="nota">Guardados en tu repositorio privado. Pulsa «Ver» para abrir los hallazgos y pasarlos a tu lista.</p><table class="stack"><thead><tr><th scope="col">Objetivo</th><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Hallazgos</th><th scope="col"></th></tr></thead><tbody>${hist.map((r, i) => `<tr><td data-l="Objetivo"><b>${esc(r.objetivo || '—')}</b></td><td data-l="Fecha">${esc(r.terminado ? momento(Date.parse(r.terminado)) : '—')}</td><td data-l="Tipo"><span class="fijo">${esc(r.herramienta || '—')}</span></td><td data-l="Estado"><span class="et ${r.estado === 'ok' ? '' : 'r'}">${r.estado === 'ok' ? 'Completado' : 'Falló'}</span></td><td data-l="Hallazgos">${r.hallazgos ? r.hallazgos.length : '—'}</td><td><button type="button" class="sec hist-ver" data-i="${i}">Ver</button></td></tr>`).join('')}</tbody></table>`;
+      $('res-hist').querySelectorAll('.hist-ver').forEach(b => b.addEventListener('click', () => verResultado(hist[+b.dataset.i])));
+    } catch (x) { di('res-hist', 'No se pudo cargar el historial', x instanceof Aviso ? x.message : SIN_RED); }
+  }
+  $('nu-hist-btn').addEventListener('click', historial);
   estado();
 }
 const marcaKev = (hall, kev) => hall.forEach(h => { if ((h.refs || []).some(c => kev.has(c)) && h.sev !== 'Crítica') { h.sev = 'Crítica'; h.desc = (h.desc || '') + ' Está en la lista de ataques confirmados de CISA.'; } });
