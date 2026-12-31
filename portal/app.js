@@ -774,3 +774,54 @@ function puenteLocal(p, fab) {
   if (panel) render(panel);
   window.panelInterno = (obj) => { location.hash = '#local'; setTimeout(() => { const o = document.getElementById('pu-obj'); if (o) { o.value = obj; } const pp = document.getElementById('pu-panel'); if (pp) pp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
 }
+
+// «Código dinámico»: arma la plantilla de workflow (ZAP sobre la app en marcha + Semgrep) desde los campos.
+(function () {
+  const cmd = document.getElementById('di-cmd'), url = document.getElementById('di-url'), yml = document.getElementById('di-yml'), cop = document.getElementById('di-copia');
+  if (!cmd || !yml) return;
+  const seguro = s => String(s || '').replace(/[`$]/g, '').replace(/\r?\n/g, ' ').trim();
+  const arma = () => {
+    const inicio = seguro(cmd.value) || 'npm ci && npm start';
+    const dir = seguro(url && url.value) || 'http://localhost:3000';
+    yml.textContent = `name: Seguridad (dinámico + código)
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  codigo:
+    name: Semgrep (revisa el código)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep
+        run: |
+          pip install semgrep
+          semgrep --config auto --sarif --output semgrep.sarif . || true
+      - uses: actions/upload-artifact@v4
+        with: { name: semgrep, path: semgrep.sarif }
+  dinamico:
+    name: ZAP (recorre la app en marcha)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrancar la app
+        run: |
+          ${inicio} &
+          sleep 25
+      - name: ZAP baseline (sin atacar)
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: '${dir}'
+          cmd_options: '-I'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zap, path: report_html.html }`;
+  };
+  arma();
+  cmd.addEventListener('input', arma);
+  if (url) url.addEventListener('input', arma);
+  if (cop) cop.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(yml.textContent); cop.textContent = 'Copiado ✓'; setTimeout(() => cop.textContent = 'Copiar plantilla', 1500); }
+    catch { const r = document.createRange(); r.selectNodeContents(yml); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
+})();
