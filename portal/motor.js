@@ -1,7 +1,7 @@
 // Motor de análisis: reglas y lectores. No toca la página ni envía nada; todo el texto que devuelve se escapa al mostrarlo.
 const Motor = (() => {
 const SEV = ['Crítica', 'Alta', 'Media', 'Baja', 'Informativa'];
-const corta = (s, n = 1500) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
+const corta = (s, n = 1500) => { s = String(s ?? '').trim(); if (s.length <= n) return s; let c = s.slice(0, n); const p = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; '), c.lastIndexOf(', '), c.lastIndexOf(' ')); if (p > n * 0.6) c = c.slice(0, p + 1).trim(); return c.replace(/[,;.]$/, '') + '…'; };
 const hallazgo = (titulo, sev, activo, origen, x = {}) => ({ titulo: corta(titulo, 200), sev: SEV.includes(sev) ? sev : 'Informativa', activo: corta(activo, 300), origen, desc: corta(x.desc), evidencia: corta(x.evidencia), reco: corta(x.reco), refs: [...new Set((x.refs || []).filter(Boolean).map(r => corta(r, 300)))].slice(0, 20) });
 const porCvss = n => n >= 9 ? 'Crítica' : n >= 7 ? 'Alta' : n >= 4 ? 'Media' : n > 0 ? 'Baja' : 'Informativa';
 

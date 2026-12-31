@@ -82,7 +82,57 @@ let vistaPlan = false;
 const esRevisar = h => h.estado === 'Por revisar' || /aviso[s]? lo mencionan/.test(h.titulo || '');
 const activos = () => pro().hallazgos.filter(h => h.estado !== 'Falso positivo' && !esRevisar(h));
 // Para el informe/matriz: además, solo los activos (equipos/sitios) que el usuario eligió incluir.
-const baseActivo = a => String(a || '').split(/:\s/)[0].split(':')[0].trim() || String(a || '').trim();
+const baseActivo = a => { let s = String(a || '').trim().replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, '').replace(/:\s.*$/, '').replace(/:\d+$/, '').toLowerCase(); return s || String(a || '').trim(); };
+// Traducción a un título canónico en español (y descripción/recomendación para los más comunes),
+// para que un mismo hallazgo de distintas herramientas (auto, ZAP, Nuclei) se vea igual y se pueda unir.
+const TRAD = [
+  [/content security policy|(^|\b)csp\b.*(not set|missing)|falta.*csp/i, 'Falta la cabecera de seguridad CSP', 'El sitio no envía la cabecera Content-Security-Policy, que limita de dónde se cargan scripts y recursos. Sin ella es más fácil que prospere un ataque de tipo XSS.', 'Define una cabecera Content-Security-Policy restrictiva y pruébala antes de aplicarla en producción.'],
+  [/strict-transport-security|\bhsts\b/i, 'Falta la cabecera de seguridad HSTS', 'El sitio no envía Strict-Transport-Security, que obliga al navegador a usar siempre HTTPS. Sin ella es posible forzar una conexión insegura.', 'Agrega Strict-Transport-Security con un max-age adecuado una vez confirmado que todo va por HTTPS.'],
+  [/x-content-type-options/i, 'Falta la cabecera de seguridad X-Content-Type-Options', 'Falta X-Content-Type-Options: nosniff; el navegador podría interpretar un archivo con un tipo distinto al declarado.', 'Agrega la cabecera X-Content-Type-Options: nosniff.'],
+  [/x-frame-options|clickjack/i, 'Falta la cabecera de seguridad X-Frame-Options', 'Falta X-Frame-Options (o la directiva frame-ancestors). El sitio podría incrustarse en otra página para engañar al usuario (clickjacking).', 'Agrega X-Frame-Options: DENY o la directiva frame-ancestors en la CSP.'],
+  [/referrer-policy/i, 'Falta la cabecera de seguridad Referrer-Policy', 'Falta Referrer-Policy; el navegador puede filtrar a otros sitios la dirección desde la que se navega.', 'Agrega una cabecera Referrer-Policy (por ejemplo strict-origin-when-cross-origin).'],
+  [/permissions[- ]policy|feature[- ]policy/i, 'Falta la cabecera Permissions-Policy', 'Falta Permissions-Policy, que limita el acceso a cámara, micrófono, ubicación y otras funciones del navegador.', 'Agrega una cabecera Permissions-Policy que desactive lo que el sitio no use.'],
+  [/http missing security headers|missing security header/i, 'Faltan cabeceras de seguridad HTTP', 'El sitio no envía una o varias cabeceras de seguridad recomendadas (CSP, HSTS, X-Content-Type-Options, etc.).', 'Agrega las cabeceras de seguridad que falten; revisa el detalle de cada una.'],
+  [/cross-origin-embedder/i, 'Falta la cabecera Cross-Origin-Embedder-Policy (COEP)', 'Falta COEP, parte del aislamiento entre orígenes del navegador.', 'Agrega Cross-Origin-Embedder-Policy si el sitio necesita aislamiento entre orígenes.'],
+  [/cross-origin-opener/i, 'Falta la cabecera Cross-Origin-Opener-Policy (COOP)', 'Falta COOP, que aísla la ventana del sitio de otras pestañas.', 'Agrega Cross-Origin-Opener-Policy: same-origin.'],
+  [/cross-origin-resource/i, 'Falta la cabecera Cross-Origin-Resource-Policy (CORP)', 'Falta CORP, que controla qué otros orígenes pueden cargar los recursos del sitio.', 'Agrega Cross-Origin-Resource-Policy según corresponda.'],
+  [/anti-csrf|csrf token|cross-site request forgery/i, 'Ausencia de tokens Anti-CSRF', 'En los formularios no se detectan tokens anti-CSRF. Un atacante podría hacer que la víctima envíe acciones sin querer.', 'Agrega tokens anti-CSRF por formulario y valídalos en el servidor.'],
+  [/httponly/i, 'Cookie sin el atributo HttpOnly', 'Una cookie no tiene el atributo HttpOnly, por lo que un script podría leerla (útil para robar la sesión en un XSS).', 'Marca las cookies de sesión como HttpOnly.'],
+  [/secure flag|without secure|cookie.*secure/i, 'Cookie sin el atributo Secure', 'Una cookie no tiene el atributo Secure, por lo que puede viajar por una conexión sin cifrar.', 'Marca las cookies como Secure para que solo viajen por HTTPS.'],
+  [/samesite/i, 'Cookie sin el atributo SameSite', 'Una cookie no define SameSite, lo que facilita ataques entre sitios.', 'Define SameSite=Lax o Strict en las cookies.'],
+  [/vulnerable js library|vulnerable javascript|outdated.*library|retire\.js/i, 'Librería JavaScript con vulnerabilidades conocidas', 'El sitio usa una versión de una librería de JavaScript con fallas públicas conocidas.', 'Actualiza la librería a una versión sin vulnerabilidades conocidas.'],
+  [/dangerous js function/i, 'Uso de funciones JavaScript peligrosas', 'El código usa funciones de JavaScript que pueden facilitar un XSS si reciben datos no confiables.', 'Revisa el uso de esas funciones y escapa/valida los datos de entrada.'],
+  [/suspicious comments|information disclosure.*comment/i, 'Comentarios internos expuestos en el código', 'El HTML/JS contiene comentarios que pueden revelar rutas, usuarios o notas internas.', 'Quita los comentarios sensibles del código que se sirve al público.'],
+  [/x-powered-by|server leaks|server.*version|version.*disclosure/i, 'El servidor revela su versión', 'Las respuestas revelan el producto y la versión del servidor, lo que ayuda a buscar exploits concretos.', 'Oculta o reduce las cabeceras que revelan versiones (Server, X-Powered-By).'],
+  [/user controllable html element|potential xss/i, 'Posible XSS: atributo HTML controlable por el usuario', 'Un valor que controla el usuario llega a un atributo HTML; podría dar lugar a XSS. Es un indicio, no una confirmación.', 'Confírmalo con una prueba activa (nivel Completo) y escapa/valida la entrada.'],
+  [/directory listing|index of|open directory/i, 'Listado de directorios abierto', 'El servidor muestra el contenido de una carpeta, exponiendo archivos que no deberían verse.', 'Desactiva el listado de directorios en el servidor web.'],
+  [/cache-control|storable|cacheable|non-storable/i, 'Revisar directivas de caché', 'Conviene revisar las directivas de caché para que no se guarden respuestas con datos sensibles.', 'Ajusta Cache-Control en las respuestas con información sensible.'],
+  [/modern web application/i, 'Aplicación web moderna (informativo)', 'ZAP detecta que es una aplicación moderna (mucho JavaScript). Es informativo.', ''],
+  [/session management response/i, 'Gestión de sesión identificada (informativo)', 'Se identificó el mecanismo de sesión del sitio. Es informativo.', ''],
+];
+function canon(h) {
+  const t = h.titulo || '';
+  for (const [re, tit, desc, reco] of TRAD) if (re.test(t)) return { titulo: tit, desc: desc || h.desc, reco: reco || h.reco };
+  return { titulo: t, desc: h.desc, reco: h.reco };
+}
+// Une hallazgos repetidos (mismo problema en el mismo equipo/sitio, visto por varias herramientas)
+function consolida(l) {
+  const m = new Map();
+  for (const h of l) {
+    const c = canon(h), host = baseActivo(h.activo), key = sinAcento(c.titulo.toLowerCase()) + '|' + host;
+    const prev = m.get(key);
+    if (!prev) { m.set(key, { ...h, titulo: c.titulo, desc: c.desc, reco: c.reco, activo: host, activoFull: h.activo, origen: h.origen, _orig: new Set([h.origen]), refs: [...(h.refs || [])], evidencia: h.evidencia || '' }); continue; }
+    prev._orig.add(h.origen);
+    if (String(h.activo || '').length > String(prev.activoFull || '').length) prev.activoFull = h.activo;
+    if (Motor.SEV.indexOf(h.sev) < Motor.SEV.indexOf(prev.sev)) prev.sev = h.sev;
+    if (!prev.desc && c.desc) prev.desc = c.desc;
+    if (!prev.reco && c.reco) prev.reco = c.reco;
+    for (const r of (h.refs || [])) if (!prev.refs.includes(r)) prev.refs.push(r);
+    if (h.evidencia && !prev.evidencia.includes(h.evidencia)) prev.evidencia = (prev.evidencia ? prev.evidencia + '\n' : '') + h.evidencia;
+  }
+  return [...m.values()].map(h => ({ ...h, origen: [...h._orig].join(', '), refs: h.refs.slice(0, 20) }));
+}
+window.consolida = consolida;
 const incluido = h => { const sel = pro().datos.incluir; return !sel || !sel.length || sel.includes(baseActivo(h.activo)); };
 const activosInforme = () => activos().filter(incluido);
 function pintaResumen() {
@@ -107,7 +157,8 @@ function pintaForm() {
 function resumenAuto(l) {
   if (!l.length) return 'No hay hallazgos registrados.'; const c = s => l.filter(h => h.sev === s).length, top = orden(l).slice(0, 3).map(h => h.titulo);
   const urg = c('Crítica') + c('Alta');
-  return `Se registraron ${l.length} hallazgos: ${Motor.SEV.map(s => [s, c(s)]).filter(x => x[1]).map(([s, n]) => `${n} de severidad ${s.toLowerCase()}`).join(', ')}. ${urg ? `Conviene atender primero los ${urg} de severidad crítica o alta.` : 'No hay hallazgos de severidad crítica o alta.'} Los más importantes son: ${top.join('; ')}. ${l.filter(h => h.estado === 'Por confirmar').length} están por confirmar.`;
+  const pc = l.filter(h => h.estado === 'Por confirmar').length;
+  return `Se registr${l.length === 1 ? 'ó' : 'aron'} ${l.length} ${l.length === 1 ? 'hallazgo' : 'hallazgos'}: ${Motor.SEV.map(s => [s, c(s)]).filter(x => x[1]).map(([s, n]) => `${n} de severidad ${s.toLowerCase()}`).join(', ')}. ${urg ? `Conviene atender primero ${urg} ${urg === 1 ? 'hallazgo' : 'hallazgos'} de severidad crítica o alta.` : 'No hay hallazgos de severidad crítica o alta.'} Los más importantes son: ${top.join('; ')}. ${pc ? `${pc} ${pc === 1 ? 'está' : 'están'} por confirmar.` : ''}`;
 }
 // Metodología: texto base siempre presente + lo que de verdad aportó hallazgos
 function metodoAuto(l) {
@@ -126,8 +177,9 @@ function recoAuto(l) {
   return (r.length ? r : [...new Set(l.map(h => h.reco).filter(Boolean))]).slice(0, 8);
 }
 function cuerpoInforme() {
-  const p = pro(), d = p.datos, l = orden(activosInforme()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
-  const act = activosEval(l), orig = [...new Set(l.map(h => h.origen))].sort();
+  const p = pro(), d = p.datos, l = orden(consolida(activosInforme())), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
+  const act = activosEval(l), orig = [...new Set(l.flatMap(h => h.origen.split(', ')))].sort();
+  const imp = l.filter(h => h.sev !== 'Informativa'), inf = l.filter(h => h.sev === 'Informativa');
   const recom = d.recomendaciones ? parr(d.recomendaciones) : (recoAuto(l).length ? `<ul>${recoAuto(l).map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '');
   return `<section class="portada"><p class="conf">CONFIDENCIAL</p><h1>Informe técnico de análisis de vulnerabilidades</h1><p class="sub">${esc(p.nombre)}</p><table class="caratula"><tbody>${[['Cliente o entidad', d.cliente], ['Preparado por', autorDe(d, 'autor')], ['Perfil', autorDe(d, 'perfil')], ['Contacto', autorDe(d, 'contacto')], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })], ['Clasificación', 'Confidencial — uso interno del cliente']].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="aviso-conf">Este documento contiene información sensible sobre la seguridad del cliente. Su distribución está restringida a las personas autorizadas.</p></section>
 <h2>Índice</h2><ol class="indice">${INDICE.map(s => `<li>${s}</li>`).join('')}</ol>
@@ -141,7 +193,8 @@ ${act.length ? `<h2>Escenario de pruebas y activos evaluados</h2><table><thead><
 ${l.length ? `<h2>Resumen general de los resultados</h2><p>Se registraron ${l.length} hallazgos en ${act.length} ${act.length === 1 ? 'activo' : 'activos'}. Distribución por severidad y por fuente de identificación:</p>
 <table><thead><tr><th>Fuente</th>${Motor.SEV.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${orig.map(o => `<tr><td>${esc(o)}</td>${Motor.SEV.map(s => `<td>${l.filter(h => h.origen === o && h.sev === s).length}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}
 ${l.length ? `<h2>Hallazgos</h2><table><thead><tr><th>N.º</th><th>Hallazgo</th><th>Severidad</th><th>Estado</th></tr></thead><tbody>${l.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}<br>${esc(h.activo)}</td><td>${esc(h.sev)}</td><td>${esc(h.estado)}</td></tr>`).join('')}</tbody></table>
-<h2>Detalle de los hallazgos</h2>${l.map((h, i) => `<h3>${i + 1}. ${esc(h.titulo)}</h3><p><b>Severidad:</b> ${esc(h.sev)}. <b>Estado:</b> ${esc(h.estado)}.<br><b>Dónde:</b> ${esc(h.activo)}<br><b>Origen:</b> ${esc(h.origen)}</p>${parr(h.desc)}${h.evidencia ? `<p><b>Evidencia</b></p><pre>${esc(h.evidencia)}</pre>` : ''}${h.reco ? `<p><b>Recomendación</b></p>${parr(h.reco)}` : ''}${h.refs.length ? `<p><b>Referencias:</b> ${refs(h)}</p>` : ''}`).join('')}` : ''}
+<h2>Detalle de los hallazgos</h2>${(imp.length ? imp : l).map((h, i) => `<h3>${i + 1}. ${esc(h.titulo)}</h3><p><b>Severidad:</b> ${esc(h.sev)}. <b>Estado:</b> ${esc(h.estado)}.<br><b>Dónde:</b> ${esc(h.activo)}<br><b>Origen:</b> ${esc(h.origen)}</p>${parr(h.desc)}${h.evidencia ? `<p><b>Evidencia</b></p><pre>${esc(h.evidencia)}</pre>` : ''}${h.reco ? `<p><b>Recomendación</b></p>${parr(h.reco)}` : ''}${h.refs.length ? `<p><b>Referencias:</b> ${refs(h)}</p>` : ''}`).join('')}
+${imp.length && inf.length ? `<h2>Anexo: hallazgos informativos (${inf.length})</h2><p>Son observaciones de contexto, sin riesgo directo. Se resumen aquí para no restar peso a lo importante.</p><table><thead><tr><th>N.º</th><th>Hallazgo</th><th>Dónde</th><th>Origen</th></tr></thead><tbody>${inf.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}</td><td>${esc(h.activo)}</td><td>${esc(h.origen)}</td></tr>`).join('')}</tbody></table>` : ''}` : ''}
 ${recom ? `<h2>Recomendaciones generales</h2>${recom}` : ''}
 ${bloque('Conclusiones y próximos pasos', d.conclusiones)}
 ${(() => { const rev = orden(pro().hallazgos.filter(h => h.estado === 'Por revisar')); return rev.length ? `<h2>Anexo: hallazgos por revisar (no confirmados)</h2><p>Los siguientes elementos surgen de cruzar nombres de programas con los catálogos, pero <b>no se han confirmado por versión</b>. No se cuentan en los totales ni en el resumen ejecutivo. Verifícalos manualmente en NVD (comprobando si tu versión entra en el rango afectado) antes de reportarlos al cliente.</p><table><thead><tr><th>N.º</th><th>Elemento</th><th>Dónde</th><th>Avisos (CVE) a verificar</th></tr></thead><tbody>${rev.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.titulo)}</td><td>${esc(h.activo)}</td><td>${esc(h.evidencia || '')}</td></tr>`).join('')}</tbody></table>` : ''; })()}
@@ -151,10 +204,11 @@ ${(() => { const rev = orden(pro().hallazgos.filter(h => h.estado === 'Por revis
 const MATRIZ_COLS = ['ID', 'Fecha de identificación', 'Vector (Interno/Externo)', 'IP del servicio', 'Nombre del servicio o activo', 'URL del servicio', 'Aplicación', 'Número de puerto', 'Sistema operativo', 'Versión del SO', 'Nombre de la vulnerabilidad', 'Detalle de la vulnerabilidad', 'Remediación / solución', 'CVE (si aplica)', 'Referencias', 'Severidad (industria)', 'Valoración fabricante', 'Valoración propia', 'Estado de la vulnerabilidad', 'Fuente de identificación', 'Responsable de cierre', 'Plan de acción', 'Fecha de notificación', 'Fecha de remediación', 'Evidencia', 'Observación'];
 const esPrivada = ip => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 function matrizCsv() {
-  const l = orden(pro().hallazgos), q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const l = orden(consolida(activosInforme())), q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const filas = l.map((h, i) => {
-    const m = String(h.activo || '').match(/(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?/), ip = m ? m[1] : '', puerto = m && m[2] ? m[2] : '';
-    const url = /^https?:\/\//i.test(h.activo || '') ? h.activo : '', cve = (h.refs || []).filter(r => /^CVE-\d/i.test(r)).join(' ');
+    const af = h.activoFull || h.activo;
+    const m = String(af).match(/(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?/), ip = m ? m[1] : '', puerto = (m && m[2]) ? m[2] : (String(af).match(/:(\d+)\b/) || [])[1] || '';
+    const url = /^https?:\/\//i.test(af) ? af : '', cve = (h.refs || []).filter(r => /^CVE-\d/i.test(r)).join(' ');
     const vector = ip ? (esPrivada(ip) ? 'Interno' : 'Externo') : '';
     return [i + 1, (h.fecha || '').slice(0, 10), vector, ip, h.activo, url, '', puerto, '', '', h.titulo, h.desc, h.reco, cve, (h.refs || []).join(' '), h.sev, '', h.sev, h.estado, h.origen, '', '', '', '', String(h.evidencia || '').replace(/[\r\n]+/g, ' '), ''];
   });

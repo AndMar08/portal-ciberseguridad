@@ -185,6 +185,12 @@ const hallNmap = (x, kev) => x.hosts.flatMap(h => h.puertos.flatMap(p => [...(RI
   ...(p.cves.size ? [Motor.hallazgo(`Programa con fallas conocidas: ${p.programa || p.servicio}`, [...p.cves.keys()].some(c => kev.has(c)) ? 'Crítica' : Motor.porCvss(Math.max(...p.cves.values())), `${h.ip}:${p.n}`, 'Nmap', { desc: 'Se deducen por la versión detectada. Hay que confirmarlas.' + ([...p.cves.keys()].some(c => kev.has(c)) ? ' Alguna está en la lista de ataques confirmados de CISA.' : ''), evidencia: `${p.programa} en ${p.n}/tcp. CVSS máximo: ${Math.max(...p.cves.values())}`, reco: 'Actualiza a una versión con soporte.', refs: [...p.cves].sort((a, b) => kev.has(b[0]) - kev.has(a[0]) || b[1] - a[1]).map(c => c[0]) })] : []),
   ...hallazgosWeb(p).map(([t, s]) => Motor.hallazgo(t, /\.git|configuración/.test(t) ? 'Alta' : /Rutas/.test(t) ? 'Baja' : 'Media', `${h.ip}:${p.n}`, 'Nmap', { evidencia: s, reco: 'Corrige la configuración del servidor web y repite la prueba.' })),
   ...(!RIESGO[p.n] && !p.cves.size && !hallazgosWeb(p).length ? [Motor.hallazgo(`Servicio detectado: ${p.programa || p.servicio || 'desconocido'}`, 'Informativa', `${h.ip}:${p.n}`, 'Nmap', { desc: 'Puerto abierto con un servicio identificado. No es una falla por sí mismo; sirve para inventario y para buscar fallas conocidas de ese programa y versión en el Correlador.', evidencia: `${p.n}/tcp ${p.servicio || ''}${p.programa ? ' — ' + p.programa : ''}`.trim(), reco: p.programa ? 'Lleva el programa y la versión al Correlador de fallas para ver CVE conocidos; cierra el puerto si no hace falta exponerlo.' : 'Confirma qué servicio es y si debe estar expuesto.' })] : [])]));
+// Si el objetivo era un dominio, Nmap reporta la IP: la cambiamos por el dominio para no contar el sitio dos veces (IP y dominio). La IP queda en la evidencia.
+const remapObjetivo = (hall, objetivo) => {
+  const host = String(objetivo || '').replace(/^https?:\/\//i, '').replace(/[\/:?#].*$/, '');
+  if (!host || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return hall;
+  return hall.map(h => { const m = String(h.activo || '').match(/^(\d{1,3}(?:\.\d{1,3}){3})(:\d+)?$/); if (!m) return h; const ev = (h.evidencia ? h.evidencia + '\n' : '') + 'IP: ' + m[1]; return { ...h, activo: host + (m[2] || ''), evidencia: ev }; });
+};
 
 const aNum = ip => ip.split('.').reduce((n, x) => n * 256 + +x, 0), aIp = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join('.');
 function leeRango(v) {
@@ -468,7 +474,7 @@ function muestraNube(r, kev) {
       if (!hall.length) return di('res-nu', 'Escaneo terminado sin hallazgos', `No se detectó nada que reportar en <code>${esc(r.objetivo)}</code>. Recuerda que desde la nube solo se revisa la web (80/443); para puertos internos usa Red local.`);
       return void pintaHall(hall, `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} en ${r.objetivo}`, `${nombre}. Revisa y agrega a tus hallazgos lo que confirmes.`);
     }
-    if (String(r.formato || '').startsWith('nmap')) { const x = leeNmap(r.crudo || '', kev); $('res-nu').innerHTML = informeLocal(x); ofrece('res-nu', hallNmap(x, kev)); return; }
+    if (String(r.formato || '').startsWith('nmap')) { const x = leeNmap(r.crudo || '', kev); $('res-nu').innerHTML = informeLocal(x); ofrece('res-nu', remapObjetivo(hallNmap(x, kev), r.objetivo)); return; }
     const im = Motor.importa(r.crudo || ''), hall = im.hallazgos || [];
     marcaKev(hall, kev);
     pintaHall(hall, hall.length ? `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} (${im.nombre})` : 'Sin hallazgos', `Objetivo: ${esc(r.objetivo)}.`);
