@@ -141,6 +141,9 @@ function consolida(l) {
   return [...m.values()].map(h => ({ ...h, origen: [...h._orig].join(', '), refs: h.refs.slice(0, 20) }));
 }
 window.consolida = consolida;
+// Para que cualquier herramienta (OSINT, etc.) mande hallazgos al proyecto actual.
+window.agregaHallazgos = l => { const r = agrega(Array.isArray(l) ? l : [l]); return r; };
+window.proyectoActual = () => { const p = pro(); return { nombre: p.nombre, id: p.id }; };
 const incluido = h => { const sel = pro().datos.incluir; return !sel || !sel.length || sel.includes(baseActivo(h.activo)); };
 const activosInforme = () => activos().filter(incluido);
 function pintaResumen() {
