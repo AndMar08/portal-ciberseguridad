@@ -166,6 +166,14 @@
   <h1>Escaneo en la nube</h1>
   <p>Escribe un sitio y pulsa un botón. El portal corre el escaneo en un servidor gratuito de GitHub, sin que instales nada, y te trae los hallazgos aquí, ya con su nivel de riesgo. <b>Solo sitios tuyos o con autorización por escrito.</b></p>
   <p class="nota">Desde la nube se revisa la <b>parte web</b> del objetivo (puertos 80 y 443): tecnologías, TLS, cabeceras, métodos, archivos expuestos y fallas conocidas. No alcanza tu red interna ni puertos internos: para eso usa <a href="#local">Red local</a>. No es destructivo y no evade defensas.</p>
+  <details class="guia"><summary>¿Cómo funciona? (dónde se lanza, cómo va, dónde queda)</summary>
+    <ol class="pasos">
+      <li><b>Dónde se lanza:</b> en un servidor gratuito de GitHub (tu repositorio privado del motor), no en tu teléfono. Por eso hay que <b>conectar GitHub una vez</b> en este navegador; si no lo has hecho, al pulsar «Escanear» el portal te lo pide aquí abajo, en «Conexión con el motor».</li>
+      <li><b>Cómo va:</b> al pulsar «Escanear» verás <b>«Escaneando en la nube…»</b>. ZAP tarda varios minutos (el nivel Completo, 10–20). Puedes <b>cerrar la página</b>: el escaneo sigue solo.</li>
+      <li><b>Dónde queda el resultado:</b> aparece aquí mismo al terminar, y además queda guardado en <b>«Ver escaneos anteriores»</b> (abajo), aunque cierres la página. Desde el resultado, el botón <b>«Agregar a mis hallazgos»</b> lo manda a <a href="#hallazgos">Hallazgos</a>, y de ahí a la matriz y al informe.</li>
+      <li><b>Si no has conectado GitHub:</b> el portal no escanea y te muestra el aviso «Falta conectar GitHub» con el paso para hacerlo (una sola vez por navegador).</li>
+    </ol>
+  </details>
   <div id="nu-estado"></div>
   <form id="f-nu">
     <label for="nu-her">Qué quieres correr</label>
@@ -427,4 +435,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="osint.js?v=d1231i"></script><script src="marca.js?v=d1231i"></script><script src="motor.js?v=d1231i"></script><script src="app.js?v=d1231i"></script><script src="proyecto.js?v=d1231i"></script><script src="redes.js?v=redes1"></script><script src="comandos.js?v=d1231i"></script><script src="panel.js?v=d1231i"></script><script src="matriz.js?v=d1231i"></script><script src="lluvia.js?v=d1231i"></script></body></html>
+<script src="osint.js?v=d1231j"></script><script src="marca.js?v=d1231j"></script><script src="motor.js?v=d1231j"></script><script src="app.js?v=d1231j"></script><script src="proyecto.js?v=d1231j"></script><script src="redes.js?v=redes1"></script><script src="comandos.js?v=d1231j"></script><script src="panel.js?v=d1231j"></script><script src="matriz.js?v=d1231j"></script><script src="lluvia.js?v=d1231j"></script></body></html>
