@@ -154,3 +154,10 @@ fieldset.nivel label{display:block;margin:4px 0;cursor:pointer}
 
 .obj-entrada{margin:8px 0}
 #obj-ayuda{margin-top:10px}
+/* OSINT: botoncitos que abren consultas externas */
+.aviso-os{background:#2a1d05;border-left:3px solid var(--marca);padding:8px 12px;margin:0 0 12px;color:var(--tx)}
+.os-grupo{margin:14px 0}
+.os-grupo h3{margin:0 0 2px}
+.chips-os{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip-os{display:inline-block;background:var(--s4);color:#06140a;border-radius:999px;padding:5px 11px;font-size:.86rem;font-weight:600;text-decoration:none;border:1px solid transparent}
+.chip-os:hover{filter:brightness(1.08);text-decoration:none}

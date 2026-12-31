@@ -355,67 +355,6 @@ function informeLocal(x) {
     ${riesgo.length ? `<h4>Servicios que conviene cerrar o proteger</h4><ul>${riesgo.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
     ${x.cves.length ? `<h4>Posibles fallas, las más graves primero</h4>${x.cves.slice(0, CVES).map(([c, v]) => `${enlaceCve(c)} (${v || 'sin nota'})`).join(', ')}${x.cves.length > CVES ? ` y ${x.cves.length - CVES} más` : ''}.<p style="margin:12px 0 0">Se deducen por la versión del programa: confírmalas antes de actuar.</p>` : ''}</div>`;
 }
-function informeIpScan(x) {
-  const vivos = x.hosts;
-  if (!vivos.length) return `<div><h3>No respondió ningún equipo</h3><p>Nadie contestó en ese rango. Puede que estén apagados, que un firewall bloquee el descubrimiento, o que no estés en la misma red. Prueba con la IP de un equipo que sepas encendido.</p></div>`;
-  return `<div><h3>${vivos.length} ${vivos.length === 1 ? 'equipo encontrado' : 'equipos encontrados'}</h3>
-    <p>Descubrimiento de equipos (IP Scan): quién está en la red. <b>No busca fallas.</b> Para analizar uno, pulsa «Ver vulnerabilidades» o escribe su IP arriba y usa Nmap o Fingerprint.</p>
-    <table class="stack"><thead><tr><th scope="col">IP</th><th scope="col">Nombre</th><th scope="col">Fabricante (MAC)</th><th scope="col"></th></tr></thead><tbody>
-    ${vivos.map(h => `<tr><td data-l="IP"><b>${esc(h.ip)}</b></td><td data-l="Nombre">${esc(h.nombreNet || h.nombre || '—')}</td><td data-l="Fabricante">${esc(h.mac || '—')}</td><td><button type="button" class="sec piv" data-ip="${esc(h.ip)}">Ver vulnerabilidades →</button></td></tr>`).join('')}</tbody></table>
-    <p class="nota">El nombre y el fabricante (MAC) solo aparecen si el equipo los entrega y estás en la misma red; si falta un dato, no se inventa.</p></div>`;
-}
-const enlazado = location.hash.match(/^#local=([a-f0-9]{32})$/);
-if (enlazado) { guarda.pon('escaner', enlazado[1]); history.replaceState(null, '', '#local'); }
-function redLocal(explotadas) {
-  const kev = new Set(explotadas.map(f => f.id)), base = 'http://localhost:8765';
-  const pideLocal = async (r, o = {}) => { const x = await fetch(base + r, { ...o, headers: { 'X-Codigo': guarda.lee('escaner'), ...(o.body ? { 'Content-Type': 'application/json' } : {}) }, cache: 'no-store', referrerPolicy: 'no-referrer' }); if (x.ok) return x; const e = await x.json().catch(() => ({})); throw new Aviso(x.status === 401 ? 'Este navegador no está enlazado. Cierra el escáner y ábrelo otra vez.' : x.status === 403 ? 'Ese objetivo no está autorizado. Cierra el escáner, ábrelo otra vez y agrégalo allí.' : e.error || 'El escáner no aceptó la orden.'); };
-  let reloj = 0, corriendo = false, tipoActual = 'completo', nivelActual = 'suave';
-  const NOMBRE = { ipscan: 'IP Scan', nmap: 'Nmap', fingerprint: 'Fingerprint', vuln: 'Vulnerabilidades', completo: 'Escaneo completo', web: 'Web' };
-  const avisoNivel = n => n === 'pasivo' ? 'Nivel pasivo: solo se descubren equipos; no se miran puertos ni fallas.' : n === 'completo' ? 'Nivel completo: se revisó todo. Un firewall pudo detectarlo; si falta algo, pudo bloquearlo.' : 'Nivel suave: pocos puertos y ritmo lento. Un escaneo de red solo ve servicios expuestos, así que ausencia de hallazgos no significa que el equipo sea seguro.';
-  const pivotes = () => $('res-lo').querySelectorAll('button.piv').forEach(b => b.addEventListener('click', () => { $('lo-obj').value = b.dataset.ip; nivelActual = document.querySelector('input[name=lo-nivel]:checked')?.value || 'suave'; run('vuln'); $('f-lo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  const muestra = async () => {
-    try {
-      const x = leeNmap(await (await pideLocal('/resultado')).text(), kev);
-      if (tipoActual === 'ipscan') { $('res-lo').innerHTML = `<p class="nota">${avisoNivel(nivelActual)}</p>` + informeIpScan(x); pivotes(); return; }
-      $('res-lo').innerHTML = `<p class="nota">${NOMBRE[tipoActual] || 'Escaneo'} · ${avisoNivel(nivelActual)}</p>` + informeLocal(x);
-      ofrece('res-lo', hallNmap(x, kev));
-    } catch (e) { di('res-lo', 'No se pudo leer el resultado', e instanceof Aviso ? e.message : 'Repite el escaneo.'); }
-  };
-  const bloquea = on => { $('res-lo').closest('#local').querySelectorAll('#lo-completo, .tipo').forEach(b => b.disabled = on); $('lo-cancel').hidden = !on; };
-  const mira = async inicial => {
-    clearTimeout(reloj); let s;
-    try { s = await (await pideLocal('/estado')).json(); } catch (e) {
-      $('lo-estado').className = 'est'; $('lo-estado').textContent = e instanceof Aviso ? e.message : 'Escáner sin conectar. Abre «Iniciar escaner» en tu equipo.'; bloquea(false);
-      if (corriendo) { corriendo = false; di('res-lo', 'Se perdió la conexión con el escáner', 'Comprueba que su ventana siga abierta.'); } return false; }
-    $('lo-estado').className = 'est si'; $('lo-estado').textContent = 'Escáner conectado'; $('lo-guia').open = false;
-    $('lo-aut').textContent = 'Objetivos autorizados: ' + s.objetivos.join(', ') + '. Se cambian en la ventana del escáner.';
-    $('lo-lista').innerHTML = s.objetivos.map(o => `<option value="${esc(o)}">`).join('');
-    if (!$('lo-obj').value && s.objetivos[0]) $('lo-obj').value = s.objetivos[0];
-    bloquea(!!s.trabajo);
-    if (s.trabajo) {
-      corriendo = true; tipoActual = s.trabajo.tipo || tipoActual; nivelActual = s.trabajo.intensidad || nivelActual;
-      const m = Math.max(0, Math.round((Date.now() - Date.parse(s.trabajo.inicio)) / 1000));
-      const partes = tipoActual === 'completo' ? ' Hace las cuatro partes (equipos, puertos, huella y fallas) en una pasada.' : '';
-      di('res-lo', `${NOMBRE[tipoActual] || 'Escaneo'} en curso sobre ${s.trabajo.objetivo}…`, `Van ${Math.floor(m / 60)} min ${m % 60} s.${partes} Un equipo tarda unos minutos; una red completa puede tardar más.`); reloj = setTimeout(mira, 3000);
-    } else if (corriendo || (inicial && s.hayResultado)) { corriendo = false; if (s.error) di('res-lo', s.error, 'Mira la ventana del escáner e inténtalo de nuevo.'); else await muestra(); }
-    return true;
-  };
-  async function run(tipo) {
-    try {
-      if (corriendo) return;
-      const objetivo = $('lo-obj').value.trim(); if (!objetivo) throw new Aviso('Escribe tu equipo o una IP autorizada en el cuadro de arriba.');
-      tipoActual = tipo; nivelActual = document.querySelector('input[name=lo-nivel]:checked')?.value || 'suave';
-      di('res-lo', `Enviando ${NOMBRE[tipo] || tipo}…`);
-      await pideLocal('/escanear', { method: 'POST', body: JSON.stringify({ tipo, intensidad: nivelActual, objetivo, puerto: 0 }) });
-      corriendo = true; await mira();
-    } catch (x) { if (x instanceof Aviso) di('res-lo', 'No se pudo escanear', x.message); else { $('lo-guia').open = true; $('res-lo').innerHTML = `<div><h3>El escáner no está conectado</h3><p>Ábrelo en tu equipo. Si aún no lo tienes:</p><p><a class="btn-pri" href="escaner-portal.zip">Descargar el escáner</a></p></div>`; } }
-  }
-  $('lo-completo').addEventListener('click', () => run('completo'));
-  $('f-lo').querySelectorAll('.tipo').forEach(b => b.addEventListener('click', () => run(b.dataset.tipo)));
-  $('lo-cancel').addEventListener('click', async () => { if (!corriendo) return; corriendo = false; try { await pideLocal('/cancelar', { method: 'POST' }); } catch { } di('res-lo', 'Escaneo cancelado'); mira(); });
-  let visto = false; const entra = () => { if (location.hash === '#local' && !visto && guarda.lee('escaner')) { visto = true; mira(true); } if (location.hash !== '#local') visto = false; };
-  addEventListener('hashchange', entra); entra();
-}
 
 // Escaneo en la nube: el portal dispara un flujo de GitHub Actions (repo privado) que corre
 // Nmap o Nuclei contra un objetivo AUTORIZADO y guarda el resultado; aquí lo leemos con el token.

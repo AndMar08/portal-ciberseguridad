@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="estilo.css?v=d1230y"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
-<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
+<header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a><a href="#osint">OSINT</a></nav></header>
 <main>
 <section id="panel">
   <div class="band acero">
@@ -361,9 +361,20 @@
   <label for="s-l">Fuente<select id="s-l"><option value="">Todas</option></select></label></div>
   <div id="t-l"></div>
 </section>
+
+<section class="band panel" id="osint" hidden>
+  <p><a href="#analizar">← Volver a Analizar</a></p>
+  <h1>OSINT y exposición</h1>
+  <p>Consultas de huella pública y filtraciones. Son <b>botones que abren la consulta ya armada en el sitio de cada servicio</b> (Google, crt.sh, Shodan, Have I Been Pwned…), en otra pestaña. No instalamos nada, no pedimos claves y no guardamos resultados. Úsalo solo en objetivos tuyos o con autorización.</p>
+  <div class="filtros">
+    <label for="os-obj">Dominio, IP, empresa o correo<input id="os-obj" type="search" placeholder="ejemplo.com, 203.0.113.10 o nombre@correo.com"></label>
+    <button id="os-prep" class="btn-pri" type="button">Preparar consultas</button>
+  </div>
+  <div id="os-res"><p class="nota">Escribe un dato y pulsa «Preparar consultas».</p></div>
+</section>
 <section class="band " id="estado" hidden>
 <h1>Estado de las fuentes</h1><div id="t-f"></div>
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230y"></script><script src="motor.js?v=d1230y"></script><script src="app.js?v=d1230y"></script><script src="proyecto.js?v=d1230y"></script><script src="comandos.js?v=d1230y"></script><script src="panel.js?v=d1230y"></script><script src="matriz.js?v=d1230y"></script><script src="lluvia.js?v=d1230y"></script></body></html>
+<script src="osint.js?v=d1230y"></script><script src="marca.js?v=d1230y"></script><script src="motor.js?v=d1230y"></script><script src="app.js?v=d1230y"></script><script src="proyecto.js?v=d1230y"></script><script src="comandos.js?v=d1230y"></script><script src="panel.js?v=d1230y"></script><script src="matriz.js?v=d1230y"></script><script src="lluvia.js?v=d1230y"></script></body></html>
