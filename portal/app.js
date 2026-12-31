@@ -595,6 +595,7 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   validador(lista, analisis);
   escaneos(k);
   redLocal(k);
+  puenteLocal(p, fab);
   nube(k);
   sandbox(p, analisis);
   avisosFabricantes(p, fab);
@@ -618,12 +619,161 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
     const v = document.getElementById('obj-entrada').value.trim(); if (!v) return;
     const host = v.replace(/^[a-z][\w+.-]*:\/\//i, '').split(/[\/?#]/)[0].split(':')[0];
     const cidr = /^\d{1,3}(\.\d{1,3}){3}\/\d{1,2}$/.test(v) || /^\d{1,3}(\.\d{1,3}){3}\s*-\s*\d{1,3}$/.test(v);
+    const interno = () => { if (window.panelInterno) return window.panelInterno(v); const d = document.getElementById('obj-ayuda'); d.hidden = false; d.innerHTML = `<div><h3>Es una red o IP interna</h3><p>Una página web, por seguridad del navegador, <b>no puede ver una red privada</b>. Escanéala con tu herramienta (Nmap, Greenbone, Nessus, Burp, ZAP…) y <b>sube el informe aquí</b>: el portal lo desglosa por equipo y gravedad, y lo lleva a la matriz y al informe.</p><p><a class="btn-pri" href="#importar">Subir un informe →</a></p></div>`; };
     if (/\.(json|ya?ml)(\?|$)/i.test(v) || /openapi|swagger/i.test(v)) return ir('api', '', '', 'Parece una API. Pega o carga la especificación OpenAPI/Swagger en APIs.');
-    if (cidr) return ir('local', 'lo-obj', v, 'Es una red privada. Se analiza desde tu equipo, en Red local.');
-    if (ip4.test(host)) return priv(host) ? ir('local', 'lo-obj', host, 'Es una IP privada. Se analiza desde tu equipo, en Red local.') : ir('equipo', 'host', host, 'Es una IP pública. Revisión rápida con Shodan; para ir a fondo, usa el Escaneo en la nube.');
+    if (cidr) return interno();
+    if (ip4.test(host)) return priv(host) ? interno() : ir('equipo', 'host', host, 'Es una IP pública. Revisión rápida con Shodan; para ir a fondo, usa el Escaneo en la nube.');
     if (/^https?:\/\//i.test(v)) return ir('probar-url', 'url', v, 'Es un enlace. Se revisa en Probar URL y, a fondo, en el Sandbox.');
     if (/\.[a-z]{2,}$/i.test(host)) return ir('web', 'dominio', host, 'Es un sitio web. Nota de seguridad y protección del correo en Portales web.');
     const d = document.getElementById('obj-ayuda'); d.hidden = false;
     d.innerHTML = '<div><h3>No reconocí el objetivo</h3><p>Escribe una IP (privada 10.x/192.168.x o pública), una red como 192.168.1.0/24, un sitio (misitio.com), un enlace (https://…) o una API (.json/.yaml).</p></div>';
   });
 })();
+
+// «Este equipo»: solo lo que el navegador deja ver. No es un escaneo.
+(function () {
+  const det = document.getElementById('este-equipo'); if (!det) return;
+  let hecho = false;
+  const navegador = () => {
+    const ua = navigator.userAgent; let n = 'Navegador', v = '';
+    let m;
+    if ((m = ua.match(/Edg\/(\d+)/))) { n = 'Microsoft Edge'; v = m[1]; }
+    else if ((m = ua.match(/OPR\/(\d+)/))) { n = 'Opera'; v = m[1]; }
+    else if ((m = ua.match(/Chrome\/(\d+)/))) { n = 'Chrome'; v = m[1]; }
+    else if ((m = ua.match(/Firefox\/(\d+)/))) { n = 'Firefox'; v = m[1]; }
+    else if ((m = ua.match(/Version\/(\d+).*Safari/))) { n = 'Safari'; v = m[1]; }
+    return { n, v: +v || 0 };
+  };
+  const so = () => { const u = navigator.userAgent; if (/Windows NT 10/.test(u)) return 'Windows 10/11'; if (/Windows/.test(u)) return 'Windows'; if (/Android/.test(u)) return 'Android'; if (/iPhone|iPad/.test(u)) return 'iOS'; if (/Mac OS X/.test(u)) return 'macOS'; if (/Linux/.test(u)) return 'Linux'; return 'desconocido'; };
+  const MIN = { Chrome: 131, Edge: 131, Firefox: 133, Safari: 17, Opera: 115 }; // referencia aproximada
+  const carga = async () => {
+    if (hecho) return; hecho = true;
+    const b = navegador(), viejo = MIN[b.n] && b.v && b.v < MIN[b.n];
+    const li = (k, val) => `<tr><td><b>${esc(k)}</b></td><td>${esc(val)}</td></tr>`;
+    let ipv4 = '—', ipv6 = '—';
+    try { ipv4 = (await (await fetch('https://api4.ipify.org?format=json')).json()).ip; } catch { ipv4 = 'no disponible'; }
+    try { ipv6 = (await (await fetch('https://api6.ipify.org?format=json')).json()).ip; } catch { ipv6 = 'no disponible (o sin IPv6)'; }
+    document.getElementById('ee-cont').innerHTML = `<table class="stack"><tbody>
+      ${li('Navegador', `${b.n}${b.v ? ' ' + b.v : ''}${viejo ? ' — podría estar desactualizado (versión aproximada de referencia: ' + MIN[b.n] + '+)' : ''}`)}
+      ${li('Sistema (aproximado)', so())}
+      ${li('IP pública (IPv4)', ipv4)}
+      ${li('IP pública (IPv6)', ipv6)}
+      ${li('Idioma', navigator.language || '—')}
+    </tbody></table>${viejo ? '<p class="nota">Tu navegador podría estar desactualizado; actualízalo para estar protegido. La referencia es aproximada.</p>' : ''}`;
+  };
+  det.addEventListener('toggle', () => { if (det.open) carga(); });
+})();
+
+// Opción A: puente pegable (PowerShell puro, sin instalar ni administrador). Habla con 127.0.0.1:8765.
+function puenteLocal(p, fab) {
+  const base = 'http://127.0.0.1:8765';
+  const feeds = { explotadas: p.explotadas, criticas: p.criticas, epss: p.epss, fabricantes: fab };
+  let code = guarda.lee('puente'); if (!code) { code = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); guarda.pon('puente', code); }
+  let plantilla = null, timer = 0;
+  const pide = async (ruta) => { const x = await fetch(base + ruta, { headers: { 'X-Codigo': code }, cache: 'no-store', referrerPolicy: 'no-referrer' }); if (!x.ok) throw new Aviso(x.status === 403 ? 'El puente no reconoció el código. Cierra la ventana de PowerShell y pega el comando otra vez.' : 'El puente no respondió bien.'); return x.json(); };
+
+  const inventarioHtml = (d) => {
+    const svc = (d.servicios || []).filter(s => s.puerto);
+    return `<table class="stack"><tbody>
+      <tr><td><b>Equipo</b></td><td>${esc(d.equipo || '—')}</td></tr>
+      <tr><td><b>Sistema</b></td><td>${esc(d.so || '—')} ${esc(d.version || '')}</td></tr>
+      <tr><td><b>Usuario</b></td><td>${esc(d.usuario || '—')}</td></tr>
+      <tr><td><b>Servicios a la escucha</b></td><td>${svc.length ? svc.map(s => `${s.puerto} <span class="men">${esc(s.proceso || '')}</span>`).join('<br>') : 'ninguno visible'}</td></tr>
+      <tr><td><b>Programas instalados</b></td><td>${(d.programas || []).length}</td></tr>
+      <tr><td><b>Últimas actualizaciones</b></td><td>${(d.actualizaciones || []).slice(0, 6).map(esc).join('<br>') || '—'}</td></tr>
+    </tbody></table>${d.nota ? `<p class="nota">${esc(d.nota)}</p>` : ''}`;
+  };
+  const correlaEquipo = (d) => {
+    const terminos = [...new Set([...(d.servicios || []).map(s => s.proceso), ...(d.programas || []).map(pr => `${pr.nombre}|${pr.version}`)].filter(Boolean))];
+    const out = [];
+    for (const t of terminos) {
+      const [nom, ver] = t.split('|'); if (!nom || nom.length < 4) continue;
+      const r = Motor.correlaciona(nom, ver || '', feeds);
+      if (!r.hallazgos.length) continue;
+      const kevN = r.hallazgos.filter(h => /ataque activo/i.test(h.titulo)).length;
+      const ids = [...new Set(r.hallazgos.flatMap(h => [...(h.refs || []).map(u => u.split('/').pop()), ...((h.evidencia || '').match(/CVE-\d{4}-\d+/g) || [])]))].filter(x => /^CVE-/.test(x));
+      const sev = kevN ? 'Crítica' : (r.hallazgos.some(h => h.sev === 'Alta') ? 'Alta' : 'Media');
+      out.push(Motor.hallazgo(`${nom}${ver ? ' ' + ver : ''}: ${r.hallazgos.length} aviso${r.hallazgos.length === 1 ? '' : 's'} lo mencionan${kevN ? `, ${kevN} bajo ataque activo` : ''}`, sev, `${d.equipo || 'equipo'}: ${nom}`, 'Puente local',
+        { desc: `Se encontraron avisos que mencionan ${nom}${ver ? ' (versión ' + ver + ')' : ''}. Confirma si tu versión está afectada.`,
+          evidencia: ids.slice(0, 12).join(', '),
+          reco: kevN ? 'Hay ataques reales (catálogo KEV de CISA): actualiza cuanto antes.' : 'Revisa si tu versión está afectada y actualiza.',
+          refs: ids.slice(0, 5).map(c => `https://nvd.nist.gov/vuln/detail/${c}`) }));
+    }
+    out.sort((a, b) => Motor.SEV.indexOf(a.sev) - Motor.SEV.indexOf(b.sev));
+    return out;
+  };
+  const verEquipo = async (cont) => {
+    cont.innerHTML = '<p class="est">Leyendo este equipo…</p>';
+    try {
+      const d = await pide('/equipo');
+      const matches = correlaEquipo(d);
+      const resumen = Motor.hallazgo(`Inventario de ${d.equipo || 'este equipo'}`, 'Informativa', d.equipo || 'este equipo', 'Puente local',
+        { desc: `${d.so || ''} ${d.version || ''}. ${(d.servicios || []).filter(s => s.puerto).length} servicios a la escucha, ${(d.programas || []).length} programas instalados.`,
+          evidencia: (d.servicios || []).filter(s => s.puerto).map(s => `${s.puerto} ${s.proceso || ''}`).join(', ').slice(0, 1500),
+          reco: 'Mantén el sistema y los programas al día; cierra los servicios que no uses.' });
+      cont.innerHTML = `<h3>${matches.length ? `Este equipo: ${matches.length} posible${matches.length === 1 ? '' : 's'} coincidencia${matches.length === 1 ? '' : 's'} con fallas conocidas` : 'Este equipo: inventario leído'}</h3>${inventarioHtml(d)}
+        ${matches.length ? `<h4>Posibles fallas (por nombre/versión del programa)</h4>${matches.slice(0, 30).map(h => `<div class="hall"><b>${esc(h.titulo)}</b> <span class="et ${h.sev === 'Crítica' || h.sev === 'Alta' ? 'r' : ''}">${esc(h.sev)}</span><br><span class="men">${esc(h.evidencia || '')}</span></div>`).join('')}<p class="nota">Se deducen por el nombre/versión del programa; confírmalas antes de actuar.</p>` : '<p class="nota">No se encontraron coincidencias directas con los catálogos (KEV/NVD/fabricantes). Eso no garantiza que el equipo sea seguro.</p>'}`;
+      ofrece(cont.id, [resumen, ...matches]);
+    } catch (e) { di(cont.id, 'No se pudo leer el equipo', e instanceof Aviso ? e.message : 'Comprueba que la ventana de PowerShell siga abierta.'); }
+  };
+  const verRed = async (cont, obj, nivel) => {
+    cont.innerHTML = `<p class="est">Buscando equipos en ${esc(obj)} (nivel ${esc(nivel)})… Esto puede tardar; una red /24 va equipo por equipo.</p>`;
+    try {
+      const d = await pide(`/red?obj=${encodeURIComponent(obj)}&nivel=${encodeURIComponent(nivel)}`);
+      if (d.error) { di(cont.id, 'No se pudo escanear', d.error); return; }
+      const eq = d.equipos || [];
+      cont.innerHTML = `<h3>${eq.length} ${eq.length === 1 ? 'equipo encontrado' : 'equipos encontrados'} en ${esc(obj)}</h3>
+        ${eq.length ? `<table class="stack"><thead><tr><th scope="col">IP</th><th scope="col">Nombre</th><th scope="col">Puertos abiertos</th></tr></thead><tbody>${eq.map(h => `<tr><td data-l="IP"><b>${esc(h.ip)}</b></td><td data-l="Nombre">${esc(h.nombre || '—')}</td><td data-l="Puertos">${(h.puertos || []).join(', ') || 'ninguno'}</td></tr>`).join('')}</tbody></table>` : '<p>Nadie respondió. Puede que estén apagados, que un firewall bloquee el descubrimiento o que no estés en esa red.</p>'}
+        <p class="nota">${esc(d.nota || '')}</p>`;
+      if (eq.length) {
+        const hall = eq.filter(h => (h.puertos || []).length).map(h => Motor.hallazgo(`Equipo con puertos abiertos: ${h.ip}`, 'Informativa', h.ip, 'Puente local',
+          { desc: `${h.nombre || ''} — puertos ${h.puertos.join(', ')}.`, evidencia: h.puertos.map(pt => `${pt}/tcp${Motor.RIESGO && Motor.RIESGO[pt] ? ' — ' + Motor.RIESGO[pt] : ''}`).join('\n'), reco: 'Cierra o protege los servicios que no deban estar expuestos.' }));
+        if (hall.length) ofrece(cont.id, hall);
+      }
+    } catch (e) { di(cont.id, 'No se pudo escanear la red', e instanceof Aviso ? e.message : 'Comprueba que la ventana de PowerShell siga abierta.'); }
+  };
+
+  const nivel = () => document.querySelector('input[name=pu-nivel]:checked')?.value || 'suave';
+  const sonda = (estadoEl, accEl) => {
+    clearTimeout(timer);
+    fetch(base + '/estado', { headers: { 'X-Codigo': code }, cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(x => x.ok ? x.json() : Promise.reject())
+      .then(() => { estadoEl.className = 'est si'; estadoEl.textContent = 'Puente conectado ✓ — ya puedes analizar.'; accEl.hidden = false; })
+      .catch(() => { estadoEl.className = 'est'; estadoEl.textContent = 'Esperando a que pegues el comando en PowerShell…'; accEl.hidden = true; if (location.hash.startsWith('#analizar') || !location.hash || document.getElementById('obj-ayuda')) timer = setTimeout(() => sonda(estadoEl, accEl), 2500); });
+  };
+
+  window.panelInterno = async (obj) => {
+    const d = document.getElementById('obj-ayuda'); d.hidden = false;
+    if (plantilla == null) { try { plantilla = await (await fetch('puente.ps1', { cache: 'no-store' })).text(); } catch { plantilla = ''; } }
+    const cmd = (plantilla || '').replace(/__CODIGO__/g, code).replace(/__ORIGEN__/g, location.origin).replace(/__PUERTO__/g, '8765');
+    d.innerHTML = `<div>
+      <h3>Red o IP interna: <b>${esc(obj)}</b></h3>
+      <p>Una página web no puede ver una red privada por sí sola. Sin instalar nada, tienes dos caminos:</p>
+      <h4>1) Escanéalo pegando una línea (recomendado)</h4>
+      <p>Abre PowerShell (botón derecho en el menú Inicio → «Terminal» o «Windows PowerShell»), pega esto y pulsa Enter. <b>No instala nada ni pide administrador.</b> Al cerrar la ventana, se acaba. Úsalo solo en lo tuyo o con autorización escrita del dueño.</p>
+      <label class="radio"><input type="checkbox" id="pu-aut"><span>Es mío o tengo autorización por escrito</span></label>
+      <textarea id="pu-cmd" readonly rows="4" style="width:100%;font-family:monospace;font-size:.8rem" onclick="this.select()">${esc(cmd || 'No pude cargar el comando. Recarga la página.')}</textarea>
+      <p><button type="button" class="btn-pri" id="pu-copiar" disabled>Copiar comando</button></p>
+      <p id="pu-estado" class="est">Esperando a que pegues el comando en PowerShell…</p>
+      <div id="pu-acc" hidden>
+        <fieldset class="nivel"><legend>Nivel</legend>
+          <label class="radio"><input type="radio" name="pu-nivel" value="minimo"><span>Mínimo — solo descubre equipos</span></label>
+          <label class="radio"><input type="radio" name="pu-nivel" value="suave" checked><span>Suave — pocos puertos (recomendado)</span></label>
+          <label class="radio"><input type="radio" name="pu-nivel" value="completo"><span>Completo — más puertos; sin Nmap no hay versión ni fallas por versión</span></label>
+        </fieldset>
+        <p><button type="button" class="sec" id="pu-equipo">Analizar este equipo</button>
+        <button type="button" class="sec sep" id="pu-red">Analizar la red/IP (${esc(obj)})</button></p>
+      </div>
+      <div id="pu-res"></div>
+      <h4>2) ¿Ya tienes un informe?</h4>
+      <p>Súbelo (Nmap, Greenbone/OpenVAS, Nessus, Burp, ZAP…) y el portal lo desglosa por equipo y gravedad, y lo lleva a la matriz y al informe.</p>
+      <p><a class="btn-pri" href="#importar">Subir un informe →</a></p>
+    </div>`;
+    const aut = document.getElementById('pu-aut'), cop = document.getElementById('pu-copiar');
+    aut.addEventListener('change', () => { cop.disabled = !aut.checked; });
+    cop.addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd); cop.textContent = 'Copiado ✓'; } catch { document.getElementById('pu-cmd').select(); cop.textContent = 'Selecciónalo y copia (Ctrl+C)'; } });
+    document.getElementById('pu-equipo').addEventListener('click', () => verEquipo(document.getElementById('pu-res')));
+    document.getElementById('pu-red').addEventListener('click', () => verRed(document.getElementById('pu-res'), obj, nivel()));
+    sonda(document.getElementById('pu-estado'), document.getElementById('pu-acc'));
+  };
+}
