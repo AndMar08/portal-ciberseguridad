@@ -3,5 +3,7 @@
   // No afecta el sitio actual de GitHub Pages (eso lo maneja .github/workflows/publicar.yml).
   "name": "portal-ciberseguridad",
   "compatibility_date": "2025-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": { "directory": "./portal" }
 }

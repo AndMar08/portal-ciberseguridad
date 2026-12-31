@@ -594,7 +594,6 @@ Promise.all([trae('portal.json'), trae('lista_negra.json'), trae('analisis.json'
   tabla($('t-f'), [['Fuente', f => esc(f[0])], ['Estado', f => E[f[1].estado] || ''], ['Última lectura', f => esc(momento(f[1].ultima))]], Object.entries(p.fuentes), '');
   validador(lista, analisis);
   escaneos(k);
-  redLocal(k);
   puenteLocal(p, fab);
   nube(k);
   sandbox(p, analisis);
@@ -669,7 +668,7 @@ function puenteLocal(p, fab) {
   const base = 'http://127.0.0.1:8765';
   const feeds = { explotadas: p.explotadas, criticas: p.criticas, epss: p.epss, fabricantes: fab };
   let code = guarda.lee('puente'); if (!code) { code = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); guarda.pon('puente', code); }
-  let plantilla = null, timer = 0;
+  let plantilla = null, timer = 0, conectado = false;
   const pide = async (ruta) => { const x = await fetch(base + ruta, { headers: { 'X-Codigo': code }, cache: 'no-store', referrerPolicy: 'no-referrer' }); if (!x.ok) throw new Aviso(x.status === 403 ? 'El puente no reconoció el código. Cierra la ventana de PowerShell y pega el comando otra vez.' : 'El puente no respondió bien.'); return x.json(); };
 
   const inventarioHtml = (d) => {
@@ -717,6 +716,7 @@ function puenteLocal(p, fab) {
     } catch (e) { di(cont.id, 'No se pudo leer el equipo', e instanceof Aviso ? e.message : 'Comprueba que la ventana de PowerShell siga abierta.'); }
   };
   const verRed = async (cont, obj, nivel) => {
+    if (!obj) { di(cont.id, 'Escribe la red o IP', 'Pon la red (ej. 192.168.1.0/24) o una IP en el cuadro de arriba.'); return; }
     cont.innerHTML = `<p class="est">Buscando equipos en ${esc(obj)} (nivel ${esc(nivel)})… Esto puede tardar; una red /24 va equipo por equipo.</p>`;
     try {
       const d = await pide(`/red?obj=${encodeURIComponent(obj)}&nivel=${encodeURIComponent(nivel)}`);
@@ -734,26 +734,27 @@ function puenteLocal(p, fab) {
   };
 
   const nivel = () => document.querySelector('input[name=pu-nivel]:checked')?.value || 'suave';
-  const sonda = (estadoEl, accEl) => {
+  const sonda = () => {
     clearTimeout(timer);
+    const estadoEl = document.getElementById('pu-estado'), accEl = document.getElementById('pu-acc');
+    if (!estadoEl) return;
     fetch(base + '/estado', { headers: { 'X-Codigo': code }, cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(x => x.ok ? x.json() : Promise.reject())
-      .then(() => { estadoEl.className = 'est si'; estadoEl.textContent = 'Puente conectado ✓ — ya puedes analizar.'; accEl.hidden = false; })
-      .catch(() => { estadoEl.className = 'est'; estadoEl.textContent = 'Esperando a que pegues el comando en PowerShell…'; accEl.hidden = true; if (location.hash.startsWith('#analizar') || !location.hash || document.getElementById('obj-ayuda')) timer = setTimeout(() => sonda(estadoEl, accEl), 2500); });
+      .then(() => { conectado = true; estadoEl.className = 'est si'; estadoEl.textContent = 'Puente conectado ✓ — ya puedes analizar.'; accEl.hidden = false; timer = setTimeout(sonda, 5000); })
+      .catch(() => { conectado = false; estadoEl.className = 'est'; estadoEl.textContent = 'Esperando a que pegues el comando en PowerShell…'; accEl.hidden = true; timer = setTimeout(sonda, 2500); });
   };
 
-  window.panelInterno = async (obj) => {
-    const d = document.getElementById('obj-ayuda'); d.hidden = false;
+  const render = async (cont) => {
     if (plantilla == null) { try { plantilla = await (await fetch('puente.ps1', { cache: 'no-store' })).text(); } catch { plantilla = ''; } }
-    const cmd = (plantilla || '').replace(/__CODIGO__/g, code).replace(/__ORIGEN__/g, location.origin).replace(/__PUERTO__/g, '8765');
-    d.innerHTML = `<div>
-      <h3>Red o IP interna: <b>${esc(obj)}</b></h3>
-      <p>Una página web no puede ver una red privada por sí sola. Sin instalar nada, tienes dos caminos:</p>
-      <h4>1) Escanéalo pegando una línea (recomendado)</h4>
+    const valido = plantilla && plantilla.trimStart().startsWith('# Puente');
+    const cmd = valido ? plantilla.replace(/__CODIGO__/g, code).replace(/__ORIGEN__/g, location.origin).replace(/__PUERTO__/g, '8765') : '';
+    cont.innerHTML = `
+      ${!valido ? '<p class="est">No pude cargar el comando. Si acabas de entrar, recarga la página (y vuelve a iniciar sesión si te lo pide).</p>' : ''}
+      <h3>1) Pega una línea en PowerShell (recomendado)</h3>
       <p>Abre PowerShell (botón derecho en el menú Inicio → «Terminal» o «Windows PowerShell»), pega esto y pulsa Enter. <b>No instala nada ni pide administrador.</b> Al cerrar la ventana, se acaba. Úsalo solo en lo tuyo o con autorización escrita del dueño.</p>
       <label class="radio"><input type="checkbox" id="pu-aut"><span>Es mío o tengo autorización por escrito</span></label>
-      <textarea id="pu-cmd" readonly rows="4" style="width:100%;font-family:monospace;font-size:.8rem" onclick="this.select()">${esc(cmd || 'No pude cargar el comando. Recarga la página.')}</textarea>
-      <p><button type="button" class="btn-pri" id="pu-copiar" disabled>Copiar comando</button></p>
+      <textarea id="pu-cmd" readonly rows="4" style="width:100%;font-family:monospace;font-size:.8rem" onclick="this.select()">${esc(cmd || '(no disponible)')}</textarea>
+      <p><button type="button" class="btn-pri" id="pu-copiar" ${valido ? 'disabled' : 'disabled'}>Copiar comando</button></p>
       <p id="pu-estado" class="est">Esperando a que pegues el comando en PowerShell…</p>
       <div id="pu-acc" hidden>
         <fieldset class="nivel"><legend>Nivel</legend>
@@ -761,19 +762,23 @@ function puenteLocal(p, fab) {
           <label class="radio"><input type="radio" name="pu-nivel" value="suave" checked><span>Suave — pocos puertos (recomendado)</span></label>
           <label class="radio"><input type="radio" name="pu-nivel" value="completo"><span>Completo — más puertos; sin Nmap no hay versión ni fallas por versión</span></label>
         </fieldset>
-        <p><button type="button" class="sec" id="pu-equipo">Analizar este equipo</button>
-        <button type="button" class="sec sep" id="pu-red">Analizar la red/IP (${esc(obj)})</button></p>
+        <p><button type="button" class="btn-pri" id="pu-equipo">Analizar este equipo</button></p>
+        <label for="pu-obj">Red o IP interna a analizar</label>
+        <div class="fila"><input id="pu-obj" autocomplete="off" spellcheck="false" placeholder="192.168.1.0/24 o una IP"><button type="button" class="sec" id="pu-red">Analizar la red/IP</button></div>
       </div>
-      <div id="pu-res"></div>
-      <h4>2) ¿Ya tienes un informe?</h4>
+      <div id="pu-res" class="caja"></div>
+      <h3>2) ¿Ya tienes un informe, o el equipo está bloqueado?</h3>
       <p>Súbelo (Nmap, Greenbone/OpenVAS, Nessus, Burp, ZAP…) y el portal lo desglosa por equipo y gravedad, y lo lleva a la matriz y al informe.</p>
-      <p><a class="btn-pri" href="#importar">Subir un informe →</a></p>
-    </div>`;
+      <p><a class="btn-pri" href="#importar">Subir un informe →</a></p>`;
     const aut = document.getElementById('pu-aut'), cop = document.getElementById('pu-copiar');
-    aut.addEventListener('change', () => { cop.disabled = !aut.checked; });
-    cop.addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd); cop.textContent = 'Copiado ✓'; } catch { document.getElementById('pu-cmd').select(); cop.textContent = 'Selecciónalo y copia (Ctrl+C)'; } });
+    if (valido) { aut.addEventListener('change', () => { cop.disabled = !aut.checked; });
+      cop.addEventListener('click', async () => { try { await navigator.clipboard.writeText(cmd); cop.textContent = 'Copiado ✓'; } catch { document.getElementById('pu-cmd').select(); cop.textContent = 'Selecciónalo y copia (Ctrl+C)'; } }); }
     document.getElementById('pu-equipo').addEventListener('click', () => verEquipo(document.getElementById('pu-res')));
-    document.getElementById('pu-red').addEventListener('click', () => verRed(document.getElementById('pu-res'), obj, nivel()));
-    sonda(document.getElementById('pu-estado'), document.getElementById('pu-acc'));
+    document.getElementById('pu-red').addEventListener('click', () => verRed(document.getElementById('pu-res'), document.getElementById('pu-obj').value.trim(), nivel()));
+    sonda();
   };
+
+  const panel = document.getElementById('pu-panel');
+  if (panel) render(panel);
+  window.panelInterno = (obj) => { location.hash = '#local'; setTimeout(() => { const o = document.getElementById('pu-obj'); if (o) { o.value = obj; } const pp = document.getElementById('pu-panel'); if (pp) pp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
 }

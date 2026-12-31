@@ -318,9 +318,5 @@ function herramientas(explotadas, criticas = [], epss = {}, fabricantes = []) {
     muestraHallazgos(caja, todo.length ? `${todo.length} ${todo.length === 1 ? 'hallazgo leído' : 'hallazgos leídos'}` : 'No se encontraron hallazgos', todo, n.join(' '));
   };
   const carga = (id, caja) => $(id).addEventListener('change', e => { const F = [...e.target.files]; e.target.value = ''; if (F.length) importa(F, caja); });
-  carga('im-archivo', 'res-im'); carga('ps-archivo', 'res-ps');
-  let guion = ''; const pintaPs = () => { const r = $('ps-red').value.trim(), [ip, b = '32'] = r.split('/'); const ok = esIp(ip) && /^(2[4-9]|3[0-2])$/.test(b) && r.split('/').length < 3; if (guion) $('ps-ver').textContent = ok ? guion.replace("'192.168.1.0/24'", `'${r}'`) : guion; return ok; };
-  fetch('scripts/red-local.ps1').then(r => r.ok ? r.text() : Promise.reject()).then(t => { guion = t.replace(/^\uFEFF/, ''); pintaPs(); }).catch(() => { $('ps-ver').textContent = 'No se pudo cargar. Recarga la página.'; });
-  $('ps-red').addEventListener('input', pintaPs);
-  $('f-ps').addEventListener('submit', e => { e.preventDefault(); const di2 = t => { $('ps-aviso').textContent = t; }; if (!pintaPs()) return di2('Escribe una IP o una red de /24 a /32, como 192.168.1.0/24.'); if (!$('ps-red-ok').checked) return di2('Marca la casilla si la red es tuya o tienes autorización.'); if (!guion) return di2('El script no se cargó. Recarga la página.'); copia($('ps-ver').textContent + '\n', () => di2('Script copiado. Pégalo en PowerShell.'), () => di2('Tu navegador no dejó copiar. Abre «Ver el script completo» y cópialo a mano.')); });
+  carga('im-archivo', 'res-im');
 }

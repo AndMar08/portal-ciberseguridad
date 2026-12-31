@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230u"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230v"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
@@ -88,6 +88,11 @@
     <div id="ee-cont" class="caja">Cargando…</div>
     <p class="nota">Esto <b>no es un escaneo</b>: es solo la información que tu navegador expone en esta sesión.</p>
   </details>
+  <div class="cajas hub destacar">
+    <a href="#local"><b>🖥️ Escanear mi equipo o mi red</b><span>Sin instalar nada. Pega una línea en PowerShell y ve el resultado aquí.</span></a>
+    <a href="#nube"><b>☁️ Escanear un sitio público</b><span>Lo corre un servidor gratis de GitHub. No instalas nada.</span></a>
+    <a href="#importar"><b>📥 Subir un informe</b><span>Nmap, Greenbone, Nessus, Burp, ZAP… y lo desgloso.</span></a>
+  </div>
   <p class="nota">¿Prefieres elegir la herramienta tú mismo? Están todas abajo.</p>
   <details class="guia"><summary>¿En qué orden se usa en una consultoría?</summary>
   <ol class="pasos">
@@ -95,14 +100,14 @@
     <li><b>Reconoce.</b> Con el objetivo escrito, el portal arma los comandos de las fases 1 y 2 (dominios, subdominios, puertos y versiones). Anótalos.</li>
     <li><b>Mira el panorama.</b> <a href="#web">Portales web</a>, <a href="#equipo">Equipo público</a> y <a href="#red">Red pública</a> te dan una primera foto desde la nube, sin instalar nada.</li>
     <li><b>Entra en detalle.</b> Usa los comandos (fases 3 a 10) en tu Kali para probar cada servicio, y <a href="#codigo">Código estático</a>, <a href="#api">APIs</a> y <a href="#dinamico">Código dinámico</a> si tienes el código o la app.</li>
-    <li><b>En tu red interna.</b> <a href="#local">Red local</a> descubre equipos con PowerShell, sin instalar nada.</li>
+    <li><b>Tu equipo o tu red interna.</b> <a href="#local">Escanear mi equipo o mi red</a>: pegas una línea en PowerShell, sin instalar nada, y ves el resultado aquí.</li>
     <li><b>Reúne todo.</b> Guarda cada cosa en <a href="#hallazgos">Mis hallazgos</a>, a mano o con <a href="#importar">Importar</a> (Nmap, Nessus, Burp, ZAP…).</li>
     <li><b>Entrega.</b> En <a href="#informe">Informe</a> sale el documento con tu nombre, listo para editar y descargar.</li>
   </ol>
   <p class="nota">Si el objetivo tiene WAF, firewall o IDS, marca la casilla en Comandos y verás variantes más lentas y discretas, y un aviso de dónde un EDR/XDR puede bloquear o alertar. El portal no evade defensas: te dice qué puede fallar y por qué.</p>
   <p class="nota">Todo lo que marques como hallazgo y el informe se guardan solo en tu navegador, no en GitHub. Descarga una copia a menudo.</p></details>
   <h2 class="grupo">Código y aplicaciones</h2><div class="cajas hub"><a href="#codigo"><b>Código estático</b><span>Busca código inseguro, claves expuestas y librerías con fallas.</span><small>Se queda en tu navegador</small></a><a href="#api"><b>APIs</b><span>Revisa una especificación OpenAPI o Swagger con OWASP API Top 10.</span><small>No envía peticiones a la API</small></a><a href="#dinamico"><b>Código dinámico</b><span>Prueba con ZAP una aplicación tuya en marcha y carga el resultado.</span><small>Se ejecuta en el GitHub de ese proyecto</small></a><a href="#correlador"><b>Correlador de fallas</b><span>Producto y versión cruzados con lo que está bajo ataque (CISA), los CVE críticos y los avisos de fabricantes.</span><small>Datos del portal, no base completa</small></a><a href="#web"><b>Portales web</b><span>Nota de seguridad del sitio y protección del correo.</span><small>Solo sitios públicos</small></a></div>
-  <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Red local</b><span>Descubre equipos, puertos y cabeceras con PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#nube"><b>Escaneo en la nube</b><span>Nmap o Nuclei que corre el portal, sin instalar nada.</span><small>Solo objetivos autorizados</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
+  <h2 class="grupo">Equipos y redes</h2><div class="cajas hub"><a href="#local"><b>Mi equipo / mi red</b><span>Escanea tu equipo o tu red interna sin instalar nada (pegas una línea). Antes era «Red local». PowerShell, que ya trae Windows.</span><small>Se ejecuta en un equipo de esa red</small></a><a href="#nube"><b>Escaneo en la nube</b><span>Nmap o Nuclei que corre el portal, sin instalar nada.</span><small>Solo objetivos autorizados</small></a><a href="#equipo"><b>Equipo público</b><span>Puertos y posibles fallas de una IP pública.</span><small>Datos de Shodan, no en vivo</small></a><a href="#red"><b>Red pública</b><span>Hasta 32 IP públicas a la vez.</span><small>Datos de Shodan, no en vivo</small></a></div>
   <h2 class="grupo">Enlaces y resultados</h2><div class="cajas hub"><a href="#probar-url"><b>Probar URL</b><span>Lista negra y señales de engaño.</span><small>No abre el enlace</small></a><a href="#sandbox"><b>Sandbox</b><span>Analiza un enlace en la nube.</span><small>Necesita una clave gratuita</small></a><a href="#correo"><b>Analizar un correo</b><span>Pega la cabecera y mira si parece phishing: SPF, DKIM, DMARC, remitente y enlaces.</span><small>Todo en tu navegador, no envía nada</small></a><a href="#importar"><b>Importar resultados</b><span>Nmap, Nessus, Burp, ZAP, OpenVAS, Nuclei y SARIF.</span><small>Se queda en tu navegador</small></a></div>
 </section>
 <section class="band negro lleno" id="codigo" hidden>
@@ -305,42 +310,9 @@
 </section>
 <section class="band negro lleno" id="local" hidden>
   <a class="volver" href="#analizar">Volver a Analizar</a>
-  <h1>Red local</h1>
-  <p>El <b>escáner del portal</b> corre en tu equipo (usa Nmap) y el portal le da las órdenes y te muestra los resultados aquí. Lo instalas una sola vez; después todo se maneja desde esta página.</p>
-  <div id="lo-estado" class="est">Escáner sin conectar</div>
-  <details id="lo-guia" open><summary>Conectar el escáner (una sola vez)</summary>
-  <ol><li><a href="escaner-portal.zip">Descarga el escáner</a>.</li><li>Clic derecho en el archivo, «Extraer todo» y abre la carpeta.</li><li>Doble clic en «Iniciar escaner».</li><li>Escribe S para instalar Nmap y S para autorizar tu equipo o tu red, solo si es tuya o tienes permiso.</li><li>El portal se abrirá ya conectado. Si el navegador pide acceso a la red local, elige «Permitir».</li></ol>
-  <p>Las próximas veces, solo abre «Iniciar escaner». Funciona con Chrome, Edge y Firefox en el mismo equipo.</p></details>
-  <form id="f-lo">
-    <label for="lo-obj">Objetivo: tu equipo o una IP/red autorizada</label>
-    <div class="fila"><input id="lo-obj" list="lo-lista" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu equipo, ej. 192.168.1.20"><datalist id="lo-lista"></datalist></div>
-    <p class="nota" id="lo-aut"></p>
-    <fieldset class="nivel"><legend>Intensidad (cuida el objetivo, no lo satura)</legend>
-      <label class="radio"><input type="radio" name="lo-nivel" value="pasivo"><span><b>Mínimo</b> — solo descubre equipos (envía pings; no es escucha)</span></label>
-      <label class="radio"><input type="radio" name="lo-nivel" value="suave" checked><span><b>Suave</b> — pocos puertos, ritmo lento (recomendado)</span></label>
-      <label class="radio"><input type="radio" name="lo-nivel" value="completo"><span><b>Completo</b> — todo; un firewall puede detectarlo y bloquearte</span></label>
-    </fieldset>
-    <button type="button" id="lo-completo" class="btn-pri grande">▶ Escaneo completo</button>
-    <p class="nota">Un solo Nmap hace las cuatro partes de una vez. ¿Prefieres una sola? Elige abajo.</p>
-    <div class="tipos">
-      <button type="button" class="tipo" data-tipo="ipscan"><b>IP Scan</b><span>Qué equipos hay en la red (IP, nombre, MAC, fabricante). No busca fallas.</span></button>
-      <button type="button" class="tipo" data-tipo="nmap"><b>Nmap</b><span>Qué puertos y servicios tiene abiertos un equipo.</span></button>
-      <button type="button" class="tipo" data-tipo="fingerprint"><b>Fingerprint</b><span>Qué sistema, programas y versiones usa.</span></button>
-      <button type="button" class="tipo" data-tipo="vuln"><b>Vulnerabilidades</b><span>Qué fallas conocidas tiene (cruce con KEV y vulners).</span></button>
-    </div>
-    <button type="button" id="lo-cancel" class="sec" hidden>Cancelar escaneo</button>
-  </form>
-  <div id="res-lo" class="caja" aria-live="polite"></div>
-  <details id="lo-alt"><summary>Alternativa sin instalar nada (PowerShell)</summary>
-  <p>Si no puedes instalar el escáner, este script usa solo PowerShell (ya viene en Windows): busca equipos, puertos abiertos y cabeceras web, y deja un archivo que cargas aquí. No instala nada ni envía datos.</p>
-  <form id="f-ps"><label for="ps-red">Red o IP, de /24 a /32</label><input id="ps-red" autocomplete="off" spellcheck="false" value="192.168.1.0/24"><label class="check" for="ps-red-ok"><input id="ps-red-ok" type="checkbox"> Es mía o tengo autorización</label><button>Copiar script</button></form>
-  <p id="ps-aviso" aria-live="polite"></p>
-  <ol class="pasos"><li>En un Windows de esa red, abre PowerShell y pega el script. Pulsa Enter.</li><li>Al terminar, verás <code>portal-red.json</code> en el Escritorio.</li><li>Cárgalo aquí:</li></ol>
-  <label class="archivo" for="ps-archivo">Elegir portal-red.json<input id="ps-archivo" type="file" accept=".json"></label>
-  <details><summary>Ver el script completo</summary><pre class="sal cod" id="ps-ver" tabindex="0"></pre></details>
-  <div id="res-ps" class="caja" aria-live="polite"></div>
-  <p class="nota">¿Tienes Kali o WSL? También puedes correr <code>nmap -sV --script vulners -oX resultado.xml TU-IP</code> y cargar el archivo en <a href="#importar">Importar resultados</a>.</p>
-  </details>
+  <h1>Escanear mi equipo o mi red</h1>
+  <p><b>Sin instalar nada ni ser administrador.</b> Para tu equipo o tu red interna, pega una línea en PowerShell una sola vez; al cerrar la ventana, se acaba y no deja archivos. Lo público (sitios, IP públicas) se hace en <a href="#nube">Escaneo en la nube</a>. Úsalo solo en lo tuyo o con autorización por escrito del dueño.</p>
+  <div id="pu-panel" class="caja">Cargando…</div>
 </section>
 <section class="band negro lleno" id="web" hidden>
 <a class="volver" href="#analizar">Volver a Analizar</a>
@@ -391,4 +363,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230u"></script><script src="motor.js?v=d1230u"></script><script src="app.js?v=d1230u"></script><script src="proyecto.js?v=d1230u"></script><script src="comandos.js?v=d1230u"></script><script src="panel.js?v=d1230u"></script><script src="matriz.js?v=d1230u"></script><script src="lluvia.js?v=d1230u"></script></body></html>
+<script src="marca.js?v=d1230v"></script><script src="motor.js?v=d1230v"></script><script src="app.js?v=d1230v"></script><script src="proyecto.js?v=d1230v"></script><script src="comandos.js?v=d1230v"></script><script src="panel.js?v=d1230v"></script><script src="matriz.js?v=d1230v"></script><script src="lluvia.js?v=d1230v"></script></body></html>
