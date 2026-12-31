@@ -76,7 +76,7 @@
 
   function construye(XLSX) {
     const p = pro(); if (!p) return null;
-    const fuente = orden(p.hallazgos);
+    const fuente = orden(p.hallazgos.filter(h => h.estado !== 'Falso positivo' && !esRevisar(h) && incluido(h)));
     const filas = fuente.map(mapFila);
     const wb = XLSX.utils.book_new();
 
@@ -203,7 +203,7 @@
   const E = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   window.matrizPreviewHtml = () => {
     const p = pro(); if (!p) return '<p>No hay proyecto.</p>';
-    const filas = (orden(p.hallazgos)).map(mapFila);
+    const filas = orden(p.hallazgos.filter(h => h.estado !== 'Falso positivo' && !esRevisar(h) && incluido(h))).map(mapFila);
     const sev = s => filas.filter(r => r[15] === s).length;
     const vista = [0, 4, 10, 15, 18, 13, 29, 30]; // ID, Activo, Vulnerabilidad, Severidad, Estado, CVE, SLA, Fecha límite
     const cab = vista.map(i => `<th>${E(COLS[i])}</th>`).join('');

@@ -79,8 +79,12 @@ $('ha-lista').addEventListener('toggle', e => {
   d.append(f);
 }, true);
 let vistaPlan = false;
-const activos = () => pro().hallazgos.filter(h => h.estado !== 'Falso positivo' && h.estado !== 'Por revisar');
 const esRevisar = h => h.estado === 'Por revisar' || /aviso[s]? lo mencionan/.test(h.titulo || '');
+const activos = () => pro().hallazgos.filter(h => h.estado !== 'Falso positivo' && !esRevisar(h));
+// Para el informe/matriz: además, solo los activos (equipos/sitios) que el usuario eligió incluir.
+const baseActivo = a => String(a || '').split(/:\s/)[0].split(':')[0].trim() || String(a || '').trim();
+const incluido = h => { const sel = pro().datos.incluir; return !sel || !sel.length || sel.includes(baseActivo(h.activo)); };
+const activosInforme = () => activos().filter(incluido);
 function pintaResumen() {
   const l = activos(); const rev = pro().hallazgos.filter(esRevisar);
   $('ha-resumen').innerHTML = (l.length ? barra(l) : '') + (rev.length ? `<p class="nota">${rev.length} hallazgo${rev.length === 1 ? '' : 's'} «por revisar» (no confirmados, no cuentan en el informe). <button type="button" class="sec" id="ha-quitarev">Quitar los «por revisar»</button></p>` : '');
@@ -89,7 +93,16 @@ function pintaResumen() {
 }
 function pintaForm() {
   const d = pro().datos;
-  $('f-in').innerHTML = CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(DE_AUTOR.includes(k) ? autorDe(d, k) : d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${['resumen', 'metodo', 'intro', 'objetivo', 'alcance'].includes(k) ? 'Ya viene con un texto base; si lo dejas vacío, se redacta solo con tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
+  const acts = [...new Set(activos().map(h => baseActivo(h.activo)).filter(Boolean))];
+  const sel = d.incluir && d.incluir.length ? d.incluir : acts;
+  const inc = acts.length > 1 ? `<fieldset class="incluir"><legend>¿Qué incluir en este informe?</legend><p class="nota">Marca solo los equipos o sitios que van en este informe. Así separas, por ejemplo, tu propio equipo del sitio del cliente.</p>${acts.map(a => `<label class="radio"><input type="checkbox" class="inc-act" value="${esc(a)}" ${sel.includes(a) ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}</fieldset>` : '';
+  $('f-in').innerHTML = inc + CAMPOS.map(([k, t, n]) => n === 1 ? `<label for="in-${k}">${t}<input id="in-${k}" name="${k}" value="${esc(DE_AUTOR.includes(k) ? autorDe(d, k) : d[k] || '')}"></label>` : `<label class="todo" for="in-${k}">${t}<textarea id="in-${k}" name="${k}" rows="${n}" placeholder="${['resumen', 'metodo', 'intro', 'objetivo', 'alcance'].includes(k) ? 'Ya viene con un texto base; si lo dejas vacío, se redacta solo con tus hallazgos' : ''}">${esc(d[k] || '')}</textarea></label>`).join('');
+  $('f-in').querySelectorAll('.inc-act').forEach(c => c.addEventListener('change', () => {
+    const marc = [...$('f-in').querySelectorAll('.inc-act:checked')].map(x => x.value);
+    pro().datos.incluir = marc.length === acts.length ? [] : marc;
+    salva();
+    pintaVista();
+  }));
 }
 function resumenAuto(l) {
   if (!l.length) return 'No hay hallazgos registrados.'; const c = s => l.filter(h => h.sev === s).length, top = orden(l).slice(0, 3).map(h => h.titulo);
@@ -107,13 +120,13 @@ const introAuto = () => 'Este documento presenta los resultados de la evaluació
 const alcanceAuto = (l, aut) => { const act = activosEval(l); return `La evaluación se limita a los activos ${aut ? 'autorizados por escrito por el cliente' : 'dentro del alcance acordado con el responsable'}. ${act.length ? `En este trabajo se evaluaron ${act.length} ${act.length === 1 ? 'activo' : 'activos'}: ${act.join('; ')}.` : 'Los activos concretos se detallan en la sección de activos evaluados.'} Queda fuera del alcance cualquier sistema no autorizado, así como las pruebas destructivas, de denegación de servicio o de ingeniería social, salvo que se acuerden expresamente por escrito.${aut ? '' : ' (Nota: no se registró documento de autorización; complétalo en el campo «Autorización».)'}`; };
 const INDICE = ['Introducción', 'Objetivo del informe', 'Alcance', 'Metodología', 'Activos evaluados', 'Resumen general de los resultados', 'Hallazgos', 'Detalle de los hallazgos', 'Recomendaciones generales', 'Conclusiones y próximos pasos', 'Límites'];
 const objetivoAuto = () => 'Evaluar la seguridad de los activos dentro del alcance autorizado, identificar vulnerabilidades técnicas, valorar su severidad con CVSS 3.1 y recomendar su remediación.';
-const activosEval = l => [...new Set(l.map(h => String(h.activo || '').trim()).filter(Boolean))];
+const activosEval = l => [...new Set(l.map(h => baseActivo(h.activo)).filter(Boolean))];
 function recoAuto(l) {
   const u = orden(l.filter(h => h.sev === 'Crítica' || h.sev === 'Alta')), r = [...new Set(u.map(h => h.reco).filter(Boolean))];
   return (r.length ? r : [...new Set(l.map(h => h.reco).filter(Boolean))]).slice(0, 8);
 }
 function cuerpoInforme() {
-  const p = pro(), d = p.datos, l = orden(activos()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
+  const p = pro(), d = p.datos, l = orden(activosInforme()), parr = s => String(s || '').split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(''), bloque = (t, s) => s ? `<h2>${t}</h2>${parr(s)}` : '';
   const act = activosEval(l), orig = [...new Set(l.map(h => h.origen))].sort();
   const recom = d.recomendaciones ? parr(d.recomendaciones) : (recoAuto(l).length ? `<ul>${recoAuto(l).map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '');
   return `<section class="portada"><p class="conf">CONFIDENCIAL</p><h1>Informe técnico de análisis de vulnerabilidades</h1><p class="sub">${esc(p.nombre)}</p><table class="caratula"><tbody>${[['Cliente o entidad', d.cliente], ['Preparado por', autorDe(d, 'autor')], ['Perfil', autorDe(d, 'perfil')], ['Contacto', autorDe(d, 'contacto')], ['Autorización', d.autorizacion], ['Fechas de la prueba', d.fechas], ['Fecha del informe', new Date().toLocaleDateString('es', { dateStyle: 'long' })], ['Clasificación', 'Confidencial — uso interno del cliente']].filter(x => x[1]).map(([a, b]) => `<tr><th scope="row">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table><p class="aviso-conf">Este documento contiene información sensible sobre la seguridad del cliente. Su distribución está restringida a las personas autorizadas.</p></section>
