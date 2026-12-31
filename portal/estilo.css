@@ -163,3 +163,11 @@ fieldset.nivel label{display:block;margin:4px 0;cursor:pointer}
 .chip-os:hover{filter:brightness(1.08);text-decoration:none}
 .barra-uso{height:10px;border-radius:6px;background:#1b2a1b;border:1px solid #2f4a2f;overflow:hidden;margin:.3rem 0}
 .barra-uso>span{display:block;height:100%;background:linear-gradient(90deg,#2ec27e,#8bd642);transition:width .4s}
+/* Cuentas falsas en redes */
+@media(min-width:901px){.acciones{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.re-form{max-width:860px;margin-top:16px}.re-form fieldset{border:1px solid var(--line);padding:8px 16px;margin:0}.re-form legend{font-size:14px;font-weight:600;padding:0 6px}
+.re-form .check{font-weight:400;font-size:15px}.re-form .check input{flex:none}.re-botones{margin-top:20px}
+#res-redes{scroll-margin-top:110px}.caja .re-res{border-left:8px solid #6b756b;text-shadow:none}.caja .re-alta{border-color:#c43d06}.caja .re-media{border-color:#b98500}.caja .re-baja{border-color:#2b8a5a}
+.caja .re-lista{list-style:none;padding:0}.re-lista li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #cfd4cf;align-items:start}.re-lista small{display:block;font-size:14px;color:#4a5157;overflow-wrap:anywhere}
+.re-f{font-size:13px;font-weight:600;text-align:center;border:1px solid currentColor;padding:1px 0}.re-f.fuerte{background:#c43d06;color:#fff;border-color:#c43d06}.re-f.media{background:#ffe3a3;color:#3d2c00;border-color:#b98500}.re-f.debil{color:#4a5157}
+.caja .re-pie{font-size:14px;color:#4a5157;margin:16px 0 0}

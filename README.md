@@ -46,6 +46,7 @@ Todo se procesa en tu navegador. Los hallazgos y los informes se guardan ahí y 
 | Código dinámico | Genera un flujo con Semgrep y ZAP para el repositorio de tu aplicación | GitHub solo permite probar el software de ese mismo repositorio |
 | Red local | Script de PowerShell legible, sin instalar nada; luego cargas el resultado | Una página web no puede entrar sola en una red interna |
 | Importar | Nmap, Nessus, OpenVAS, Burp, ZAP, Nuclei y SARIF | Exporta antes el archivo desde cada herramienta |
+| Cuentas falsas | Escribes lo que ves en un perfil de Facebook, Instagram, TikTok u otra red y ves su nivel de sospecha con las razones | No lee perfiles ni da un veredicto: es una orientación |
 | Informe | Documento editable en Word, HTML o PDF | Revísalo antes de entregarlo |
 
 Para las librerías, el navegador envía a [OSV](https://osv.dev) su nombre y versión.
@@ -69,7 +70,7 @@ En el portal, sección **Mi red local**, descarga el escáner para Windows y áb
 
 ```
 python3 tests/test_portal.py
-node --test tests/motor.test.js
+node --test tests/motor.test.js tests/redes.test.js
 python3 scripts/actualizar.py
 python3 -m http.server -d portal 8000
 ```
