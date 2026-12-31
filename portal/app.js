@@ -288,9 +288,11 @@ function cajitas(p, lista, analisis, fab) {
   $('c-crit').innerHTML = `<strong class="num">${p.criticas.length}</strong><span>CVE críticos en 7 días</span>${mini(p.criticas.slice(0, 4), f => `${enlaceCve(f.id)}<span>CVSS ${esc(f.cvss ?? '–')}</span>`)}`;
   $('c-lis').innerHTML = `<strong class="num">${lista.length.toLocaleString('es')}</strong><span>URL peligrosas</span>${mini(lista.slice(0, 3), f => `<span>${esc(desactiva(f.url).slice(0, 60))}</span>`)}`;
   $('c-san').innerHTML = `<div class="est ${p.sandbox ? 'si' : ''}">${p.sandbox ? 'Listo para analizar' : 'Falta una clave gratuita'}</div>${analisis.length ? mini(analisis.slice(0, 3), a => `<span>${esc(desactiva(a.url).slice(0, 50))}</span><span>${N[a.veredicto] || ''}</span>`) : '<p style="margin-top:12px">Todavía no hay análisis.</p>'}`;
-  const T = { local: ['ps-red', '192.168.1.0/24'], web: ['dominio', 'misitio.com'], equipo: ['host', 'misitio.com o 203.0.113.10'], red: ['rango', '203.0.113.0/28'] };
+  const T = { local: ['pu-obj', '192.168.1.0/24 o una IP'], web: ['dominio', 'misitio.com'], equipo: ['host', 'misitio.com o 203.0.113.10'], red: ['rango', '203.0.113.0/28'] };
   $('c-tipo').addEventListener('input', () => { $('c-obj').placeholder = T[$('c-tipo').value][1]; });
-  $('c-esc').addEventListener('submit', e => { e.preventDefault(); const t = $('c-tipo').value; $(T[t][0]).value = $('c-obj').value; location.hash = t; $(T[t][0]).dispatchEvent(new Event('input')); });
+  $('c-esc').addEventListener('submit', e => { e.preventDefault(); const t = $('c-tipo').value, v = $('c-obj').value.trim();
+    if (t === 'local') { if (window.panelInterno) window.panelInterno(v); else location.hash = 'local'; return; }
+    const el = $(T[t][0]); if (!el) { location.hash = t; return; } el.value = v; location.hash = t; el.dispatchEvent(new Event('input')); });
   $('c-url').addEventListener('submit', e => { e.preventDefault(); $('url').value = $('c-u').value; location.hash = 'probar-url'; $('f-url').requestSubmit(); });
   $('c-sb').addEventListener('click', () => { $('sb-url').value = $('c-u').value; location.hash = 'sandbox'; });
 }
@@ -434,8 +436,8 @@ function nube(explotadas) {
     if (r) guarda.pon('repo-motor', r);
     $('nu-token').value = ''; $('nu-con').open = false; $('res-nu').innerHTML = ''; estado(); });
   $('nu-olvidar').addEventListener('click', () => { guarda.pon('gh-token-motor', ''); estado(); });
-  const P = { auto: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com' };
-  $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value]; });
+  const P = { auto: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com', zap: 'https://misitio.com' };
+  $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value] || 'misitio.com'; });
   let ocupado = false;
   $('f-nu').addEventListener('submit', async e => {
     e.preventDefault(); if (ocupado) return;
@@ -445,7 +447,7 @@ function nube(explotadas) {
     if (!/^[A-Za-z0-9._:-]+(\/[0-9]{1,3})?$/.test(her === 'nuclei' ? obj.replace(/^https?:\/\//i, '') : obj)) return di('res-nu', 'Objetivo no válido', 'Escribe un dominio, una IP o un rango como 203.0.113.0/28, sin espacios.');
     if (/^(localhost|127\.|0\.|169\.254\.)/.test(obj.replace(/^https?:\/\//i, ''))) return di('res-nu', 'Ese objetivo no está permitido');
     if (!$('nu-aut').checked) return di('res-nu', 'Falta confirmar la autorización', 'Marca la casilla. Solo puedes escanear objetivos tuyos o con permiso por escrito.');
-    const t = guarda.lee('gh-token-motor'); if (!t) { $('nu-con').open = true; return di('res-nu', 'Falta conectar GitHub', 'Sigue los pasos de «Conexión con el motor», aquí abajo.'); }
+    const t = guarda.lee('gh-token-motor'); if (!t) { $('nu-con').open = true; di('res-nu', 'Falta conectar GitHub', 'El escaneo en la nube necesita conectar tu GitHub una vez en este navegador (abajo, en «Conexión con el motor»). En un equipo o dirección nuevos hay que volver a conectarlo.'); $('nu-con').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const cab = { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' };
     const id = 'esc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const envio = her === 'nuclei' ? obj : obj;
@@ -456,7 +458,7 @@ function nube(explotadas) {
       if (s === 403 || s === 404) throw new Aviso('El código no tiene permiso sobre el repositorio del motor, o el repositorio no existe. Revisa los pasos de «Conexión con el motor».');
       if (s >= 300) throw new Aviso('GitHub rechazó el escaneo. Inténtalo en unos minutos.');
       guardaPend({ id, objetivo: envio, herramienta: her, t: Date.now() });
-      di('res-nu', 'Escaneando en la nube…', (her === 'nuclei' ? 'Nuclei tarda varios minutos.' : 'Nmap tarda de 1 a 3 minutos.') + ' Puedes cerrar esta página: el escaneo sigue en la nube y lo ves en «Ver escaneos anteriores».');
+      di('res-nu', 'Escaneando en la nube…', ({ nuclei: 'Nuclei tarda varios minutos.', zap: 'ZAP recorre el sitio: tarda varios minutos.', auto: 'El escaneo automático tarda varios minutos.' }[her] || 'Nmap tarda de 1 a 3 minutos.') + ' Puedes cerrar esta página: el escaneo sigue en la nube y lo ves en «Ver escaneos anteriores».');
       for (let i = 0; i < 60; i++) {
         await espera(10000);
         const [c, r] = await pide(`${api()}/contents/resultados/${id}.json?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
