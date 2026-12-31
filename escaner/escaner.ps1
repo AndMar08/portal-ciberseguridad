@@ -118,8 +118,8 @@ if ($codigo -notmatch '^[a-f0-9]{32}$') {
 $modo = ''
 if (-not (Get-Service npcap -ErrorAction SilentlyContinue)) { $modo = '-sT --unprivileged ' }
 $perfiles = @{
-  equipo = '-sV -T4 -Pn --top-ports 1000 --open --script vulners --script-timeout 60s --host-timeout 15m'
-  red    = '-sV -T4 -F --open --script vulners --script-timeout 60s --host-timeout 5m'
+  equipo = '-sV -T4 -Pn --top-ports 1000 --open --script "vulners,nbstat,smb-os-discovery,smb-security-mode" --script-timeout 60s --host-timeout 15m'
+  red    = '-sV -T4 -F --open --script "vulners,nbstat,smb-os-discovery" --script-timeout 60s --host-timeout 5m'
   web    = '-sV -T4 -Pn --script "vulners,http-title,http-enum,http-git,http-methods,http-cookie-flags,http-config-backup,ssl-cert,ssl-enum-ciphers" --script-timeout 3m --host-timeout 15m'
 }
 $script:proceso = $null

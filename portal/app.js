@@ -164,7 +164,7 @@ function escaneoWeb() {
         <li>DKIM: ${comodin ? 'el dominio responde a cualquier selector (comodín); no se puede confirmar.' : selFound.length ? `detectado (selector ${esc(selFound.join(', '))}).` : 'no detectado con los selectores comunes.'}</li>
         <li>DMARC: ${dm ? `política p=${esc(dmPol || '?')}.` : 'falta.'}</li></ul>` : '<p>El dominio no parece usar correo (sin MX ni SPF).</p>'}
       <p class="nota">El certificado TLS no se puede leer desde el navegador; compruébalo en SSL Labs.</p>
-      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver cabeceras en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a></div></div>` };
+      <div class="acc"><a href="https://developer.mozilla.org/en-US/observatory/analyze?host=${encodeURIComponent(h)}" target="_blank" rel="noopener">Ver cabeceras en MDN</a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=${encodeURIComponent(h)}&hideResults=on" target="_blank" rel="noopener">Probar el certificado en SSL Labs</a><a href="https://crt.sh/?q=${encodeURIComponent('%.' + h)}" target="_blank" rel="noopener">Ver subdominios en los certificados (crt.sh)</a><a href="https://dnsdumpster.com/" target="_blank" rel="noopener">Mapa del dominio (DNSDumpster)</a></div></div>` };
   });
 }
 
@@ -318,7 +318,13 @@ function leeNmap(xml, kev) {
       guion.vulners?.querySelectorAll('elem[key=id]').forEach(e => { if (/^CVE-\d{4}-\d+$/.test(e.textContent)) cves.set(e.textContent, parseFloat(e.parentNode.querySelector('elem[key=cvss]')?.textContent) || 0); });
       return { n: +p.getAttribute('portid'), servicio: g('name'), programa: [g('product'), g('version')].filter(Boolean).join(' '), guion, cves };
     });
-    return { ip: a('address[addrtype=ipv4]', 'addr') || a('address', 'addr'), mac: a('address[addrtype=mac]', 'vendor'), nombre: a('hostname', 'name'), puertos };
+    const hs = {}; h.querySelectorAll('hostscript > script').forEach(x => { hs[x.getAttribute('id')] = x.getAttribute('output') || ''; });
+    const campo = (txt, re) => { const m = (txt || '').match(re); return m ? m[1].trim() : ''; };
+    const smb = hs['smb-os-discovery'] || '';
+    const so = campo(smb, /OS:\s*([^\n(]+)/i);
+    const dominio = campo(smb, /Domain name:\s*([^\n]+)/i) || campo(smb, /Workgroup:\s*([^\n]+)/i);
+    const nombreNet = campo(smb, /Computer name:\s*([^\n]+)/i) || campo(hs['nbstat'] || '', /NetBIOS name:\s*([^,\n]+)/i);
+    return { ip: a('address[addrtype=ipv4]', 'addr') || a('address', 'addr'), mac: a('address[addrtype=mac]', 'vendor'), nombre: a('hostname', 'name'), nombreNet, so, dominio, puertos };
   });
   const cves = new Map(); hosts.forEach(h => h.puertos.forEach(p => p.cves.forEach((v, c) => cves.set(c, v))));
   const r = d.querySelector('nmaprun');
@@ -342,7 +348,7 @@ function informeLocal(x) {
   const CVES = 40;
   return `<div><h3>${titulo}</h3><p>${x.hosts.length} ${x.hosts.length === 1 ? 'equipo respondió' : 'equipos respondieron'}, ${x.cves.length} posibles fallas. ${esc(momento(x.fecha))}.</p>
     ${x.activas.length ? `<p><span class="et r">Bajo ataque</span> ${x.activas.map(enlaceCve).join(', ')}</p>` : ''}
-    ${vivos.length ? `<table class="stack"><thead><tr><th scope="col">Equipo</th><th scope="col">Puertos y programas</th><th scope="col">Fallas</th></tr></thead><tbody>${vivos.map(h => `<tr><td data-l="Equipo"><div><b>${esc(h.ip)}</b>${h.nombre ? `<br>${esc(h.nombre)}` : ''}${h.mac ? `<br>${esc(h.mac)}` : ''}</div></td><td data-l="Puertos"><div>${h.puertos.map(p => `${p.n} ${esc(p.programa || p.servicio)}`).join('<br>')}</div></td><td data-l="Fallas"><div>${new Set(h.puertos.flatMap(p => [...p.cves.keys()])).size || 'Ninguna'}</div></td></tr>`).join('')}</tbody></table>` : ''}
+    ${vivos.length ? `<table class="stack"><thead><tr><th scope="col">Equipo</th><th scope="col">Puertos y programas</th><th scope="col">Fallas</th></tr></thead><tbody>${vivos.map(h => `<tr><td data-l="Equipo"><div><b>${esc(h.ip)}</b>${h.nombreNet ? `<br>${esc(h.nombreNet)}` : h.nombre ? `<br>${esc(h.nombre)}` : ''}${h.so ? `<br><span class="men">${esc(h.so)}</span>` : ''}${h.dominio ? `<br><span class="men">Dominio: ${esc(h.dominio)}</span>` : ''}${h.mac ? `<br><span class="men">${esc(h.mac)}</span>` : ''}</div></td><td data-l="Puertos"><div>${h.puertos.map(p => `${p.n} ${esc(p.programa || p.servicio)}`).join('<br>')}</div></td><td data-l="Fallas"><div>${new Set(h.puertos.flatMap(p => [...p.cves.keys()])).size || 'Ninguna'}</div></td></tr>`).join('')}</tbody></table><p class="nota">El nombre, el sistema y el dominio salen de lo que responde cada equipo (NetBIOS/SMB); si un dato no aparece es porque el equipo no lo entregó, no se inventa. Las «fallas» son <b>probables por la versión detectada</b>; se confirman revisando el equipo. Las marcadas «bajo ataque» están en el catálogo KEV de CISA.</p>` : ''}
     ${web.map(([d, t, s]) => `<div class="hall"><b>${esc(t)}</b> (${esc(d)})<details><summary>Ver detalle</summary><pre class="sal">${esc(s.slice(0, 4000))}</pre></details></div>`).join('')}
     ${riesgo.length ? `<h4>Servicios que conviene cerrar o proteger</h4><ul>${riesgo.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
     ${x.cves.length ? `<h4>Posibles fallas, las más graves primero</h4>${x.cves.slice(0, CVES).map(([c, v]) => `${enlaceCve(c)} (${v || 'sin nota'})`).join(', ')}${x.cves.length > CVES ? ` y ${x.cves.length - CVES} más` : ''}.<p style="margin:12px 0 0">Se deducen por la versión del programa: confírmalas antes de actuar.</p>` : ''}</div>`;
