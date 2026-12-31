@@ -382,7 +382,7 @@ function nube(explotadas) {
     $('nu-token').value = ''; $('nu-con').open = false; $('res-nu').innerHTML = ''; estado(); });
   $('nu-olvidar').addEventListener('click', () => { guarda.pon('gh-token-motor', ''); estado(); });
   const P = { auto: 'misitio.com', nmap: '203.0.113.10 o misitio.com', 'nmap-rapido': '203.0.113.10 o misitio.com', nuclei: 'https://misitio.com', zap: 'https://misitio.com' };
-  $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value] || 'misitio.com'; });
+  $('nu-her').addEventListener('input', () => { $('nu-obj').placeholder = P[$('nu-her').value] || 'misitio.com'; const av = $('nu-aviso-completo'); if (av) av.hidden = $('nu-her').value !== 'completo'; });
   let ocupado = false;
   $('f-nu').addEventListener('submit', async e => {
     e.preventDefault(); if (ocupado) return;
@@ -403,7 +403,7 @@ function nube(explotadas) {
       if (s === 403 || s === 404) throw new Aviso('El código no tiene permiso sobre el repositorio del motor, o el repositorio no existe. Revisa los pasos de «Conexión con el motor».');
       if (s >= 300) throw new Aviso('GitHub rechazó el escaneo. Inténtalo en unos minutos.');
       guardaPend({ id, objetivo: envio, herramienta: her, t: Date.now() });
-      di('res-nu', 'Escaneando en la nube…', ({ nuclei: 'Nuclei tarda varios minutos.', zap: 'ZAP recorre el sitio: tarda varios minutos.', auto: 'El escaneo automático tarda varios minutos.' }[her] || 'Nmap tarda de 1 a 3 minutos.') + ' Puedes cerrar esta página: el escaneo sigue en la nube y lo ves en «Ver escaneos anteriores».');
+      di('res-nu', 'Escaneando en la nube…', ({ nuclei: 'Nuclei tarda varios minutos.', zap: 'ZAP recorre el sitio: tarda varios minutos.', auto: 'El escaneo automático tarda varios minutos.', completo: 'El nivel Completo hace pruebas activas (scripts vuln de Nmap + ZAP activo): puede tardar 10–20 minutos.' }[her] || 'Nmap tarda de 1 a 3 minutos.') + ' Puedes cerrar esta página: el escaneo sigue en la nube y lo ves en «Ver escaneos anteriores».');
       for (let i = 0; i < 60; i++) {
         await espera(10000);
         const [c, r] = await pide(`${api()}/contents/resultados/${id}.json?t=${Date.now()}`, { headers: { ...cab, Accept: 'application/vnd.github.raw+json' } }).catch(() => [0, null]);
@@ -470,7 +470,7 @@ function muestraNube(r, kev) {
     if (r.formato === 'auto' || r.formato === 'zap' || (Array.isArray(r.hallazgos) && r.formato !== undefined && !String(r.formato).startsWith('nmap') && r.formato !== 'nuclei-jsonl')) {
       const hall = (r.hallazgos || []).map(h => Motor.hallazgo(h.titulo, h.sev, h.donde, h.fuente || 'Escaneo en la nube', { desc: h.desc, evidencia: h.evidencia, reco: h.reco, refs: h.refs }));
       marcaKev(hall, kev);
-      const nombre = r.formato === 'zap' ? 'ZAP (revisión pasiva)' : 'Escaneo automático desde la nube';
+      const nombre = r.formato === 'zap' ? 'ZAP (revisión pasiva)' : r.formato === 'completo' ? 'Nivel Completo (pruebas activas: Nmap vuln + ZAP activo)' : 'Escaneo automático desde la nube';
       if (!hall.length) return di('res-nu', 'Escaneo terminado sin hallazgos', `No se detectó nada que reportar en <code>${esc(r.objetivo)}</code>. Recuerda que desde la nube solo se revisa la web (80/443); para puertos internos usa Red local.`);
       return void pintaHall(hall, `${hall.length} ${hall.length === 1 ? 'hallazgo' : 'hallazgos'} en ${r.objetivo}`, `${nombre}. Revisa y agrega a tus hallazgos lo que confirmes.`);
     }
