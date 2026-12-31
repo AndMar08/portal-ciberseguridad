@@ -1,5 +1,25 @@
 [
 {
+"url": "http://190.144.114.132/",
+"fecha": "2026-12-31T02:28:34Z",
+"veredicto": "sin_deteccion",
+"urlscan": {
+"malicioso": false,
+"puntaje": 0,
+"titulo": "",
+"ip": "",
+"pais": "",
+"final": "http://190.144.114.132/",
+"informe": "https://urlscan.io/result/01a2c9ed-8098-7119-b30a-6fd4e3acae76/"
+},
+"virustotal": {
+"malicioso": 0,
+"sospechoso": 0,
+"motores": 93,
+"informe": "https://www.virustotal.com/gui/url/8cbe4326553cb519564d80882fbb749de54af036f713dca3b718a04df4f94df8"
+}
+},
+{
 "url": "https://portswigger.net/burp/pro",
 "fecha": "2026-12-31T01:22:49Z",
 "veredicto": "sin_deteccion",
