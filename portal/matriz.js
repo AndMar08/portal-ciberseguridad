@@ -130,6 +130,64 @@
     const wsI = XLSX.utils.aoa_to_sheet(inst); wsI['!cols'] = [{ wch: 34 }, { wch: 70 }]; wsI['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
     XLSX.utils.book_append_sheet(wb, wsI, 'Instructivo');
 
+    // Vista EGTF.20: vista presentable para el cliente (subconjunto de columnas, nivel en texto del formato)
+    const NIVEL = { 'Crítica': 'Crítico', 'Alta': 'Alto', 'Media': 'Medio', 'Baja': 'Bajo', 'Informativa': 'Informativo' };
+    const vistaCols = ['No.', 'Código CVE', 'Nivel de Riesgo', 'Nombre Activo / IP', 'Estado', 'Nombre de la Vulnerabilidad', 'Dueño del Activo', 'Responsable Remediación', 'Resumen', 'Remediación'];
+    const vistaFilas = filas.map(r => [r[0], r[13] || 'No aplica', NIVEL[r[15]] || r[15], r[4] || r[3] || '', r[18], r[10], r[27] || '', r[20] || '', r[11], r[12]]);
+    const vista = [['VISTA EGTF.20 — PRESENTACIÓN DE RESULTADOS'], ['Proyecto: ' + (p.nombre || '') + ' · ' + (MARCA.nombre || '')], ['Hoja de presentación; los datos se toman de la hoja Vulnerabilidades.'], [], vistaCols, ...vistaFilas];
+    const wsV = XLSX.utils.aoa_to_sheet(vista); wsV['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 9 } }]; wsV['!cols'] = vistaCols.map((h, i) => ({ wch: [5, 8, 9].includes(i) ? 40 : Math.max(12, h.length + 2) })); wsV['!freeze'] = { xSplit: 0, ySplit: 5 };
+    XLSX.utils.book_append_sheet(wb, wsV, 'Vista EGTF.20');
+
+    // Tabla Dinámica: cuadros cruzados (activo × nivel, estado × nivel)
+    const NIV = ['Crítica', 'Alta', 'Media', 'Baja', 'Informativa'];
+    const cruza = (idx, etq) => {
+      const claves = [...new Set(filas.map(r => r[idx] || '(sin dato)'))].sort();
+      const enc = [etq, ...NIV.map(s => NIVEL[s]), 'Total'];
+      const cuerpo = claves.map(k => { const sub = filas.filter(r => (r[idx] || '(sin dato)') === k); return [k, ...NIV.map(s => sub.filter(r => r[15] === s).length), sub.length]; });
+      const totalFila = ['Total general', ...NIV.map(s => filas.filter(r => r[15] === s).length), filas.length];
+      return [[etq + ' por nivel de riesgo'], enc, ...cuerpo, totalFila, []];
+    };
+    const dinamica = [['TABLAS DINÁMICAS DE SEGUIMIENTO'], ['Cuadros cruzados listos; en Excel puedes graficarlos o convertirlos en tabla dinámica.'], [],
+      ...cruza(4, 'Activo'), ...cruza(18, 'Estado'), ...cruza(2, 'Vector')];
+    const wsD = XLSX.utils.aoa_to_sheet(dinamica); wsD['!cols'] = [{ wch: 34 }, ...Array(6).fill({ wch: 12 })];
+    XLSX.utils.book_append_sheet(wb, wsD, 'Tabla Dinámica');
+
+    // Proyección: parámetros de SLA + fechas límite próximas y vencidas
+    const limites = filas.filter(r => r[18] === 'Abierta' && r[30]);
+    const porMes = cuenta(limites.map(r => [r[30].slice(0, 7)]), 0);
+    const en = dias => limites.filter(r => { const d = (new Date(r[30]) - hoy) / 864e5; return d >= 0 && d <= dias; }).length;
+    const proy = [['PROYECCIÓN DE REMEDIACIÓN (según SLA)'], ['Supuesto: SLA de referencia por nivel. Ajusta los días al acuerdo con cada cliente.'], [],
+      ['Nivel de Riesgo', 'SLA (días)'], ...Object.entries(SLA).map(([k, v]) => [k, v]), [],
+      ['Situación de las remediaciones abiertas', 'Cantidad'],
+      ['Vencidas (fecha límite ya pasó)', vencidas],
+      ['Vencen en los próximos 7 días', en(7)],
+      ['Vencen en los próximos 30 días', en(30)],
+      ['Abiertas con fecha límite', limites.length], [],
+      ['Fecha límite por mes (AAAA-MM)', 'Cantidad'], ...porMes];
+    const wsP = XLSX.utils.aoa_to_sheet(proy); wsP['!cols'] = [{ wch: 40 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, wsP, 'Proyección');
+
+    // Base Analítica: espejo plano de todas las columnas (para tablas dinámicas propias)
+    const base = [['BASE ANALÍTICA — ESPEJO PLANO DE LA HOJA VULNERABILIDADES'], ['Una fila por hallazgo, sin encabezados combinados; úsala como origen de tablas dinámicas.'], [], COLS, ...filas];
+    const wsB = XLSX.utils.aoa_to_sheet(base); wsB['!cols'] = COLS.map(h => ({ wch: Math.min(26, Math.max(10, h.length + 2)) })); wsB['!freeze'] = { xSplit: 0, ySplit: 4 };
+    XLSX.utils.book_append_sheet(wb, wsB, 'Base Analítica');
+
+    // Mapeo de Campos: trazabilidad entre la Vista EGTF.20 y el origen (hallazgos del portal)
+    const mapeo = [['MAPEO DE CAMPOS ENTRE LA VISTA EGTF.20 Y EL ORIGEN'], ['Trazabilidad campo a campo (origen: hallazgos del proyecto).'], [],
+      ['#', 'Campo del formato EGTF.20', 'Campo origen (hallazgo del portal)', 'Regla de transformación'],
+      [1, 'No.', 'ID', 'Número consecutivo asignado automáticamente.'],
+      [2, 'Código CVE', 'Referencias CVE del hallazgo', 'Traslado directo; si no hay CVE se escribe «No aplica».'],
+      [3, 'Nivel de Riesgo', 'Severidad', 'Crítica→Crítico, Alta→Alto, Media→Medio, Baja→Bajo, Informativa→Informativo.'],
+      [4, 'Nombre Activo / IP', 'Activo (donde se encontró)', 'Se usa el nombre del activo; si no hay, la IP detectada.'],
+      [5, 'Estado', 'Estado del hallazgo', 'Por confirmar/Confirmado→Abierta, Remediado→Remediada, Falso positivo→Aceptada.'],
+      [6, 'Nombre de la Vulnerabilidad', 'Título del hallazgo', 'Traslado directo.'],
+      [7, 'Dueño del Activo', 'Dueño del activo', 'Lo completa el analista (no lo entrega la herramienta).'],
+      [8, 'Responsable Remediación', 'Responsable de cierre', 'Lo completa el analista.'],
+      [9, 'Resumen', 'Detalle de la vulnerabilidad', 'Descripción técnica del hallazgo.'],
+      [10, 'Remediación', 'Recomendación', 'Acción recomendada por la herramienta o el analista.']];
+    const wsM = XLSX.utils.aoa_to_sheet(mapeo); wsM['!cols'] = [{ wch: 4 }, { wch: 28 }, { wch: 28 }, { wch: 60 }];
+    XLSX.utils.book_append_sheet(wb, wsM, 'Mapeo de Campos');
+
     // Procedimiento
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(PROCEDIMIENTO.map(t => [t])), 'Procedimiento');
     return wb;
@@ -152,7 +210,7 @@
     const cuerpo = filas.slice(0, 15).map(r => `<tr>${vista.map(i => `<td>${E(r[i])}</td>`).join('')}</tr>`).join('');
     return `<h1>Matriz de vulnerabilidades</h1><p><b>${E(p.nombre)}</b> · ${filas.length} registros</p>
       <table><tbody><tr><th>Total</th><td>${filas.length}</td><th>Críticas</th><td>${sev('Crítica')}</td><th>Altas</th><td>${sev('Alta')}</td><th>Medias</th><td>${sev('Media')}</td><th>Bajas</th><td>${sev('Baja')}</td></tr></tbody></table>
-      <p class="nota">Vista previa de 8 de las 30 columnas y de los primeros 15 registros. El Excel incluye todas las columnas y las hojas Tablero, Resumen, Datos, Instructivo y Procedimiento.</p>
+      <p class="nota">Vista previa de 8 de las 30 columnas y de los primeros 15 registros. El Excel incluye las 11 hojas del formato: Vulnerabilidades, Tablero, Resumen, Datos, Instructivo, Vista EGTF.20, Tabla Dinámica, Proyección, Base Analítica, Mapeo de Campos y Procedimiento.</p>
       <table><thead><tr>${cab}</tr></thead><tbody>${cuerpo || `<tr><td colspan="${vista.length}">Aún no hay hallazgos. Agrégalos desde el escaneo, la nube o el botón «+ Matriz» de las vulnerabilidades.</td></tr>`}</tbody></table>`;
   };
   window.descargaMatrizXlsx = async (aviso) => {
