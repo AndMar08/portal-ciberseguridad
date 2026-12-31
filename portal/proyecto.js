@@ -18,14 +18,29 @@ function salva() { const ok = guarda.pon('proyectos', JSON.stringify(P)); if (!o
 const orden = l => [...l].sort((a, b) => Motor.SEV.indexOf(a.sev) - Motor.SEV.indexOf(b.sev) || a.titulo.localeCompare(b.titulo));
 const llave = h => `${h.origen}|${h.titulo}|${h.activo}`;
 function agrega(l) {
-  const p = pro(), ya = new Set(p.hallazgos.map(llave)); let n = 0;
-  for (const h of l) if (!ya.has(llave(h))) { ya.add(llave(h)); p.hallazgos.push({ ...h, id: nuevoId(), estado: 'Por confirmar', fecha: new Date().toISOString() }); n++; }
-  const ok = salva(); pintaTodo(); return { n, ok };
+  const p = pro(), ya = new Set(p.hallazgos.map(llave)); let n = 0; const ids = [];
+  for (const h of l) if (!ya.has(llave(h))) { ya.add(llave(h)); const id = nuevoId(); p.hallazgos.push({ ...h, id, estado: 'Por confirmar', fecha: new Date().toISOString() }); ids.push(id); n++; }
+  const ok = salva(); pintaTodo(); return { n, ok, ids };
 }
-// Agrega al resultado de cualquier herramienta el botón que lo lleva a la lista
+// Agrega al resultado de cualquier herramienta los botones que lo llevan a la lista y al informe
 function ofrece(caja, l) {
-  if (!l?.length) return; const d = document.createElement('div'), b = document.createElement('button'); b.type = 'button'; b.textContent = l.length === 1 ? 'Agregar a mis hallazgos' : `Agregar ${l.length} a mis hallazgos`; d.append(b); $(caja).append(d);
-  b.addEventListener('click', () => { const { n, ok } = agrega(l); d.innerHTML = `<b>${ok ? n ? `${n} agregados a «${esc(pro().nombre)}».` : 'Ya estaban en la lista.' : 'No se pudieron guardar: el navegador está lleno.'}</b> <a href="#hallazgos">Ver hallazgos</a>`; });
+  if (!l?.length) return;
+  const d = document.createElement('div'); d.className = 'acc-hall';
+  const bAdd = document.createElement('button'); bAdd.type = 'button'; bAdd.className = 'sec'; bAdd.textContent = l.length === 1 ? 'Agregar a mis hallazgos' : `Agregar ${l.length} a mis hallazgos`;
+  const bInf = document.createElement('button'); bInf.type = 'button'; bInf.textContent = 'Generar informe';
+  d.append(bAdd, bInf); $(caja).append(d);
+  const hecho = (r, irInforme) => {
+    if (!r.ok) { d.innerHTML = '<b>No se pudieron guardar: el navegador está lleno. Pulsa «Guardar copia» para no perder el trabajo.</b>'; return; }
+    d.innerHTML = `<b>${r.n ? `${r.n} ${r.n === 1 ? 'hallazgo agregado' : 'hallazgos agregados'} a «${esc(pro().nombre)}»` : 'Ya estaban en la lista'}.</b> Están en tu lista, en la matriz y en el informe. `;
+    const vI = document.createElement('a'); vI.href = '#informe'; vI.textContent = 'Ver informe';
+    const vH = document.createElement('a'); vH.href = '#hallazgos'; vH.textContent = 'Ver hallazgos'; vH.className = 'sep';
+    const vM = document.createElement('a'); vM.href = '#matriz'; vM.textContent = 'Ver matriz'; vM.className = 'sep';
+    d.append(vI, vH, vM);
+    if (r.ids.length) { const bU = document.createElement('button'); bU.type = 'button'; bU.className = 'sec sep'; bU.textContent = `Deshacer (quitar ${r.ids.length})`; bU.addEventListener('click', () => { const p = pro(); p.hallazgos = p.hallazgos.filter(x => !r.ids.includes(x.id)); salva(); pintaTodo(); d.innerHTML = '<b>Se quitaron los hallazgos que acababas de agregar.</b>'; }); d.append(bU); }
+    if (irInforme) location.hash = 'informe';
+  };
+  bAdd.addEventListener('click', () => hecho(agrega(l), false));
+  bInf.addEventListener('click', () => hecho(agrega(l), true));
 }
 const barra = l => { const c = Motor.SEV.map(s => l.filter(h => h.sev === s).length); return `<div class="barra" role="img" aria-label="${Motor.SEV.map((s, i) => `${s}: ${c[i]}`).join(', ')}">${c.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div><div class="cuentas">${Motor.SEV.map((s, i) => `<span><i class="s${i}"></i>${s}: ${c[i]}</span>`).join('')}</div>`; };
 const refs = h => h.refs.map(r => /^https?:\/\//.test(r) ? `<a href="${esc(r)}" target="_blank" rel="noopener">${esc(r)}</a>` : /^CVE-/.test(r) ? enlaceCve(r) : /^CWE-\d+$/.test(r) ? `<a href="https://cwe.mitre.org/data/definitions/${r.slice(4)}.html" target="_blank" rel="noopener">${r}</a>` : esc(r)).join(', ');

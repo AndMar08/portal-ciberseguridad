@@ -136,3 +136,5 @@ main{text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .meta{color:#c9d2c9;font-size:.9rem;margin:2px 0}
 
 .men{color:#9fb0a0;font-size:.8rem}
+.acc-hall{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.acc-hall a.sep,.acc-hall button.sep{margin-left:4px}

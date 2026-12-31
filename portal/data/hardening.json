@@ -1,0 +1,63 @@
+{
+  "nota": "Controles de aseguramiento (hardening) basados en guías reconocidas (CIS Benchmarks, guías de los fabricantes y STIG). Descripciones propias; revisa la guía oficial del fabricante y el CIS Benchmark correspondiente para tu versión antes de aplicar en producción. Los comandos de corrección pueden interrumpir servicios: pruébalos primero en un entorno de prueba y ten a mano cómo revertirlos.",
+  "sistemas": [
+    {
+      "id": "windows",
+      "nombre": "Windows Server",
+      "fuente": "CIS Microsoft Windows Server Benchmark + Microsoft Security Baselines",
+      "controles": [
+        { "clave": "win-smb1", "titulo": "Desactivar SMBv1", "porque": "SMBv1 es antiguo e inseguro (lo usó WannaCry). No debería estar activo.", "revisar": "Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol", "corregir": "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol", "revertir": "Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol", "riesgo": "Equipos muy antiguos que solo hablan SMBv1 dejarían de conectarse." },
+        { "clave": "win-rdp-nla", "titulo": "Exigir NLA en Escritorio remoto", "porque": "La autenticación a nivel de red (NLA) obliga a identificarse antes de abrir la sesión RDP y frena ataques.", "revisar": "(Get-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp').UserAuthentication", "corregir": "Set-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp' -Name UserAuthentication -Value 1", "revertir": "Set-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp' -Name UserAuthentication -Value 0", "riesgo": "Clientes RDP muy viejos sin soporte de NLA no podrían conectarse." },
+        { "clave": "win-firewall", "titulo": "Firewall activado en los tres perfiles", "porque": "El firewall de Windows debe estar encendido en dominio, privado y público.", "revisar": "Get-NetFirewallProfile | Select-Object Name,Enabled", "corregir": "Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True", "revertir": "Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled False", "riesgo": "Reglas mal configuradas pueden bloquear servicios; revisa las reglas antes." },
+        { "clave": "win-llmnr", "titulo": "Desactivar LLMNR", "porque": "LLMNR permite ataques de suplantación en la red local (robo de credenciales).", "revisar": "(Get-ItemProperty 'HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient' -ErrorAction SilentlyContinue).EnableMulticast", "corregir": "New-Item 'HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient' -Force; Set-ItemProperty 'HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name EnableMulticast -Value 0", "revertir": "Set-ItemProperty 'HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name EnableMulticast -Value 1", "riesgo": "Resolución de nombres por multidifusión deja de funcionar; en redes con DNS normal no se nota." },
+        { "clave": "win-audit", "titulo": "Registrar inicios de sesión", "porque": "Auditar los inicios de sesión permite investigar incidentes.", "revisar": "auditpol /get /subcategory:Logon", "corregir": "auditpol /set /subcategory:Logon /success:enable /failure:enable", "revertir": "auditpol /set /subcategory:Logon /success:disable /failure:disable", "riesgo": "Genera más eventos en el registro de seguridad; vigila su tamaño." },
+        { "clave": "win-defender", "titulo": "Protección en tiempo real activa", "porque": "El antivirus de Windows debe estar encendido y actualizado.", "revisar": "Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled,AntivirusSignatureAge", "corregir": "Set-MpPreference -DisableRealtimeMonitoring $false", "revertir": "(no aplica: mantener activo)", "riesgo": "Ninguno; debe quedar siempre activo salvo que uses otro antivirus con su propia protección." }
+      ]
+    },
+    {
+      "id": "linux",
+      "nombre": "Linux (Ubuntu/Debian/RHEL)",
+      "fuente": "CIS Distribution Independent Linux Benchmark + guías del fabricante",
+      "controles": [
+        { "clave": "lin-ssh-root", "titulo": "Prohibir login de root por SSH", "porque": "Entrar directo como root por SSH facilita ataques de fuerza bruta.", "revisar": "sudo sshd -T | grep -i permitrootlogin", "corregir": "sudo sed -i 's/^#\\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config && sudo systemctl reload sshd", "revertir": "Edita /etc/ssh/sshd_config y pon 'PermitRootLogin yes', luego recarga sshd.", "riesgo": "Asegúrate de tener un usuario con sudo antes, o te quedas fuera del servidor." },
+        { "clave": "lin-ssh-pass", "titulo": "SSH solo con llave (sin contraseña)", "porque": "Las llaves son mucho más fuertes que las contraseñas contra fuerza bruta.", "revisar": "sudo sshd -T | grep -i passwordauthentication", "corregir": "sudo sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && sudo systemctl reload sshd", "revertir": "Pon 'PasswordAuthentication yes' y recarga sshd.", "riesgo": "Debes tener tu llave pública instalada antes, o pierdes el acceso." },
+        { "clave": "lin-firewall", "titulo": "Firewall activo", "porque": "Solo deben estar abiertos los puertos que uses.", "revisar": "sudo ufw status || sudo firewall-cmd --state", "corregir": "sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw enable", "revertir": "sudo ufw disable", "riesgo": "Abre primero el puerto de tu administración (SSH) o te desconectas." },
+        { "clave": "lin-updates", "titulo": "Actualizaciones de seguridad al día", "porque": "La mayoría de los ataques usan fallas ya corregidas.", "revisar": "apt list --upgradable 2>/dev/null | grep -i secur || sudo yum check-update --security", "corregir": "sudo apt-get update && sudo apt-get -y upgrade", "revertir": "(no aplica)", "riesgo": "Actualizar puede reiniciar servicios; hazlo en ventana de mantenimiento." },
+        { "clave": "lin-fail2ban", "titulo": "Bloqueo de intentos repetidos (fail2ban)", "porque": "Bloquea IP que fallan muchas veces el acceso.", "revisar": "systemctl is-active fail2ban", "corregir": "sudo apt-get install -y fail2ban && sudo systemctl enable --now fail2ban", "revertir": "sudo systemctl disable --now fail2ban", "riesgo": "Una mala regla puede bloquear tu propia IP; añade tu IP a la lista blanca." },
+        { "clave": "lin-umask", "titulo": "Permisos por defecto restrictivos (umask 027)", "porque": "Evita que archivos nuevos queden legibles para todos.", "revisar": "grep -R umask /etc/profile /etc/login.defs", "corregir": "echo 'umask 027' | sudo tee -a /etc/profile", "revertir": "Quita la línea 'umask 027' de /etc/profile.", "riesgo": "Algún servicio que dependa de permisos abiertos podría necesitar ajuste." }
+      ]
+    },
+    {
+      "id": "apache",
+      "nombre": "Apache HTTP Server",
+      "fuente": "CIS Apache HTTP Server Benchmark + documentación de Apache",
+      "controles": [
+        { "clave": "ap-tokens", "titulo": "Ocultar versión (ServerTokens Prod)", "porque": "No revelar la versión dificulta buscar exploits para ella.", "revisar": "apachectl -t -D DUMP_RUN_CFG 2>/dev/null; grep -ri servertokens /etc/apache2 /etc/httpd", "corregir": "Pon 'ServerTokens Prod' y 'ServerSignature Off' en la configuración y recarga Apache.", "revertir": "Vuelve a 'ServerTokens Full'.", "riesgo": "Ninguno." },
+        { "clave": "ap-trace", "titulo": "Desactivar método TRACE", "porque": "TRACE puede usarse en ataques de robo de sesión.", "revisar": "grep -ri traceenable /etc/apache2 /etc/httpd", "corregir": "Añade 'TraceEnable Off' y recarga Apache.", "revertir": "Pon 'TraceEnable On'.", "riesgo": "Ninguno en la mayoría de los sitios." },
+        { "clave": "ap-headers", "titulo": "Cabeceras de seguridad", "porque": "HSTS, X-Content-Type-Options y X-Frame-Options protegen al navegador del usuario.", "revisar": "curl -sI https://TU-SITIO | grep -iE 'strict-transport|x-content-type|x-frame'", "corregir": "Activa mod_headers y añade las cabeceras Strict-Transport-Security, X-Content-Type-Options nosniff y X-Frame-Options SAMEORIGIN.", "revertir": "Quita las líneas Header que agregaste.", "riesgo": "HSTS obliga a HTTPS; actívalo solo si el sitio ya funciona bien con HTTPS." },
+        { "clave": "ap-tls", "titulo": "Solo TLS 1.2 o superior", "porque": "SSL y TLS 1.0/1.1 son inseguros.", "revisar": "grep -ri sslprotocol /etc/apache2 /etc/httpd", "corregir": "Pon 'SSLProtocol -all +TLSv1.2 +TLSv1.3' y recarga.", "revertir": "Restaura el valor anterior de SSLProtocol.", "riesgo": "Clientes muy antiguos (navegadores viejos) podrían no conectar." }
+      ]
+    },
+    {
+      "id": "nginx",
+      "nombre": "Nginx",
+      "fuente": "CIS Nginx Benchmark + documentación de Nginx",
+      "controles": [
+        { "clave": "ng-tokens", "titulo": "Ocultar versión (server_tokens off)", "porque": "No mostrar la versión dificulta buscar exploits.", "revisar": "grep -ri server_tokens /etc/nginx", "corregir": "Añade 'server_tokens off;' en el bloque http y recarga nginx.", "revertir": "Pon 'server_tokens on;'.", "riesgo": "Ninguno." },
+        { "clave": "ng-tls", "titulo": "Solo TLS 1.2 o superior", "porque": "Protocolos antiguos son inseguros.", "revisar": "grep -ri ssl_protocols /etc/nginx", "corregir": "Pon 'ssl_protocols TLSv1.2 TLSv1.3;' y recarga.", "revertir": "Restaura el valor anterior.", "riesgo": "Clientes muy antiguos podrían no conectar." },
+        { "clave": "ng-headers", "titulo": "Cabeceras de seguridad", "porque": "HSTS y las demás protegen al navegador del usuario.", "revisar": "curl -sI https://TU-SITIO | grep -iE 'strict-transport|x-content-type|x-frame'", "corregir": "Agrega add_header para Strict-Transport-Security, X-Content-Type-Options nosniff y X-Frame-Options SAMEORIGIN.", "revertir": "Quita esas líneas add_header.", "riesgo": "HSTS obliga a HTTPS; actívalo solo si el sitio ya va por HTTPS." },
+        { "clave": "ng-methods", "titulo": "Limitar métodos HTTP", "porque": "Aceptar solo GET/POST/HEAD reduce la superficie de ataque.", "revisar": "grep -ri limit_except /etc/nginx", "corregir": "En el location, usa 'limit_except GET POST HEAD { deny all; }'.", "revertir": "Quita el bloque limit_except.", "riesgo": "Si tu app usa PUT/DELETE (APIs), ajústalo a los métodos que necesite." }
+      ]
+    },
+    {
+      "id": "iis",
+      "nombre": "IIS (Windows)",
+      "fuente": "CIS Microsoft IIS Benchmark + documentación de Microsoft",
+      "controles": [
+        { "clave": "iis-hdr", "titulo": "Quitar la cabecera X-Powered-By", "porque": "Revela tecnología y versión al atacante.", "revisar": "Get-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter 'system.webServer/httpProtocol/customHeaders' -name Collection", "corregir": "Remove-WebConfigurationProperty -pspath 'MACHINE/WEBROOT/APPHOST' -filter 'system.webServer/httpProtocol/customHeaders' -name '.' -AtElement @{name='X-Powered-By'}", "revertir": "Vuelve a agregar la cabecera si algún sistema la requiere.", "riesgo": "Ninguno en la mayoría de los casos." },
+        { "clave": "iis-tls", "titulo": "Desactivar TLS 1.0/1.1 y SSL", "porque": "Protocolos antiguos son inseguros.", "revisar": "Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server' -ErrorAction SilentlyContinue", "corregir": "Crea las claves de registro de SCHANNEL con Enabled=0 para SSL 2.0/3.0 y TLS 1.0/1.1 (Server) y reinicia.", "revertir": "Pon Enabled=1 o borra las claves que creaste.", "riesgo": "Requiere reinicio; clientes antiguos podrían dejar de conectar." },
+        { "clave": "iis-dir", "titulo": "Desactivar listado de directorios", "porque": "Evita que se vean los archivos del sitio.", "revisar": "Get-WebConfigurationProperty -filter 'system.webServer/directoryBrowse' -name enabled -pspath 'MACHINE/WEBROOT/APPHOST'", "corregir": "Set-WebConfigurationProperty -filter 'system.webServer/directoryBrowse' -name enabled -value false -pspath 'MACHINE/WEBROOT/APPHOST'", "revertir": "Pon el valor en true.", "riesgo": "Ninguno; casi nunca se quiere el listado activo." }
+      ]
+    }
+  ]
+}
