@@ -1,0 +1,7 @@
+{
+  // Publica SOLO la carpeta ./portal como sitio estático en Cloudflare Workers.
+  // No afecta el sitio actual de GitHub Pages (eso lo maneja .github/workflows/publicar.yml).
+  "name": "portal-ciberseguridad",
+  "compatibility_date": "2025-01-01",
+  "assets": { "directory": "./portal" }
+}
