@@ -1,6 +1,28 @@
 [
 {
 "marca": "Ubuntu",
+"titulo": "USN-9944-1: Linux kernel (Raspberry Pi) vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9944-1",
+"fecha": "2026-12-31",
+"resumen": "Duoming Zhou discovered that the Chelsio T4/T5/T6 Ethernet driver in the Linux kernel did not properly handle device removal, leading to a use- after-free vulnerability. A privileged local attacker could use this to caus",
+"nivel": "",
+"cves": [
+"CVE-2022-50539",
+"CVE-2023-4133",
+"CVE-2023-53544",
+"CVE-2024-42155",
+"CVE-2024-47745",
+"CVE-2024-49939",
+"CVE-2024-50271",
+"CVE-2024-53224",
+"CVE-2025-38734",
+"CVE-2025-39859",
+"CVE-2025-40074",
+"CVE-2025-40075"
+]
+},
+{
+"marca": "Ubuntu",
 "titulo": "USN-9943-1: libbluray vulnerability",
 "enlace": "https://ubuntu.com/security/notices/USN-9943-1",
 "fecha": "2026-12-31",
@@ -30,6 +52,127 @@
 "cves": [
 "CVE-2026-85231",
 "CVE-2026-85977"
+]
+},
+{
+"marca": "Ubuntu",
+"titulo": "USN-9940-2: Linux kernel (Raspberry Pi) vulnerabilities",
+"enlace": "https://ubuntu.com/security/notices/USN-9940-2",
+"fecha": "2026-12-31",
+"resumen": "Several security issues were discovered in the Linux kernel. An attacker could possibly use these to compromise the system. This update corrects flaws in the following subsystems: - ARM64 architecture; - Ublk userspace b",
+"nivel": "",
+"cves": [
+"CVE-2026-100015",
+"CVE-2026-100016",
+"CVE-2026-100017",
+"CVE-2026-100018",
+"CVE-2026-100019",
+"CVE-2026-100020",
+"CVE-2026-100021",
+"CVE-2026-100022",
+"CVE-2026-100023",
+"CVE-2026-100024",
+"CVE-2026-100025",
+"CVE-2026-100026"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123232: varios paquetes",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123232",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123231: ansible-automation-platform-installer",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123231",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123230: ansible-automation-platform-installer",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123230",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123229: ansible-automation-platform-installer",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123229",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123225: registry.redhat.io/ansible-automation-platform-27/hub-rhel9-operator@sha256:1070b0f01f013b5f16f39e717d26364d9eed6faa954e3f956f4d4e505f789256_arm64",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123225",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123224: registry.redhat.io/ansible-automation-platform-26/hub-rhel9-operator@sha256:18345c1730cc218c7d3f39088bdcbe0964e1145161ec804cb0003c307b590061_arm64",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123224",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123223: registry.redhat.io/ansible-automation-platform-25/hub-rhel9-operator@sha256:60de8f857dc4fbe9a689247185823be4b18206efe104a5bdf773a9bbdbf1ecba_arm64",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123223",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "Red Hat",
+"titulo": "RHSA-2026:123222: registry.redhat.io/ansible-automation-platform-24/hub-rhel9-operator@sha256:6e657ef6f77bd010f5ea7a53e8629e5e55d28c0ff0bf441ded3648bc69db3458_amd64",
+"enlace": "https://access.redhat.com/errata/RHSA-2026:123222",
+"fecha": "2026-12-31",
+"resumen": "",
+"nivel": "Alta",
+"cves": [
+"CVE-2026-146619"
+]
+},
+{
+"marca": "CISA (varios)",
+"titulo": "CISA Adds One Known Exploited Vulnerability to Catalog",
+"enlace": "https://www.cisa.gov/news-events/alerts/2026/12/31/cisa-adds-one-known-exploited-vulnerability-catalog",
+"fecha": "2026-12-31",
+"resumen": "CISA has added one new vulnerability to its Known Exploited Vulnerabilities (KEV) Catalog , based on evidence of active exploitation. CVE-2026-160777 Halo Service Solutions HaloPSA Authentication Bypass Using an Alternat",
+"nivel": "",
+"cves": [
+"CVE-2026-160777"
 ]
 },
 {
@@ -441,7 +584,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:9df3514cebd4733d62a84e2991df5eaa727681bf65539b3c08aec4e6252e1d3b_arm64",
+"titulo": "RHSA-2026:122897: registry.redhat.io/workload-availability/storage-based-remediation-agent-rhel9@sha256:b3a7533e66a91d816f3122ad0231a6ee13a3864e5e49e56005270fb9d56ff0e5_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122897",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -452,7 +595,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122896: registry.redhat.io/workload-availability/self-node-remediation-rhel9-operator@sha256:7f4fb5e66913d732488f030ef9d4b0f3362b003a57081fb33a68b7cbd2d318b8_s390x",
+"titulo": "RHSA-2026:122896: registry.redhat.io/workload-availability/self-node-remediation-rhel9-operator@sha256:80e863b957430cdf56bf5cee97a656315530b1957c61bd2987b31d616d1dd205_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122896",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -474,7 +617,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122894: registry.redhat.io/workload-availability/machine-deletion-remediation-rhel9-operator@sha256:7277f5825a86a499021cf67bf42980ee8ac0aa05fb176616f941d04292781c07_s390x",
+"titulo": "RHSA-2026:122894: registry.redhat.io/workload-availability/machine-deletion-remediation-rhel9-operator@sha256:0d14ac79f80743d02aa87014d05e1cc857e067ec3d8ca6afee0124ec1d89bc76_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122894",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -551,7 +694,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/odf-cli-rhel9@sha256:94d378ead70f8980c17759c8584824536d5d83ca4b886f951f55b9f200ece7c4_s390x",
+"titulo": "RHSA-2026:122863: registry.redhat.io/odf4/odf-cli-rhel9@sha256:60b9d366536c288a5bcf67c33d34d7dcbe26db7526651e9e3b14aff282851ad2_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122863",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -562,7 +705,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/cephcsi-rhel9@sha256:8b3db08fe6b0ebfffe676362addce94d277fbc3643381a755212b29699f7a147_amd64",
+"titulo": "RHSA-2026:122859: registry.redhat.io/odf4/odf-cli-rhel9@sha256:a6b9cb8402f7b5a71b3274276c0c9e4bfe982b03ad79028d9a8985e029317d86_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122859",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -573,7 +716,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/odf-cli-rhel9@sha256:c7165f6e551aabcf17f91292c5257364fa1bfd02a5c44fb9dc774d2b72186f2f_amd64",
+"titulo": "RHSA-2026:122858: registry.redhat.io/odf4/cephcsi-rhel9@sha256:a060b3bc939944e7bfbe3be18cff6466188b4f6b98c7190e8a065e0a8af92f36_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122858",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -584,7 +727,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/cephcsi-rhel9@sha256:5611bdc5fa63abafb4358df28ed7e04f158b4eb768ec10c82cfccd7cc1ea6a15_arm64",
+"titulo": "RHSA-2026:122857: registry.redhat.io/odf4/odf-cli-rhel9@sha256:f7d6b9c61c5b287d3a68ed5eff2fc6e4d974b88b0bd968c7b10b5247d23f9cf0_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122857",
 "fecha": "2026-12-24",
 "resumen": "",
@@ -617,7 +760,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/odf-cli-rhel9@sha256:d0adfa2fa7ca3c2c6f1eb1831ead44409af53d7132336a3d43e40844ddb84a68_arm64",
+"titulo": "RHSA-2026:122814: registry.redhat.io/odf5/cephcsi-rhel9@sha256:a8e7cac942a7a3ad8d9078025892bbbd8175cfce78e76916e9dd40c72e79771e_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:122814",
 "fecha": "2026-12-24",
 "resumen": "",

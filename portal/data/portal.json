@@ -1,24 +1,24 @@
 {
-"actualizado": "2026-12-31T14:26:51Z",
+"actualizado": "2026-12-31T23:31:06Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,38 +30,48 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2026-12-31T14:26:51Z"
+"ultima": "2026-12-31T23:31:06Z"
 }
 },
 "explotadas": [
+{
+"id": "CVE-2026-160777",
+"marca": "Halo Service Solutions",
+"producto": "HaloPSA",
+"nombre": "Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+"alta": "2026-12-31",
+"limite": "2027-01-03",
+"ransomware": false,
+"resumen": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets."
+},
 {
 "id": "CVE-2026-94182",
 "marca": "PaperCut",
@@ -18987,10 +18997,34 @@
 "resumen": "MONAI Label 0.1.0 before 0.8.9 contains an insecure default initialization vulnerability that allows unauthenticated attackers to access the server because start_server binds to all interfaces while MONAI_LABEL_AUTH_ENABLE defaults to false. Attackers with network access can read and modify studies, images and labels through datastore endpoints and invoke administrative API operations."
 },
 {
+"id": "CVE-2026-163630",
+"publicada": "2026-12-31",
+"cvss": 9.3,
+"resumen": "imagemagick-webui before 1.1.10 contains an authentication bypass vulnerability that allows unauthenticated attackers to forge login tokens using a default, publicly published jwt_secret value. Attackers can sign HS256 tokens for any user id to impersonate that user and read, modify, or delete their images, even with REQUIRE_LOGIN enabled."
+},
+{
+"id": "CVE-2026-162960",
+"publicada": "2026-12-31",
+"cvss": 9.3,
+"resumen": "A security vulnerability has been detected in Linksys RE6700 1.2.07.001. Affected is the function systemCommand/pingstart in the library mod_form.so. The manipulation of the argument command/ping_times/ping_size leads to os command injection. Remote exploitation of the attack is possible. The exploit has been disclosed publicly and may be used."
+},
+{
 "id": "CVE-2026-162750",
 "publicada": "2026-12-31",
 "cvss": 8.6,
 "resumen": "A security flaw has been discovered in InHand Networks IR302 up to 3.5.119. Affected by this issue is some unknown functionality of the file tcpdump.cgi. Performing a manipulation of the argument iface results in os command injection. The attack is possible to be carried out remotely. The exploit has been released to the public and may be used for attacks. Upgrading to version 3.5.120 can resolve "
+},
+{
+"id": "CVE-2026-162950",
+"publicada": "2026-12-31",
+"cvss": 8.6,
+"resumen": "A weakness has been identified in Tenda AC15 15.03.05.19. Affected by this vulnerability is the function fromSetWirelessRepeat of the file /goform/WifiExtraSet. This manipulation of the argument wpapsk_crypto causes buffer overflow. Remote exploitation of the attack is possible. The exploit has been made available to the public and could be used for attacks."
+},
+{
+"id": "CVE-2026-162952",
+"publicada": "2026-12-31",
+"cvss": 8.5,
+"resumen": "A vulnerability was detected in D-Link DIR-868L 2.03b01/2.05WWB02. This affects the function SetSysEmailSettings of the file /etc/events/SENDMAIL.php of the component HNAP1. Performing a manipulation of the argument SMTPServerAddress results in os command injection. The attack is possible to be carried out remotely. The exploit is now public and may be used."
 },
 {
 "id": "CVE-2026-161581",
@@ -19027,12 +19061,6 @@
 "publicada": "2026-12-30",
 "cvss": 9.3,
 "resumen": "Youtube-dl-REST through commit 77078080f2f8cfdcc046f172b6c5e40329b6d773 contains an OS command injection vulnerability in the POST /y2b/subtitle handler because locale validation is commented out. Unauthenticated remote attackers can submit a locale value with a single quote and shell metacharacters, interpolated into a yt-dlp command run via execSync, to execute commands as the service user."
-},
-{
-"id": "CVE-2026-71999",
-"publicada": "2026-12-30",
-"cvss": 9.3,
-"resumen": "Robustel M1200 firmware before 5.3.7 contains an OS command injection vulnerability in the /weblogin endpoint that allows unauthenticated remote attackers to execute arbitrary commands as root. When username validation or authentication fails, weblogin.lua concatenates the original, unvalidated username parameter into a double-quoted argument of a /usr/bin/black_box command run through os.execute,"
 },
 {
 "id": "CVE-2026-162178",
@@ -19095,12 +19123,6 @@
 "vee": "26.0.8"
 }
 ]
-},
-{
-"id": "CVE-2026-160777",
-"publicada": "2026-12-28",
-"cvss": 9.3,
-"resumen": "HaloPSA prior to 2.250.115, and beta builds prior to 2.264.9, contains an authentication bypass vulnerability in the /api/Tickets endpoint, where setting the Slack import flags _isimport and _importtype to slack causes an anonymous request to be treated as a trusted import. Unauthenticated attackers can submit nested extra_actions, including asset records with caller-defined custom fields whose sq"
 },
 {
 "id": "CVE-2026-161288",
@@ -19421,22 +19443,27 @@
 "CVE-2026-107101": {
 "publicada": "2026-12-14",
 "cvss": 9.2
+},
+"CVE-2026-160777": {
+"publicada": "2026-12-28",
+"cvss": 9.3
 }
 },
 "epss": {
-"CVE-2026-94182": 0.0076,
-"CVE-2026-160619": 0.0148,
-"CVE-2026-160618": 0.0061,
-"CVE-2026-160616": 0.0054,
-"CVE-2026-149566": 0.0126,
-"CVE-2026-13403": 0.0068,
-"CVE-2026-107105": 0.008,
-"CVE-2026-107101": 0.0081,
+"CVE-2026-160777": 0.0145,
+"CVE-2026-94182": 0.0169,
+"CVE-2026-160619": 0.0389,
+"CVE-2026-160618": 0.0102,
+"CVE-2026-160616": 0.0098,
+"CVE-2026-149566": 0.0221,
+"CVE-2026-13403": 0.0167,
+"CVE-2026-107105": 0.014,
+"CVE-2026-107101": 0.0135,
 "CVE-2026-52728": 0.0211,
 "CVE-2026-161211": 0.0626,
 "CVE-2020-15175": 0.6975,
 "CVE-2026-155261": 0.016,
-"CVE-2026-152654": 0.027,
+"CVE-2026-152654": 0.0739,
 "CVE-2026-139968": 0.0936,
 "CVE-2026-156442": 0.0217,
 "CVE-2026-156441": 0.0303,
@@ -19574,15 +19601,30 @@
 "CVE-2026-88779": 0.1141,
 "CVE-2026-102490": 0.123,
 "CVE-2026-102489": 0.557,
+"CVE-2026-162910": 0.0067,
+"CVE-2026-162819": 0.0055,
+"CVE-2026-162826": 0.0106,
+"CVE-2022-51038": 0.0083,
+"CVE-2026-162879": 0.0082,
+"CVE-2026-162891": 0.0094,
+"CVE-2026-162896": 0.0067,
+"CVE-2026-162911": 0.012,
+"CVE-2026-162635": 0.0092,
+"CVE-2026-162739": 0.0366,
+"CVE-2026-162740": 0.0374,
 "CVE-2026-161581": 0.0096,
 "CVE-2026-161538": 0.0086,
-"CVE-2026-162122": 0.0282,
-"CVE-2026-157741": 0.0017,
-"CVE-2026-157840": 0.0088,
+"CVE-2026-162122": 0.0285,
+"CVE-2026-162566": 0.0081,
+"CVE-2026-162574": 0.0061,
+"CVE-2026-162577": 0.0308,
+"CVE-2026-162178": 0.0059,
+"CVE-2026-162192": 0.0112,
+"CVE-2026-157741": 0.0102,
+"CVE-2026-157840": 0.0215,
 "CVE-2026-162065": 0.0106,
 "CVE-2026-161531": 0.0089,
-"CVE-2026-160777": 0.0145,
-"CVE-2026-161288": 0.0048,
-"CVE-2026-161290": 0.0038
+"CVE-2026-161288": 0.0054,
+"CVE-2026-161290": 0.0046
 }
 }
