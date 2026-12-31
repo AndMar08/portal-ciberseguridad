@@ -48,6 +48,28 @@
       "gris",
       "blanca"
      ]
+    },
+    {
+     "t": "Subdominios rápido (Subfinder)",
+     "c": "subfinder -d OBJETIVO -silent",
+     "para": "Encuentra subdominios usando muchas fuentes públicas, muy rápido.",
+     "leer": "Cada subdominio es otra puerta que revisar. Pásalos a las siguientes fases.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Datos de registro (WHOIS)",
+     "c": "whois OBJETIVO",
+     "para": "Quién registró el dominio, fechas y servidores de nombres.",
+     "leer": "Sirve para OSINT y para confirmar que el dominio entra en tu alcance.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
     }
    ]
   },
@@ -130,6 +152,28 @@
      "c": "nmap --script http-methods -p 443 OBJETIVO",
      "para": "Métodos que permite el servidor web.",
      "leer": "PUT, DELETE o TRACE habilitados pueden ser un problema.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Escaneo rápido (100 puertos)",
+     "c": "nmap -F OBJETIVO",
+     "para": "Primera foto veloz de los puertos más comunes.",
+     "leer": "Bueno para empezar. Luego amplía con «Todos los puertos».",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Puertos UDP comunes",
+     "c": "nmap -sU --top-ports 50 OBJETIVO",
+     "para": "Revisa servicios UDP (DNS, SNMP, NTP…), que el escaneo normal no ve.",
+     "leer": "Tarda más. «open|filtered» es normal en UDP; confirma los interesantes.",
      "cajas": [
       "negra",
       "gris",
@@ -243,7 +287,46 @@
    ]
   },
   {
-   "fase": "5. Pruebas HTTP y APIs (curl)",
+   "fase": "5. Escaneo de vulnerabilidades web",
+   "idea": "Comprobaciones conocidas, no destructivas, contra el sitio.",
+   "comandos": [
+    {
+     "t": "Plantillas de fallas (Nuclei)",
+     "c": "nuclei -u https://OBJETIVO -severity low,medium,high,critical -etags intrusive,dos",
+     "para": "Lanza miles de comprobaciones conocidas y seguras contra el sitio.",
+     "leer": "Cada resultado trae su gravedad y referencia. Confírmalo antes de reportarlo.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Escáner web clásico (Nikto)",
+     "c": "nikto -h https://OBJETIVO",
+     "para": "Busca archivos, configuraciones y fallas web conocidas.",
+     "leer": "Da muchos avisos; prioriza los de severidad alta y descarta falsos positivos.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "WordPress (WPScan)",
+     "c": "wpscan --url https://OBJETIVO --enumerate vp,u",
+     "para": "Si el sitio usa WordPress: plugins, temas y usuarios.",
+     "leer": "Marca plugins vulnerables. Con --api-token da más detalle de cada CVE.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    }
+   ]
+  },
+  {
+   "fase": "6. Pruebas HTTP y APIs (curl)",
    "idea": "Hablar directo con el servidor para ver cómo responde.",
    "comandos": [
     {
@@ -301,7 +384,7 @@
    ]
   },
   {
-   "fase": "6. Autenticación",
+   "fase": "7. Autenticación",
    "idea": "Cómo se comporta el login y si resiste abusos. Solo con autorización.",
    "comandos": [
     {
@@ -340,7 +423,23 @@
    ]
   },
   {
-   "fase": "7. Cabeceras y bypass",
+   "fase": "8. Inyección (con autorización)",
+   "idea": "Pruebas que pueden tocar datos: solo con permiso por escrito.",
+   "comandos": [
+    {
+     "t": "Inyección SQL (sqlmap)",
+     "c": "sqlmap -u \"https://OBJETIVO/pagina?id=1\" --batch --level 2 --risk 1",
+     "para": "Prueba si un parámetro es vulnerable a inyección SQL.",
+     "leer": "Úsalo solo con permiso: puede modificar datos. Empieza con level/risk bajos.",
+     "cajas": [
+      "gris",
+      "blanca"
+     ]
+    }
+   ]
+  },
+  {
+   "fase": "9. Cabeceras y bypass",
    "idea": "Trucos con cabeceras para saltarse restricciones.",
    "comandos": [
     {
@@ -390,7 +489,7 @@
    ]
   },
   {
-   "fase": "8. Métodos HTTP",
+   "fase": "10. Métodos HTTP",
    "idea": "Qué verbos acepta el servidor además de GET.",
    "comandos": [
     {
@@ -429,7 +528,7 @@
    ]
   },
   {
-   "fase": "9. Archivos sensibles",
+   "fase": "11. Archivos sensibles",
    "idea": "Archivos que nunca deberían estar publicados.",
    "comandos": [
     {
@@ -479,7 +578,45 @@
    ]
   },
   {
-   "fase": "10. JWT y evidencias",
+   "fase": "12. Servicios de red (SMB, SNMP)",
+   "idea": "Para equipos en red, sobre todo internos o autorizados.",
+   "comandos": [
+    {
+     "t": "Enumerar SMB/Windows (enum4linux-ng)",
+     "c": "enum4linux-ng -A OBJETIVO",
+     "para": "Comparticiones, usuarios y políticas por SMB en equipos Windows.",
+     "leer": "Necesita los puertos 139/445. Útil en redes de dominio.",
+     "cajas": [
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Listar comparticiones SMB",
+     "c": "smbclient -L //OBJETIVO/ -N",
+     "para": "Mira si hay carpetas compartidas accesibles sin contraseña.",
+     "leer": "Una compartición abierta puede exponer archivos: es un hallazgo.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    },
+    {
+     "t": "Consultar SNMP (comunidad public)",
+     "c": "snmpwalk -v2c -c public OBJETIVO",
+     "para": "Si SNMP está abierto con la comunidad «public», revela mucha información.",
+     "leer": "Si responde, es un hallazgo de configuración: cámbiala o ciérrala.",
+     "cajas": [
+      "negra",
+      "gris",
+      "blanca"
+     ]
+    }
+   ]
+  },
+  {
+   "fase": "13. JWT y evidencias",
    "idea": "Revisar tokens y guardar pruebas de todo lo encontrado.",
    "comandos": [
     {
@@ -523,6 +660,39 @@
      "cajas": [
       "negra",
       "gris",
+      "blanca"
+     ]
+    }
+   ]
+  },
+  {
+   "fase": "14. Caja blanca: código, secretos y dependencias",
+   "idea": "Con acceso al código fuente del proyecto autorizado.",
+   "comandos": [
+    {
+     "t": "Fallas en el código (Semgrep)",
+     "c": "semgrep --config auto .",
+     "para": "Revisa el código fuente en busca de patrones inseguros.",
+     "leer": "Cada hallazgo trae su regla y severidad. Revisa los de severidad alta.",
+     "cajas": [
+      "blanca"
+     ]
+    },
+    {
+     "t": "Secretos filtrados (Gitleaks)",
+     "c": "gitleaks detect --source . -v",
+     "para": "Busca contraseñas y claves escritas en el código y en el historial.",
+     "leer": "Un secreto encontrado hay que rotarlo, no solo borrarlo.",
+     "cajas": [
+      "blanca"
+     ]
+    },
+    {
+     "t": "Dependencias vulnerables (Trivy)",
+     "c": "trivy fs .",
+     "para": "Revisa librerías y contenedores con CVE conocidas.",
+     "leer": "Prioriza las de severidad alta o crítica con versión corregida.",
+     "cajas": [
       "blanca"
      ]
     }
