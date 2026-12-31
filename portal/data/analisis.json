@@ -1,5 +1,17 @@
 [
 {
+"url": "https://portswigger.net/burp/pro",
+"fecha": "2026-12-31T01:22:49Z",
+"veredicto": "sin_deteccion",
+"urlscan": null,
+"virustotal": {
+"malicioso": 0,
+"sospechoso": 0,
+"motores": 93,
+"informe": "https://www.virustotal.com/gui/url/a9cac46494b93cee9aea8305447527f27abfd5a6aac054b09e5c01ff385a889d"
+}
+},
+{
 "url": "https://sucrsalpsnsvrl.netlify.app/",
 "fecha": "2026-12-31T00:52:09Z",
 "veredicto": "maliciosa",
