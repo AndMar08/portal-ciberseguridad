@@ -117,10 +117,30 @@ if ($codigo -notmatch '^[a-f0-9]{32}$') {
 # Sin Npcap, Nmap solo puede usar conexiones normales
 $modo = ''
 if (-not (Get-Service npcap -ErrorAction SilentlyContinue)) { $modo = '-sT --unprivileged ' }
-$perfiles = @{
-  equipo = '-sV -T4 -Pn --top-ports 1000 --open --script "vulners,nbstat,smb-os-discovery,smb-security-mode" --script-timeout 60s --host-timeout 15m'
-  red    = '-sV -T4 -F --open --script "vulners,nbstat,smb-os-discovery" --script-timeout 60s --host-timeout 5m'
-  web    = '-sV -T4 -Pn --script "vulners,http-title,http-enum,http-git,http-methods,http-cookie-flags,http-config-backup,ssl-cert,ssl-enum-ciphers" --script-timeout 3m --host-timeout 15m'
+# Tipos validos y niveles de intensidad. Nmap es el unico motor.
+$tiposOk = @('completo', 'ipscan', 'nmap', 'fingerprint', 'vuln', 'web')
+$nivelesOk = @('pasivo', 'suave', 'completo')
+
+function Build-Args([string]$tipo, [string]$inten, [int]$puerto) {
+  if ($inten -notin $nivelesOk) { $inten = 'suave' }
+  # Intensidad: ritmo y numero de puertos (menos invasivo = mas lento, menos puertos)
+  $vel = switch ($inten) { 'completo' { '-T4' } 'pasivo' { '' } default { '-T2 --max-retries 1 --scan-delay 40ms' } }
+  $ports = if ($inten -eq 'completo') { '--top-ports 1000' } else { '--top-ports 100' }
+  # Scripts de vulnerabilidades: en suave solo los informativos (SMB/NetBIOS), en completo tambien vulners
+  $scrV = if ($inten -eq 'completo') { '--script "vulners,nbstat,smb-os-discovery,smb-security-mode" --script-timeout 60s' } else { '--script "nbstat,smb-os-discovery" --script-timeout 40s' }
+  $os = if ($inten -eq 'completo') { '-O --osscan-guess' } else { '' }
+  switch ($tipo) {
+    'ipscan'      { return "-sn -R --host-timeout 3m" }
+    'nmap'        { return "-sV -Pn --open --version-light $vel $ports --host-timeout 15m" }
+    'fingerprint' { return "-sV -O --osscan-guess -Pn --open $vel $ports --host-timeout 15m" }
+    'vuln'        { return "-sV -Pn --open $vel $ports $scrV --host-timeout 15m" }
+    'web'         { return "-sV -Pn $vel -p $puerto --script `"vulners,http-title,http-enum,http-git,http-methods,http-cookie-flags,http-config-backup,ssl-cert,ssl-enum-ciphers`" --script-timeout 3m --host-timeout 15m" }
+    'completo'    {
+      if ($inten -eq 'pasivo') { return "-sn -R --host-timeout 5m" }   # pasivo: solo descubrir, sin tocar puertos
+      return "-sV -Pn --open $vel $ports $os $scrV --host-timeout 20m"   # un solo Nmap: equipos+puertos+huella+fallas
+    }
+    default { return $null }
+  }
 }
 $script:proceso = $null
 $script:trabajo = $null
@@ -134,15 +154,15 @@ function Update-Trabajo {
   }
 }
 
-function Start-Escaneo([string]$tipo, [string]$obj, [int]$puerto) {
-  $extra = ''; if ($tipo -eq 'web') { $extra = "-p $puerto " }
+function Start-Escaneo([string]$tipo, [string]$inten, [string]$obj, [int]$puerto) {
   if (Test-Path $fTmp) { Remove-Item -Force $fTmp }
+  $argn = Build-Args $tipo $inten $puerto
   $i = New-Object Diagnostics.ProcessStartInfo
   $i.FileName = $nmap; $i.UseShellExecute = $false; $i.CreateNoWindow = $true
-  $i.Arguments = $modo + $perfiles[$tipo] + ' ' + $extra + '-oX "' + $fTmp + '" ' + $obj
+  $i.Arguments = $modo + $argn + ' -oX "' + $fTmp + '" ' + $obj
   $script:proceso = [Diagnostics.Process]::Start($i)
-  $script:trabajo = @{ tipo = $tipo; objetivo = $obj; inicio = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
-  Write-Host "  Escaneando $obj ($tipo)..."
+  $script:trabajo = @{ tipo = $tipo; intensidad = $inten; objetivo = $obj; inicio = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ') }
+  Write-Host "  Escaneando $obj ($tipo, $inten)..."
 }
 
 function Send-Respuesta($ctx, [int]$estado, [string]$texto, [string]$tipo) {
@@ -182,11 +202,12 @@ function Invoke-Peticion($ctx) {
     if ($script:proceso) { return Send-Json $ctx 409 @{ error = 'Ya hay un escaneo en curso' } }
     $l = New-Object IO.StreamReader($q.InputStream, [Text.Encoding]::UTF8)
     try { $d = $l.ReadToEnd() | ConvertFrom-Json } catch { return Send-Json $ctx 400 @{ error = 'Peticion no valida' } } finally { $l.Dispose() }
-    $tipo = [string]$d.tipo; $obj = [string]$d.objetivo; $pto = 0
-    if (-not $perfiles.ContainsKey($tipo) -or -not (Test-Formato $obj)) { return Send-Json $ctx 400 @{ error = 'Objetivo no valido' } }
+    $tipo = [string]$d.tipo; $inten = [string]$d.intensidad; $obj = [string]$d.objetivo; $pto = 0
+    if ($inten -notin $nivelesOk) { $inten = 'suave' }
+    if ($tipo -notin $tiposOk -or -not (Test-Formato $obj)) { return Send-Json $ctx 400 @{ error = 'Objetivo no valido' } }
     if ($tipo -eq 'web' -and (-not [int]::TryParse([string]$d.puerto, [ref]$pto) -or $pto -lt 1 -or $pto -gt 65535)) { return Send-Json $ctx 400 @{ error = 'Puerto no valido' } }
     if (-not (Test-Autorizado $obj @(Get-Objetivos))) { return Send-Json $ctx 403 @{ error = 'Ese objetivo no esta autorizado en el escaner' } }
-    Start-Escaneo $tipo $obj $pto
+    Start-Escaneo $tipo $inten $obj $pto
     return Send-Json $ctx 202 @{ ok = $true }
   }
   return Send-Json $ctx 404 @{ error = 'No existe' }
