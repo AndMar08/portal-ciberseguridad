@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="estilo.css?v=d1230r"></head><body>
+<link rel="stylesheet" href="estilo.css?v=d1230s"></head><body>
 <canvas id="lluvia" hidden aria-hidden="true"></canvas>
 <header><b><span data-marca="nombre">Andrés Martínez</span><small data-marca="linea">Consultoría en ciberseguridad</small></b><nav class="scroll" aria-label="Funciones"><a href="#panel">Panel</a><a href="#analizar">Analizar</a><a href="#comandos">Comandos</a><a href="#hallazgos">Hallazgos</a><a href="#informe">Informe</a><a href="#vulnerabilidades">Vulnerabilidades</a><a href="#listas">Listas negras</a></nav></header>
 <main>
@@ -307,9 +307,9 @@
     <div class="fila"><input id="lo-obj" list="lo-lista" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tu equipo, ej. 192.168.1.20"><datalist id="lo-lista"></datalist></div>
     <p class="nota" id="lo-aut"></p>
     <fieldset class="nivel"><legend>Intensidad (cuida el objetivo, no lo satura)</legend>
-      <label><input type="radio" name="lo-nivel" value="pasivo"> <b>Pasivo</b> — solo descubre equipos, no toca puertos</label>
-      <label><input type="radio" name="lo-nivel" value="suave" checked> <b>Suave</b> — pocos puertos, ritmo lento (recomendado)</label>
-      <label><input type="radio" name="lo-nivel" value="completo"> <b>Completo</b> — todo; un firewall puede detectarlo y bloquearte</label>
+      <label class="radio"><input type="radio" name="lo-nivel" value="pasivo"><span><b>Mínimo</b> — solo descubre equipos (envía pings; no es escucha)</span></label>
+      <label class="radio"><input type="radio" name="lo-nivel" value="suave" checked><span><b>Suave</b> — pocos puertos, ritmo lento (recomendado)</span></label>
+      <label class="radio"><input type="radio" name="lo-nivel" value="completo"><span><b>Completo</b> — todo; un firewall puede detectarlo y bloquearte</span></label>
     </fieldset>
     <button type="button" id="lo-completo" class="btn-pri grande">▶ Escaneo completo</button>
     <p class="nota">Un solo Nmap hace las cuatro partes de una vez. ¿Prefieres una sola? Elige abajo.</p>
@@ -382,4 +382,4 @@
 </section>
 </main>
 <footer class="band acero"><p class="nota">Que algo no aparezca aquí no demuestra que sea seguro. Usa este portal solo para defensa y pruebas autorizadas.</p><p><button type="button" id="lluvia-btn">✦ Lluvia Matrix</button> · <a href="#estado">Estado de las fuentes</a></p></footer>
-<script src="marca.js?v=d1230r"></script><script src="motor.js?v=d1230r"></script><script src="app.js?v=d1230r"></script><script src="proyecto.js?v=d1230r"></script><script src="comandos.js?v=d1230r"></script><script src="panel.js?v=d1230r"></script><script src="matriz.js?v=d1230r"></script><script src="lluvia.js?v=d1230r"></script></body></html>
+<script src="marca.js?v=d1230s"></script><script src="motor.js?v=d1230s"></script><script src="app.js?v=d1230s"></script><script src="proyecto.js?v=d1230s"></script><script src="comandos.js?v=d1230s"></script><script src="panel.js?v=d1230s"></script><script src="matriz.js?v=d1230s"></script><script src="lluvia.js?v=d1230s"></script></body></html>

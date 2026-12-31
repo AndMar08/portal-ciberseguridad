@@ -406,7 +406,7 @@ function redLocal(explotadas) {
       di('res-lo', `Enviando ${NOMBRE[tipo] || tipo}…`);
       await pideLocal('/escanear', { method: 'POST', body: JSON.stringify({ tipo, intensidad: nivelActual, objetivo, puerto: 0 }) });
       corriendo = true; await mira();
-    } catch (x) { if (x instanceof Aviso) di('res-lo', 'No se pudo escanear', x.message); else { $('lo-guia').open = true; di('res-lo', 'El escáner no está conectado', 'Ábrelo en tu equipo. Si aún no lo tienes, sigue los pasos de arriba.'); } }
+    } catch (x) { if (x instanceof Aviso) di('res-lo', 'No se pudo escanear', x.message); else { $('lo-guia').open = true; $('res-lo').innerHTML = `<div><h3>El escáner no está conectado</h3><p>Ábrelo en tu equipo. Si aún no lo tienes:</p><p><a class="btn-pri" href="escaner-portal.zip">Descargar el escáner</a></p></div>`; } }
   }
   $('lo-completo').addEventListener('click', () => run('completo'));
   $('f-lo').querySelectorAll('.tipo').forEach(b => b.addEventListener('click', () => run(b.dataset.tipo)));
