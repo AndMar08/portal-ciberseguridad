@@ -261,6 +261,19 @@ $('ha-mas').addEventListener('click', () => { const h = { ...Motor.hallazgo('Hal
 $('pr-sel').addEventListener('input', () => { P.actual = $('pr-sel').value; salva(); aviso(''); pintaTodo(); });
 $('pr-nuevo').addEventListener('click', () => { $('f-pr').hidden = !$('f-pr').hidden; $('pr-nombre').focus(); });
 $('f-pr').addEventListener('submit', e => { e.preventDefault(); const n = $('pr-nombre').value.trim().slice(0, 80); if (!n) return; const p = vacio(n); P.lista.push(p); P.actual = p.id; salva(); $('pr-nombre').value = ''; $('f-pr').hidden = true; aviso(''); pintaTodo(); });
+if ($('pr-ejemplo')) $('pr-ejemplo').addEventListener('click', async () => {
+  const b = $('pr-ejemplo'); const ya = P.lista.find(x => x.ejemplo);
+  if (ya) { P.actual = ya.id; salva(); pintaTodo(); aviso('Ya tenías el proyecto de ejemplo; lo abrí.'); return; }
+  b.disabled = true; b.textContent = 'Cargando ejemplo…';
+  try {
+    const res = await fetch('data/ejemplo-ginandjuice.json?t=' + Date.now()); if (!res.ok) throw 0;
+    const j = await res.json();
+    const p = { ...vacio(j.nombre || 'Ejemplo'), ejemplo: true, datos: j.datos || {}, hallazgos: (j.hallazgos || []).map((h, i) => ({ ...h, id: 'ej' + i, estado: h.estado || 'Por confirmar' })) };
+    P.lista.push(p); P.actual = p.id; salva(); pintaTodo();
+    aviso('Proyecto de ejemplo cargado. Es un sitio de práctica (ginandjuice.shop); míralo en Hallazgos y abre el Informe. No se mezcla con tus proyectos y lo puedes borrar.');
+  } catch { aviso('No pude cargar el ejemplo. Recarga la página (Ctrl+F5) e inténtalo otra vez.'); }
+  finally { b.disabled = false; b.textContent = 'Ver un ejemplo (ginandjuice.shop)'; }
+});
 $('pr-copia').addEventListener('click', () => baja(`${archivo()}.json`, 'application/json', [JSON.stringify({ tipo: 'portal-proyecto', version: 1, proyecto: pro() })]));
 $('pr-abre').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.tipo !== 'portal-proyecto' || !Array.isArray(j.proyecto?.hallazgos)) throw 0; const p = vacio(String(j.proyecto.nombre || 'Proyecto').slice(0, 80)), d = j.proyecto.datos || {};
   CAMPOS.forEach(([k]) => { if (typeof d[k] === 'string') p.datos[k] = d[k]; }); p.hallazgos = j.proyecto.hallazgos.map(h => ({ ...Motor.hallazgo(h.titulo, h.sev, h.activo, String(h.origen || 'Copia').slice(0, 60), { ...h, refs: Array.isArray(h.refs) ? h.refs : [] }), id: nuevoId(), estado: ESTADOS.includes(h.estado) ? h.estado : ESTADOS[0], fecha: String(h.fecha || '').slice(0, 30) }));
