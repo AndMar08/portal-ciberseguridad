@@ -22,10 +22,26 @@ function agrega(l) {
   for (const h of l) if (!ya.has(llave(h))) { ya.add(llave(h)); const id = nuevoId(); p.hallazgos.push({ ...h, id, estado: 'Por confirmar', fecha: new Date().toISOString() }); ids.push(id); n++; }
   const ok = salva(); pintaTodo(); return { n, ok, ids };
 }
+// Selector de proyecto, para elegir o crear a dónde van los hallazgos antes de agregarlos
+function selectorProyecto(sugerido) {
+  const wrap = document.createElement('div'); wrap.className = 'sel-proy';
+  const pintar = () => {
+    wrap.innerHTML = `<label>Guardando en el proyecto: <select class="sp-sel">${P.lista.map(x => `<option value="${esc(x.id)}"${x.id === P.actual ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}<option value="__nuevo">＋ Nuevo proyecto…</option></select></label>`;
+    wrap.querySelector('.sp-sel').addEventListener('change', e => {
+      if (e.target.value === '__nuevo') {
+        const n = (prompt('Nombre del nuevo proyecto (p. ej. el sitio o el cliente):', sugerido || '') || '').trim().slice(0, 80);
+        if (n) { const p = vacio(n); P.lista.push(p); P.actual = p.id; salva(); pintaTodo(); }
+        pintar();
+      } else { P.actual = e.target.value; salva(); pintaTodo(); pintar(); }
+    });
+  };
+  pintar(); return wrap;
+}
 // Agrega al resultado de cualquier herramienta los botones que lo llevan a la lista y al informe
 function ofrece(caja, l) {
   if (!l?.length) return;
   const d = document.createElement('div'); d.className = 'acc-hall';
+  d.append(selectorProyecto(l[0] && (String(l[0].activo || '').split(/[\s:/]/)[0] || '')));
   const bAdd = document.createElement('button'); bAdd.type = 'button'; bAdd.className = 'sec'; bAdd.textContent = l.length === 1 ? 'Agregar a mis hallazgos' : `Agregar ${l.length} a mis hallazgos`;
   const bInf = document.createElement('button'); bInf.type = 'button'; bInf.textContent = 'Generar informe';
   d.append(bAdd, bInf); $(caja).append(d);
