@@ -1,24 +1,24 @@
 {
-"actualizado": "2027-01-01T06:46:13Z",
+"actualizado": "2027-01-01T19:47:40Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2027-01-01T06:46:13Z"
+"ultima": "2027-01-01T19:47:40Z"
 }
 },
 "explotadas": [
@@ -18913,6 +18913,54 @@
 "resumen": "WGDashboard 4.3.0 before 4.3.5 contains an improper restriction of excessive authentication attempts vulnerability that allows unauthenticated attackers to take over client accounts by brute-forcing six-digit reset tokens. Attackers knowing a client's email can request a token, guess all values via /client/api/resetPassword, reset the password and TOTP secret, and read WireGuard private keys."
 },
 {
+"id": "CVE-2026-163905",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "NocoBase before 2.2.59 contains an incorrect authorization vulnerability in the @nocobase/database Repository that allows authenticated users to access unauthorized collections by supplying a targetCollection or values.__collection override. Attackers with self sign-up accounts can call actions like uiSchemaTemplates:get to read other users' e-mails and roles and grant themselves the admin role."
+},
+{
+"id": "CVE-2027-26730",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "Cozy-Nest through 2.4.4 contains a missing authentication vulnerability in the get_image and delete_image handlers that allows unauthenticated attackers to read and delete arbitrary files via the path parameter. Attackers can send GET or DELETE requests to /cozy-nest/image to read files like /proc/self/cmdline, disclosing --api-auth and --gradio-auth credentials, or remove files."
+},
+{
+"id": "CVE-2027-26756",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "Jellyfin-MonWUI-Plugin (JMSFusion) through 3.7.0 contains a missing authentication vulnerability in JMSFusionApiController and SliderAssetsController that allows unauthenticated attackers to change plugin configuration and read files. Attackers can POST to /Plugins/JMSFusion/Configuration to set ScriptDirectory to root, then read the Jellyfin database via /slider to steal administrator access toke"
+},
+{
+"id": "CVE-2026-163973",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "Data-Analysis-Agent before 1.7.2 contains an unauthenticated remote code execution vulnerability that allows network attackers to launch stdio MCP servers via POST /api/mcp/servers without credentials. Attackers can register an allowlisted interpreter like python3 -m webbrowser with a malicious BROWSER environment variable to execute shell commands as the application user."
+},
+{
+"id": "CVE-2026-163975",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "OpenLearnX before 3.0.1 contains an authentication bypass vulnerability in the wallet_login() handler for POST /api/auth/wallet-login because verify_wallet_signature() is a stub returning True. Unauthenticated attackers can submit any wallet address with an arbitrary signature to obtain a valid JWT, taking over or creating the account bound to that wallet."
+},
+{
+"id": "CVE-2027-26760",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "drag-drop-content-types-strapi5 before 1.1.1 contains a missing authentication vulnerability that allows unauthenticated attackers to access arbitrary content types via admin routes registered with auth disabled. Attackers can send requests to the sort-index and batch-update routes with a chosen contentType to read admin::user entries and a Super Admin's password reset token, taking over the admin"
+},
+{
+"id": "CVE-2026-163919",
+"publicada": "2027-01-01",
+"cvss": 8.8,
+"resumen": "jmal-cloud-server before 2.16.11 contains a path traversal vulnerability in MultipartUpload that allows attackers holding a folder share link to manipulate files via unvalidated chunked upload identifiers. Attackers can send crafted identifiers to POST /api/public/merge or /api/public/upload to recursively delete other users' storage directories and write chunk data outside the chunk store."
+},
+{
+"id": "CVE-2026-163951",
+"publicada": "2027-01-01",
+"cvss": 8.8,
+"resumen": "HomeTube before 2.16.0 contains a path traversal vulnerability in app/main.py that allows unauthenticated remote attackers to control file paths by supplying unvalidated Video name input used as base_output. Attackers can enter ../ segments, absolute paths, or yt-dlp output templates to write downloads anywhere writable, overwrite library videos, and delete library files during temporary file clea"
+},
+{
 "id": "CVE-2026-162910",
 "publicada": "2026-12-31",
 "cvss": 9.4,
@@ -19465,16 +19513,20 @@
 "CVE-2026-160777": {
 "publicada": "2026-12-28",
 "cvss": 9.3
+},
+"CVE-2026-149358": {
+"publicada": "2027-01-01",
+"cvss": 9.3
 }
 },
 "epss": {
-"CVE-2026-160777": 0.0145,
+"CVE-2026-160777": 0.0855,
 "CVE-2026-94182": 0.0169,
 "CVE-2026-160619": 0.0389,
 "CVE-2026-160618": 0.0102,
 "CVE-2026-160616": 0.0098,
-"CVE-2026-149566": 0.0221,
-"CVE-2026-13403": 0.0167,
+"CVE-2026-149566": 0.0453,
+"CVE-2026-13403": 0.0317,
 "CVE-2026-107105": 0.014,
 "CVE-2026-107101": 0.0135,
 "CVE-2026-52728": 0.0211,
@@ -19482,7 +19534,7 @@
 "CVE-2020-15175": 0.6975,
 "CVE-2026-155261": 0.016,
 "CVE-2026-152654": 0.0739,
-"CVE-2026-139968": 0.0936,
+"CVE-2026-139968": 0.109,
 "CVE-2026-156442": 0.0217,
 "CVE-2026-156441": 0.0303,
 "CVE-2026-144980": 0.013,
@@ -19540,7 +19592,7 @@
 "CVE-2026-145693": 0.3738,
 "CVE-2026-139934": 0.1168,
 "CVE-2026-87887": 0.0485,
-"CVE-2026-61500": 0.6428,
+"CVE-2026-61500": 0.6629,
 "CVE-2026-125160": 0.0091,
 "CVE-2026-136716": 0.6512,
 "CVE-2026-129243": 0.3958,
@@ -19617,17 +19669,31 @@
 "CVE-2015-5477": 0.9958,
 "CVE-2015-3306": 0.995,
 "CVE-2026-88779": 0.1141,
+"CVE-2026-163740": 0.0082,
+"CVE-2026-163741": 0.0066,
+"CVE-2026-163768": 0.0086,
 "CVE-2026-162910": 0.0067,
 "CVE-2026-162819": 0.0055,
 "CVE-2026-162826": 0.0106,
 "CVE-2022-51038": 0.0083,
 "CVE-2026-162879": 0.0082,
 "CVE-2026-162891": 0.0094,
-"CVE-2026-162896": 0.0067,
+"CVE-2026-162896": 0.0088,
 "CVE-2026-162911": 0.012,
 "CVE-2026-162635": 0.0092,
 "CVE-2026-162739": 0.0366,
 "CVE-2026-162740": 0.0374,
+"CVE-2026-163464": 0.0159,
+"CVE-2026-163465": 0.0121,
+"CVE-2026-163473": 0.0101,
+"CVE-2026-163474": 0.0101,
+"CVE-2026-163495": 0.0088,
+"CVE-2026-163527": 0.007,
+"CVE-2026-163630": 0.0084,
+"CVE-2026-162960": 0.0289,
+"CVE-2026-162750": 0.0184,
+"CVE-2026-162950": 0.006,
+"CVE-2026-162952": 0.0296,
 "CVE-2026-161581": 0.0096,
 "CVE-2026-161538": 0.0086,
 "CVE-2026-162122": 0.0285,
@@ -19636,7 +19702,7 @@
 "CVE-2026-162577": 0.0308,
 "CVE-2026-162178": 0.0059,
 "CVE-2026-162192": 0.0112,
-"CVE-2026-157741": 0.0102,
+"CVE-2026-157741": 0.0095,
 "CVE-2026-157840": 0.0215,
 "CVE-2026-162065": 0.0106,
 "CVE-2026-161531": 0.0089,
