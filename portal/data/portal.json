@@ -1,24 +1,24 @@
 {
-"actualizado": "2026-12-31T23:31:06Z",
+"actualizado": "2027-01-01T06:46:13Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2026-12-31T23:31:06Z"
+"ultima": "2027-01-01T06:46:13Z"
 }
 },
 "explotadas": [
@@ -18895,6 +18895,24 @@
 ],
 "criticas": [
 {
+"id": "CVE-2026-163740",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "Dolibarr ERP CRM 8.0.0 through 24.0.4 contains an authentication bypass vulnerability in check_user_password_ldap() that allows unauthenticated attackers to log in by submitting an empty password. Attackers who know a login name, including an administrator's, can exploit directories treating empty-password binds as unauthenticated success via WebDAV, SOAP, or OpenID-enabled logins to open that use"
+},
+{
+"id": "CVE-2026-163741",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "OpenGRC before 1.1.0 contains a missing authentication vulnerability in the vendor portal survey access page that allows unauthenticated attackers to overwrite vendor user passwords via the setPassword() action. Attackers who know or enumerate a survey ID can take over the respondent's vendor account or register a new one, then read and modify that vendor's surveys, answers and documents."
+},
+{
+"id": "CVE-2026-163768",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "WGDashboard 4.3.0 before 4.3.5 contains an improper restriction of excessive authentication attempts vulnerability that allows unauthenticated attackers to take over client accounts by brute-forcing six-digit reset tokens. Attackers knowing a client's email can request a token, guess all values via /client/api/resetPassword, reset the password and TOTP secret, and read WireGuard private keys."
+},
+{
 "id": "CVE-2026-162910",
 "publicada": "2026-12-31",
 "cvss": 9.4,
@@ -19599,8 +19617,6 @@
 "CVE-2015-5477": 0.9958,
 "CVE-2015-3306": 0.995,
 "CVE-2026-88779": 0.1141,
-"CVE-2026-102490": 0.123,
-"CVE-2026-102489": 0.557,
 "CVE-2026-162910": 0.0067,
 "CVE-2026-162819": 0.0055,
 "CVE-2026-162826": 0.0106,
