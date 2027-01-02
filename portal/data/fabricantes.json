@@ -1,6 +1,15 @@
 [
 {
 "marca": "Debian",
+"titulo": "DSA-6744-1 libimage-exiftool-perl",
+"enlace": "https://lists.debian.org/debian-security-announce/2027/msg00001.html",
+"fecha": "2027-01-02",
+"resumen": "",
+"nivel": "",
+"cves": []
+},
+{
+"marca": "Debian",
 "titulo": "DSA-6743-1 linux",
 "enlace": "https://lists.debian.org/debian-security-announce/2027/msg00000.html",
 "fecha": "2027-01-01",
@@ -131,7 +140,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123225: registry.redhat.io/ansible-automation-platform-27/hub-rhel9-operator@sha256:1070b0f01f013b5f16f39e717d26364d9eed6faa954e3f956f4d4e505f789256_arm64",
+"titulo": "RHSA-2026:123225: registry.redhat.io/ansible-automation-platform-27/hub-rhel9-operator@sha256:26863c086e0f16ba2ef2b01736b5adbea66f389bf5890cdd5f54e6f1d23ba1b5_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123225",
 "fecha": "2026-12-31",
 "resumen": "",
@@ -142,7 +151,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123224: registry.redhat.io/ansible-automation-platform-26/hub-rhel9-operator@sha256:0cbc33961abf9cea3b544ffdb3c807d314afdba96cfdd410788f755705abb083_s390x",
+"titulo": "RHSA-2026:123224: registry.redhat.io/ansible-automation-platform-26/hub-rhel9-operator@sha256:ec614152d4011c9c2cadac0b84060c92bd22d86561ffaf0720a1acf2987c8ea8_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123224",
 "fecha": "2026-12-31",
 "resumen": "",
@@ -153,7 +162,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123223: registry.redhat.io/ansible-automation-platform-25/hub-rhel9-operator@sha256:60de8f857dc4fbe9a689247185823be4b18206efe104a5bdf773a9bbdbf1ecba_arm64",
+"titulo": "RHSA-2026:123223: registry.redhat.io/ansible-automation-platform-25/hub-rhel9-operator@sha256:bf2afdac8e4d0827fb38937408053af105576251f40de35d9435c4f1348a53f0_s390x",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123223",
 "fecha": "2026-12-31",
 "resumen": "",

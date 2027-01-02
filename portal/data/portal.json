@@ -1,24 +1,24 @@
 {
-"actualizado": "2027-01-01T19:47:40Z",
+"actualizado": "2027-01-02T06:02:01Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2027-01-01T19:47:40Z"
+"ultima": "2027-01-02T06:02:01Z"
 }
 },
 "explotadas": [
@@ -18895,6 +18895,12 @@
 ],
 "criticas": [
 {
+"id": "CVE-2026-156503",
+"publicada": "2027-01-01",
+"cvss": 9.8,
+"resumen": "The TranslatePress – Translate Multilingual sites with AI Translation plugin for WordPress is vulnerable to Sensitive Information Exposure in all versions up to, and including, 3.4.3 via the 'language' parameter of trp-ajax.php. This is due to password reset emails being stored in the translation dictionary when the wp-login.php check in the wp_mail_filter function is evaded, and to an SQL comment"
+},
+{
 "id": "CVE-2026-163740",
 "publicada": "2027-01-01",
 "cvss": 9.3,
@@ -18949,6 +18955,12 @@
 "resumen": "drag-drop-content-types-strapi5 before 1.1.1 contains a missing authentication vulnerability that allows unauthenticated attackers to access arbitrary content types via admin routes registered with auth disabled. Attackers can send requests to the sort-index and batch-update routes with a chosen contentType to read admin::user entries and a Super Admin's password reset token, taking over the admin"
 },
 {
+"id": "CVE-2026-163802",
+"publicada": "2027-01-01",
+"cvss": 9.3,
+"resumen": "A vulnerability has been found in D-Link DCS-932L 1.14.04. This impacts the function websKernalParameter of the file /bin/alphapd. Such manipulation of the argument Currenttime leads to os command injection. The attack can be launched remotely. The exploit has been disclosed to the public and may be used."
+},
+{
 "id": "CVE-2026-163919",
 "publicada": "2027-01-01",
 "cvss": 8.8,
@@ -18959,6 +18971,12 @@
 "publicada": "2027-01-01",
 "cvss": 8.8,
 "resumen": "HomeTube before 2.16.0 contains a path traversal vulnerability in app/main.py that allows unauthenticated remote attackers to control file paths by supplying unvalidated Video name input used as base_output. Attackers can enter ../ segments, absolute paths, or yt-dlp output templates to write downloads anywhere writable, overwrite library videos, and delete library files during temporary file clea"
+},
+{
+"id": "CVE-2026-163799",
+"publicada": "2027-01-01",
+"cvss": 8.6,
+"resumen": "A security vulnerability has been detected in D-Link DAP-1360 6.08b01/6.15E.UB01. The affected element is the function UPGCGI_WebShell of the file /cgi-bin/webupg. The manipulation of the argument cmd leads to os command injection. It is possible to initiate the attack remotely. The exploit has been disclosed publicly and may be used. This vulnerability only affects products that are no longer sup"
 },
 {
 "id": "CVE-2026-162910",
