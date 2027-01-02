@@ -151,7 +151,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123224: registry.redhat.io/ansible-automation-platform-26/hub-rhel9-operator@sha256:ec614152d4011c9c2cadac0b84060c92bd22d86561ffaf0720a1acf2987c8ea8_amd64",
+"titulo": "RHSA-2026:123224: registry.redhat.io/ansible-automation-platform-26/hub-rhel9-operator@sha256:18345c1730cc218c7d3f39088bdcbe0964e1145161ec804cb0003c307b590061_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123224",
 "fecha": "2026-12-31",
 "resumen": "",
@@ -162,7 +162,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123223: registry.redhat.io/ansible-automation-platform-25/hub-rhel9-operator@sha256:bf2afdac8e4d0827fb38937408053af105576251f40de35d9435c4f1348a53f0_s390x",
+"titulo": "RHSA-2026:123223: registry.redhat.io/ansible-automation-platform-25/hub-rhel9-operator@sha256:60de8f857dc4fbe9a689247185823be4b18206efe104a5bdf773a9bbdbf1ecba_arm64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123223",
 "fecha": "2026-12-31",
 "resumen": "",
@@ -173,7 +173,7 @@
 },
 {
 "marca": "Red Hat",
-"titulo": "RHSA-2026:123222: registry.redhat.io/ansible-automation-platform-24/hub-rhel9-operator@sha256:e17f445e74808bb21716b81d002e8b6e734153e250922530ae6c3bbf219057f6_arm64",
+"titulo": "RHSA-2026:123222: registry.redhat.io/ansible-automation-platform-24/hub-rhel9-operator@sha256:6e657ef6f77bd010f5ea7a53e8629e5e55d28c0ff0bf441ded3648bc69db3458_amd64",
 "enlace": "https://access.redhat.com/errata/RHSA-2026:123222",
 "fecha": "2026-12-31",
 "resumen": "",

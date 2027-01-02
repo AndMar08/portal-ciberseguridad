@@ -1,24 +1,24 @@
 {
-"actualizado": "2027-01-02T06:02:01Z",
+"actualizado": "2027-01-02T13:36:16Z",
 "repo": "AndMar08/portal-ciberseguridad",
 "sandbox": true,
 "dias_cero": 1,
 "fuentes": {
 "CISA KEV": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "NVD": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "EPSS": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "OpenPhish": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "URLhaus": {
 "estado": "sin_clave",
@@ -30,35 +30,35 @@
 },
 "CISA avisos": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Palo Alto": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Microsoft y Chrome": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Red Hat": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Cisco": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Debian": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Ubuntu": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 },
 "Fortinet": {
 "estado": "ok",
-"ultima": "2027-01-02T06:02:01Z"
+"ultima": "2027-01-02T13:36:16Z"
 }
 },
 "explotadas": [
@@ -18894,6 +18894,18 @@
 }
 ],
 "criticas": [
+{
+"id": "CVE-2026-163814",
+"publicada": "2027-01-02",
+"cvss": 8.6,
+"resumen": "A weakness has been identified in TRENDnet TEW-752DRU 1.03B01. Affected by this issue is some unknown functionality of the file /htdocs/cgibin of the component SEAMA Firmware Upload Handler. Executing a manipulation can lead to file inclusion. The attack can be executed remotely. The exploit has been made available to the public and could be used for attacks."
+},
+{
+"id": "CVE-2026-163815",
+"publicada": "2027-01-02",
+"cvss": 8.6,
+"resumen": "A security vulnerability has been detected in TRENDnet TEW-752DRU 1.03B01. This affects an unknown part of the component WAN Handler. The manipulation leads to os command injection. The attack is possible to be carried out remotely. The exploit has been disclosed publicly and may be used."
+},
 {
 "id": "CVE-2026-156503",
 "publicada": "2027-01-01",
